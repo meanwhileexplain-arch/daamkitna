@@ -1,5 +1,5 @@
 // daamkitna backend wiring — homepage look stays exactly the old static site.
-// Adds: OTP login sheet, product detail, dashboard, Refer & Win Coins, support.
+// Adds: Google-only login sheet, product detail, dashboard, Refer & Win Coins, support.
 (function(){
 const css=document.createElement('style');css.textContent=`
 .dk-wrap{position:fixed;inset:0;background:#0009;display:none;z-index:9999;align-items:flex-end;justify-content:center}
@@ -41,15 +41,10 @@ async function dkCfg(){if(dkAuthCfg)return dkAuthCfg;
  return dkAuthCfg;}
 window.dkLogin=async function(){const cfg=await dkCfg();
  open(`<div class="dk-avatar">👤</div><h2>Login to Continue</h2>
-<p class="dk-note">Choose your Google account — one tap, no password, no OTP, no form. Sync rewards, price alerts, Onelist and history across devices.</p>
+<p class="dk-note">Choose your Google account — one tap, no password, no form. Sync rewards, price alerts, Onelist and history across devices.</p>
 <button class="dk-gbtn" id="dkGoogleBtn" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;font-size:17px">${G_LOGO} Continue with Google</button>
-<div id="dkGoogleNote">${cfg.google?'':'<p class="dk-note" style="background:#fff8e1;border:1px solid #ffe3ae;border-radius:12px;padding:10px 12px">Google login is being set up — it will switch on as soon as the Google client is connected. Till then, login with email OTP below (free, 1 minute).</p>'}</div>
-<div style="display:flex;align-items:center;gap:12px;margin:18px 0 6px"><span style="flex:1;height:1px;background:#e3e3ee"></span><span class="dk-note" style="margin:0">or continue via OTP Verification</span><span style="flex:1;height:1px;background:#e3e3ee"></span></div>
-<input class="dk-in" id="dkEmail" type="email" placeholder="Enter Email">
-<button class="dk-btn" onclick="dkOtp()">Send OTP</button>
-<div id="dkOtpBox" style="display:none"><input class="dk-in" id="dkCode" inputmode="numeric" placeholder="6-digit code">
-<button class="dk-btn" onclick="dkVerify()">Verify &amp; Login</button></div>
-<p class="dk-note">Free forever · No subscription · We never ask for your OTP, password or card.</p>`);
+<div id="dkGoogleNote">${cfg.google?'':'<p class="dk-note" style="background:#fff8e1;border:1px solid #ffe3ae;border-radius:12px;padding:10px 12px">Google login setup is pending — it will switch on as soon as the Google client is connected.</p>'}</div>
+<p class="dk-note">Free forever · No subscription · We never ask for your password or card.</p>`);
  const gb=$('dkGoogleBtn');if(gb)gb.onclick=dkGoogle;
  if(cfg.google&&cfg.client_id)dkInitGis(cfg.client_id);};
 function dkInitGis(clientId){
@@ -65,28 +60,20 @@ window.dkGoogleCredential=async(resp)=>{try{
   await api('/api/auth/google/onetap',{method:'POST',
    body:JSON.stringify({credential:resp.credential,ref})});
   toast('Welcome to daamkitna!');dkDashboard();
- }catch(e){toast(e.message||'Google login failed — use email OTP');}};
+ }catch(e){toast(e.message||'Google login failed');}};
 window.dkGoogle=async()=>{const cfg=await dkCfg();
  if(!cfg.google){const n=$('dkGoogleNote');
-  if(n)n.innerHTML='<p class="dk-note" style="background:#fff8e1;border:1px solid #ffe3ae;border-radius:12px;padding:10px 12px">Google login setup is pending from our side — no fake login. Use email OTP below, it takes 1 minute.</p>';
-  toast('Google login is being set up — use email OTP for now');return;}
+  if(n)n.innerHTML='<p class="dk-note" style="background:#fff8e1;border:1px solid #ffe3ae;border-radius:12px;padding:10px 12px">Google login setup is pending — it will switch on as soon as the Google client is connected.</p>';
+  toast('Google login setup is pending');return;}
  if(window.google&&google.accounts&&google.accounts.id){
   try{google.accounts.id.prompt();return;}catch(e){}}
  location.href='/api/auth/google';};
-window.dkOtp=async()=>{try{const d=await api('/api/auth/request-otp',{method:'POST',
- body:JSON.stringify({email:$('dkEmail').value})});$('dkOtpBox').style.display='block';toast(d.message);}
- catch(e){toast(e.message);}};
-window.dkVerify=async()=>{try{const ref=new URLSearchParams(location.search).get('ref');
- await api('/api/auth/verify-otp',{method:'POST',body:JSON.stringify(
- {email:$('dkEmail').value,code:$('dkCode').value,ref})});
- toast('Welcome to daamkitna!');dkDashboard();}catch(e){toast(e.message);}};
-
 window.dkRefer=async()=>{let body='';
  const hero=`<div class="dk-coin">d</div><h2>Refer &amp; Win daamkitna Coins</h2>
  <p class="dk-note">Invite your friends. When they join and shop smart, you both earn Coins.</p>
  <div class="dk-steps">
  <div class="dk-step"><span class="dk-num">1</span><b>Share your link</b><p class="dk-note">Send it on WhatsApp or copy it anywhere.</p></div>
- <div class="dk-step"><span class="dk-num">2</span><b>Friend joins with OTP</b><p class="dk-note">Free signup. You get <b>100 Coins</b>.</p></div>
+ <div class="dk-step"><span class="dk-num">2</span><b>Friend joins with Google</b><p class="dk-note">Free signup. You get <b>100 Coins</b>.</p></div>
  <div class="dk-step"><span class="dk-num">3</span><b>Both earn more</b><p class="dk-note">Bonus Coins on your friend's first purchase confirmed by store commission.</p></div></div>`;
  try{const r=await api('/api/refer');const link=location.origin+r.join_path;
   const msg=encodeURIComponent('Join daamkitna free — compare prices and buy at the lowest: '+link);
@@ -187,8 +174,8 @@ document.addEventListener('click',e=>{
 },true);
 
 const qs=new URLSearchParams(location.search);
-if(qs.get('join')==='1'){toast('Welcome! Login with OTP — your friend earns Coins when you join');
+if(qs.get('join')==='1'){toast('Welcome! Login with Google — your friend earns Coins when you join');
  setTimeout(dkLogin,600);}
 if(qs.get('login')==='google')toast('Welcome to daamkitna!');
-if(qs.get('login')==='failed')toast('Google login failed — use email OTP');
+if(qs.get('login')==='failed')toast('Google login failed');
 })();

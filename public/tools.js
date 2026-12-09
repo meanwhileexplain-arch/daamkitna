@@ -117,7 +117,7 @@ if(tool==='set-price-alert'){
   const bellSvg='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-4px"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 003.4 0"/></svg>';
   function mineHtml(){
    if(!me)return `<div class="dk-al-login"><b>Login to save your alerts</b>
-    <p class="muted" style="margin:6px 0 10px">Alerts are saved to your account and we email you when our checked price drops to your target. Login is free with email OTP — no password, no card.</p>
+    <p class="muted" style="margin:6px 0 10px">Alerts are saved to your account and we email you when our checked price drops to your target. Login is free with Google — one tap, no password, no card.</p>
     <a class="btn" href="/">Login on Homepage</a></div>`;
    const mine=(me.alerts||[]).map(a=>({a,p:j.products.find(x=>x.id===a.product_id)})).filter(x=>x.p);
    return `<h3>My alerts ${bellSvg}</h3>`+(mine.length?mine.map(({a,p})=>`
@@ -166,7 +166,7 @@ if(tool==='set-price-alert'){
    box.querySelector('#dkAlSet').onclick=async()=>{
     const ok=box.querySelector('#dkAlOk');
     if(!me){ok.className='dk-al-ok show';ok.style.background='#fff8e1';ok.style.borderColor='#ffe3ae';ok.style.color='#7a5b00';
-     ok.innerHTML='Almost there — <a href="/">login free with email OTP</a> first, then tap Set Alert again. Your target: <b>'+money(target)+'</b>.';
+     ok.innerHTML='Almost there — <a href="/">login free with Google</a> first, then tap Set Alert again. Your target: <b>'+money(target)+'</b>.';
      ok.scrollIntoView({behavior:'smooth',block:'center'});return;}
     try{const r=await api('/api/alerts/'+cur.id,{method:'POST',body:JSON.stringify({target_price:target})});
      me.alerts=(me.alerts||[]).filter(a=>a.product_id!==cur.id);
@@ -174,7 +174,7 @@ if(tool==='set-price-alert'){
      render('✅ Alert set! We will email you when '+cur.name+' drops to '+money(target)+' (now '+money(cur.lowest)+').');
      box.querySelector('#dkAlOk').scrollIntoView({behavior:'smooth',block:'center'});
     }catch(err){ok.className='dk-al-ok show';ok.style.background='#fdecec';ok.style.borderColor='#f5c2c2';ok.style.color='#a11';
-     ok.textContent=err.status===401?'Please login first with email OTP on the homepage, then set the alert.':err.message;}
+     ok.textContent=err.status===401?'Please login first with Google on the homepage, then set the alert.':err.message;}
    };
    box.querySelectorAll('[data-del-alert]').forEach(b=>b.onclick=async()=>{
     try{await api('/api/alerts/'+b.dataset.delAlert,{method:'DELETE'});
