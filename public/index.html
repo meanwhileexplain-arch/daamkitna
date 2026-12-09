@@ -1124,6 +1124,20 @@ footer .slogo{min-width:78px}
 .fc-tile .fc-price b{font-size:1.15rem}.fc-tile .fc-price s{color:var(--muted);font-size:.85rem}
 .fc-off{display:inline-block;background:#dcf8e8;color:#0a8a5f;font-weight:800;font-size:.75rem;border-radius:99px;padding:2px 9px;margin-top:2px}
 .fc-sample{color:var(--muted);font-size:.75rem;font-weight:600;margin-top:10px;text-align:left}
+
+/* Hero 9-slide carousel */
+.stage{touch-action:pan-y}
+.stage-fade{transition:opacity .35s ease,transform .35s ease}
+.stage-fade.out{opacity:0;transform:translateX(26px)}
+.stage-dots i{position:relative;overflow:hidden;cursor:pointer}
+.stage-dots i.on{width:34px;background:var(--line2)}
+.stage-dots i.on::after{content:"";position:absolute;inset:0;background:var(--brand);transform-origin:left;animation:dotprog 3.5s linear forwards}
+.stage-dots.paused i.on::after{animation-play-state:paused}
+@keyframes dotprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.fc-tile .fc-best-tag{position:absolute;top:-9px;right:12px;background:#0a8a5f;color:#fff;font-size:.62rem;font-weight:900;letter-spacing:.06em;padding:2px 8px;border-radius:99px}
+.fc-tile{position:relative}
+.fc-graph{width:100%;height:auto;display:block}
+@media(max-width:560px){.stage{min-height:560px}.fc-item img{width:68px;height:60px}.fc-head b{font-size:1.08rem}.fc-app{width:32px;height:32px}}
 </style>
 <script>
 (function(){
@@ -1301,105 +1315,109 @@ function customProduct(name){
     custom:true};
 }
 
-/* ---------- Hero typing ---------- */
-var WORDS=[
- {w:"Flights",sub:"Compare fares across booking sites in one search"},
- {w:"Hotels",sub:"Compare room prices across booking sites in one search"},
- {w:"Products",sub:"Check prices across top stores & buy at the lowest"},
- {w:"Groceries",sub:"Compare your full basket across stores in one search"},
- {w:"Food",sub:"Compare prices across food delivery apps before you order"}
+/* ---------- Hero 9-slide carousel (BuyHatke-style auto ads) ---------- */
+var SLIDES=[
+ {w:"Products",sub:"Check prices across top stores & buy at the lowest",title:"Product Compare",q:"realme P4 Lite",img:"/img/realme.jpg",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"4GB + 64GB · Same phone, every store",from:11999,head:"Compare prices",
+  tiles:[["Amazon","#ff9900","Checked price",11999,12999,true],["Flipkart","#2874f0","Checked price",12999,12999,false]],
+  note:"Prices checked 9 Dec 2026 — confirm the final price on the store's page.",save:"You save <b>₹1,000</b>"},
+ {w:"Food",sub:"Compare prices across food delivery apps before you order",title:"Food Compare",q:"Paneer burger",img:"/img/inline-7d7b0328c6.webp",alt:"Paneer burger",item:"Paneer Burger",meta:"520 kcal · Serves 1",veg:true,from:339,head:"Price after best coupon",
+  tiles:[["Zomato","#e23744","28 min delivery",339,449,true],["Swiggy","#fc8019","32 min delivery",369,449,false],["magicpin","#3d348b","35 min delivery",389,449,false]],
+  note:"Sample prices for demo — final price & coupon confirmed on the app.",save:"You save <b>₹110</b> on this order"},
+ {w:"Flights",sub:"Compare fares across booking sites in one search",title:"Flight Compare",q:"Mumbai to Delhi",img:"/img/inline-2cee334033.webp",alt:"View from an airplane window",item:"Mumbai → Delhi",meta:"One way · Economy · Non-stop options",from:4599,head:"Compare fares",
+  tiles:[["MakeMyTrip","#e53935","Lowest fare",4599,5999,true],["Cleartrip","#f26722","7% higher",4899,5999,false],["EaseMyTrip","#1b6ac9","13% higher",5199,5999,false]],
+  note:"Sample fares for demo — live fare confirmed on the booking site.",save:"You save <b>₹1,400</b> on this flight"},
+ {w:"Hotels",sub:"Compare room prices across booking sites in one search",title:"Hotel Compare",q:"Hotel in Mumbai",img:"/img/inline-54e19dbaff.webp",alt:"A tidy hotel room",item:"Grand Plaza Hotel · Mumbai",meta:"2 nights · Same room, every site",from:61200,head:"Compare room prices",
+  tiles:[["Booking.com","#003580","Lowest price",61200,67730,true],["MakeMyTrip","#e53935","6% higher",64900,67730,false],["Agoda","#c21807","12% higher",68500,67730,false]],
+  note:"Sample prices for demo — final price confirmed on the booking site.",save:"You save <b>₹6,530</b> on this stay"},
+ {w:"Groceries",sub:"Compare your full basket across stores in one search",title:"Grocery Compare",q:"Weekly grocery basket",img:"/img/inline-7d7b0328c6.webp",alt:"A bag of fresh groceries",item:"Weekly Grocery Basket",meta:"24 items · Same basket, every store",from:2499,head:"Compare basket totals",
+  tiles:[["BigBasket","#689f38","Lowest basket total",2499,2840,true],["Blinkit","#f8cb46","6% higher",2649,2840,false],["Amazon","#ff9900","12% higher",2799,2840,false]],
+  note:"Sample basket for demo — final total confirmed on the store's app.",save:"You save <b>₹341</b> on this basket"},
+ {w:"Fashion",sub:"Compare fashion prices across stores & buy at the lowest",title:"Fashion Compare",q:"Puma t-shirt",img:"/img/puma-tee.png",alt:"Puma t-shirt",item:"Puma Essentials Tee",meta:"Same tee, every store compared",from:455,head:"Compare prices",
+  tiles:[["Myntra","#ff3f6c","Checked price",455,999,true],["Ajio","#2c4152","Sample price",499,999,false],["Amazon","#ff9900","Sample price",549,999,false]],
+  note:"Myntra price checked 9 Dec 2026; other tiles are sample prices.",save:"Lowest at <b>Myntra</b>"},
+ {w:"Electronics",sub:"Compare electronics prices across stores & buy at the lowest",title:"Electronics Compare",q:"boAt Airdopes Prime 512",img:"/img/boat512.jpg",alt:"boAt Airdopes Prime 512 earbuds",item:"boAt Airdopes Prime 512",meta:"Same earbuds, every store compared",from:1299,head:"Compare prices",
+  tiles:[["Amazon","#ff9900","Checked price",1299,1599,true],["Flipkart","#2874f0","Checked price",1599,1599,false]],
+  note:"Prices checked 9 Dec 2026 — confirm the final price on the store's page.",save:"You save <b>₹300</b>"},
+ {w:"Gift Cards",sub:"Gift cards from top brands, all in one place",title:"Gift Card Compare",q:"Gift cards",img:"",alt:"",item:"Gift Cards · Top Brands",meta:"Food, fashion, travel, shopping & more",from:500,head:"Popular gift cards",
+  tiles:[["Amazon","#ff9900","Gift card from",500,500,true],["Flipkart","#2874f0","Gift card from",500,500,false],["Myntra","#ff3f6c","Gift card from",500,500,false]],
+  note:"Sample denominations — offers confirmed on the brand's page.",save:"All gift cards, <b>one place</b>"},
+ {w:"Price History",sub:"See how a price moved & buy at the right time",title:"Price History",q:"realme P4 Lite price history",img:"/img/realme.jpg",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"Lowest checked price clearly marked",from:11999,head:"Price graph",graph:true,
+  tiles:[["Amazon","#ff9900","Lowest checked",11999,12999,true],["Flipkart","#2874f0","Checked price",12999,12999,false]],
+  note:"Sample graph — tracked history starts 9 Dec 2026 and grows with every check.",save:"Lowest checked <b>₹11,999</b>"}
 ];
-var stageEls=["baseCard","compareCard","savePill"];
-function stageGo(idx){
-  stageEls.forEach(function(id){var el=$(id); if(el) el.classList.add("out");});
-  setTimeout(function(){ renderScene(idx); stageEls.forEach(function(id){var el=$(id); if(el) el.classList.remove("out");}); }, reduced?0:300);
-}
-var wi=0, typedEl=$("typedWord"), subEl=$("typedSub");
-function setWord(idx){
-  var item=WORDS[idx];
-  stageGo(idx);
-  subEl.textContent=item.sub.replace(/&/g,"&");
-  if(reduced){ typedEl.textContent=item.w; return; }
-  var word=item.w, pos=0, deleting=false;
-  (function tick(){
-    if(WORDS[wi]!==item) return;
-    if(document.hidden||window.__heroVisible===false){ setTimeout(tick,700); return; }
-    if(!deleting){
-      pos++; typedEl.textContent=word.slice(0,pos);
-      if(pos===word.length){ deleting=true; setTimeout(tick,1700); return; }
-      setTimeout(tick,75);
-    }else{
-      pos--; typedEl.textContent=word.slice(0,pos);
-      if(pos===0){ wi=(wi+1)%WORDS.length; setWord(wi); return; }
-      setTimeout(tick,38);
-    }
-  })();
-}
-setWord(0);
-if(reduced){ setInterval(function(){ wi=(wi+1)%WORDS.length; setWord(wi); },3200); }
-
-/* ---------- Hero stage carousel ---------- */
-var SCENES=[
- {img:"/img/inline-2cee334033.webp",alt:"View from an airplane window above the clouds",name:"Mumbai to Delhi · One way",meta:"Economy · Non-stop options",top:'Same flight listed at <b>₹5,999</b> on one site',baseStore:"",basePrice:5999,baseLabel:"Highest listed fare",cta:"Book",bestUrl:"https://www.makemytrip.com",
-  rows:[["MakeMyTrip",4599,"Lowest fare",true],["Cleartrip",4899,"7% higher",false],["EaseMyTrip",5199,"13% higher",false]],save:"You save <b>₹1,400</b> on this flight"},
- {img:"/img/inline-54e19dbaff.webp",alt:"A tidy hotel room with a double bed",name:"Grand Plaza Hotel · Mumbai",meta:"13 Oct - 15 Oct · 2 nights",top:'Same room listed at <b>₹67,730</b> on one site',baseStore:"",basePrice:67730,baseLabel:"Listed price · 2 nights",cta:"Book",bestUrl:"https://www.booking.com",
-  rows:[["Booking.com",61200,"Lowest price",true],["MakeMyTrip",64900,"6% higher",false],["Agoda",68500,"12% higher",false]],save:"You save <b>₹6,530</b> on this stay"},
- {img:"/img/inline-b6d24298f0.jpg",alt:"Apple iPhone 16 smartphone",name:"Apple iPhone 16 (128 GB)",meta:"Same phone, every store compared",top:'Same phone available at <b>₹69,999 on Flipkart</b>',baseStore:"Amazon",basePrice:71999,baseLabel:"",cta:"Buy Now",bestUrl:"https://www.flipkart.com/search?q=iPhone+16",
-  rows:[["Flipkart",69999,"Lowest price",true],["Amazon",71999,"3% higher",false],["Croma",73499,"5% higher",false]],save:"You save <b>₹2,000</b>"},
- {img:"/img/inline-7d7b0328c6.webp",alt:"A bag of fresh groceries",name:"Weekly grocery basket · 24 items",meta:"Same basket, every store compared",top:'Same basket costs <b>₹2,840</b> at one store',baseStore:"",basePrice:2840,baseLabel:"Highest basket total",cta:"Buy",bestUrl:"https://www.bigbasket.com",
-  rows:[["BigBasket",2499,"Lowest basket total",true],["Blinkit",2649,"6% higher",false],["Amazon",2799,"12% higher",false]],save:"You save <b>₹341</b> on this basket"},
- {img:"/img/inline-7d7b0328c6.webp",alt:"Food delivery comparison",name:"Paneer Burger · Food Compare",meta:"Same burger, every app compared · Sample prices",top:'Same burger listed at <b>₹449</b> on one app',baseStore:"",basePrice:449,baseLabel:"Listed price",cta:"Order",bestUrl:"https://www.zomato.com",
-  rows:[["Zomato",339,"BEST · Lowest price",true],["Swiggy",369,"9% higher",false],["magicpin",389,"15% higher",false]],save:"You save <b>₹110</b> on this order"}
-];
-var SITE_META={"Expedia":{c:"#1a56db",i:"E"},"Kayak":{c:"#ff690f",i:"K"},"Booking.com":{c:"#003580",i:"B"},"Hotels.com":{c:"#d32f2f",i:"H"},"MakeMyTrip":{c:"#e53935",i:"M"},"Cleartrip":{c:"#f26722",i:"C"},"EaseMyTrip":{c:"#1b6ac9",i:"E"},"Yatra":{c:"#e31e24",i:"Y"},"Agoda":{c:"#c21807",i:"A"},"Croma":{c:"#00e0b0",i:"C"},"BigBasket":{c:"#689f38",i:"B"},"Blinkit":{c:"#f8cb46",i:"B"},"JioMart":{c:"#003380",i:"J"},"Zomato":{c:"#e23744",i:"Z"},"Swiggy":{c:"#fc8019",i:"S"},"Uber":{c:"#000000",i:"U"},"Ola":{c:"#82a43a",i:"O"},"Rapido":{c:"#f9c935",i:"R"},"inDrive":{c:"#c1f11d",i:"i"},"magicpin":{c:"#3d348b",i:"m"}};
-function siteIc(name){
-  return storeLogo(name,"slogo--sm");
-}
-var THUMBS={
- phone:'<svg width="46" height="70" viewBox="0 0 46 70" fill="none"><rect x="3" y="3" width="40" height="64" rx="9" fill="#0e2a47"/><rect x="8" y="10" width="30" height="46" rx="4" fill="#9db4d4"/><circle cx="16" cy="17" r="3.4" fill="#0b1220"/><circle cx="16" cy="26" r="3.4" fill="#0b1220"/><rect x="18" y="60" width="10" height="3" rx="1.5" fill="#fff"/></svg>',
- flight:'<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#0e2a47" stroke-width="1.8"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
- hotel:'<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#0e2a47" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>'
-};
-var si=0, dotsBox=$("stageDots");
-SCENES.forEach(function(_,i){ var d=document.createElement("i"); if(i===0)d.className="on"; d.setAttribute("role","button"); d.setAttribute("aria-label","Show slide "+(i+1)); d.addEventListener("click",function(){ wi=i; setWord(i); }); dotsBox.appendChild(d); });
-function fmtPrice(v){return v%1?money2(v):money(v);}
+var wi=0, typedEl=$("typedWord"), subEl=$("typedSub"), dotsBox=$("stageDots");
+var heroPaused=false, heroTimer=null, typeTimer=null;
+SLIDES.forEach(function(_,i){ var d=document.createElement("i"); d.setAttribute("role","button"); d.setAttribute("aria-label","Show slide "+(i+1)); d.addEventListener("click",function(){ goSlide(i); }); dotsBox.appendChild(d); });
+function appIc(n,c){return '<span class="fc-app" style="background:'+c+'" title="'+esc(n)+'">'+esc(n[0])+'<i></i></span>';}
 function renderScene(idx){
-  var sc=SCENES[idx];
-  if(idx===4){
-    var appIc=function(n,c){return '<span class="fc-app" style="background:'+c+'" title="'+n+'">'+n[0]+'<i></i></span>';};
-    $("baseCard").innerHTML=
-      '<div class="fc-head"><b>Food Compare</b><span class="fc-apps">'
-      +appIc("Zomato","#e23744")+appIc("Swiggy","#fc8019")+appIc("magicpin","#3d348b")+'</span></div>'
-      +'<div class="fc-search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Paneer burger'
-      +'<span class="mic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span></div>'
-      +'<div class="fc-item"><img loading="lazy" decoding="async" src="'+sc.img+'" alt="Paneer burger">'
-      +'<div><b><span class="fc-veg"><i></i></span>Paneer Burger</b><small>520 kcal · Serves 1</small><small>Same burger, every app compared</small></div>'
-      +'<div class="fc-from"><small>from</small><br><b>₹339</b></div></div>';
-    var tiles=[["Zomato","#e23744","28 min",339,449,true],["Swiggy","#fc8019","32 min",369,449,false],["magicpin","#3d348b","35 min",389,449,false]];
-    $("compareCard").innerHTML='<div class="fc-coupon-head">Price after best coupon</div>'
-      +tiles.map(function(t){
-        return '<div class="fc-tile'+(t[5]?' best':'')+'"><span class="fc-ic" style="background:'+t[1]+'">'+t[0][0]+'</span>'
-        +'<span><b>'+t[0]+'</b><small>'+t[2]+' delivery</small></span>'
-        +'<span class="fc-price"><b>₹'+t[3]+'</b> <s>₹'+t[4]+'</s><br><span class="fc-off">₹'+(t[4]-t[3])+' off</span></span></div>';
-      }).join('')
-      +'<p class="fc-sample">Sample prices for demo — final price &amp; coupon confirmed on the app before you order.</p>';
-    $("savePill").innerHTML=sc.save;
-    Array.prototype.forEach.call(dotsBox.children,function(d,i){ d.className=i===idx?"on":""; });
-    return;
-  }
-  var base='<div class="bc-top"><span class="mini-brand"><svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="15" fill="#5146d8"/><path d="M18 24a9 9 0 0 1 18 0" stroke="#ffd23e" stroke-width="6" fill="none"/><circle cx="46" cy="18" r="5" fill="#ffd23e"/><text x="30" y="57" font-family="Manrope,Arial,sans-serif" font-size="34" font-weight="800" fill="#ffffff" text-anchor="middle">d</text></svg>daamkitna</span><span style="margin-left:auto;text-align:right">'+sc.top+'</span></div>';
-  base+='<div class="bc-prod"><div class="bc-thumb has-img"><img loading="lazy" decoding="async" src="'+sc.img+'" alt="'+esc(sc.alt)+'"></div><div class="bc-lines"><b class="bc-name">'+esc(sc.name)+'</b><small class="bc-meta">'+esc(sc.meta)+'</small></div></div>';
-  base+='<div class="bc-price">'+(sc.baseStore?storeIc(sc.baseStore,34):"")+'<b>'+fmtPrice(sc.basePrice)+'</b>'+(sc.baseLabel?'<span style="color:var(--muted);font-weight:700;font-size:.82rem">'+esc(sc.baseLabel)+'</span>':"")+'</div>';
-  $("baseCard").innerHTML=base;
-  var rows=sc.rows.map(function(r){
-    var pctCls=r[2].indexOf("higher")>-1?"higher":"";
-    return '<div class="store-row'+(r[3]?' best':'')+'">'+(r[3]?'<span class="best-tag">BEST DEAL</span>':'')+siteIc(r[0])+'<span class="sp"><b>'+fmtPrice(r[1])+'</b><small class="'+pctCls+'">'+esc(r[2])+'</small></span>'+(r[3]?'<a class="btn btn-buy" href="'+sc.bestUrl+'" target="_blank" rel="nofollow sponsored noopener">'+sc.cta+'</a>':'')+'</div>';
+  var sc=SLIDES[idx];
+  var apps=sc.tiles.map(function(t){return appIc(t[0],t[1]);}).join("");
+  var thumb=sc.img?'<img loading="lazy" decoding="async" src="'+sc.img+'" alt="'+esc(sc.alt)+'">'
+    :'<span style="width:86px;height:72px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#5146d8,#7b6ff0);color:#ffd23e"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg></span>';
+  $("baseCard").innerHTML=
+    '<div class="fc-head"><b>'+esc(sc.title)+'</b><span class="fc-apps">'+apps+'</span></div>'
+    +'<div class="fc-search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'+esc(sc.q)
+    +'<span class="mic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span></div>'
+    +'<div class="fc-item">'+thumb
+    +'<div><b>'+(sc.veg?'<span class="fc-veg"><i></i></span>':'')+esc(sc.item)+'</b><small>'+esc(sc.meta)+'</small></div>'
+    +'<div class="fc-from"><small>from</small><br><b>'+money(sc.from)+'</b></div></div>';
+  var tiles=sc.tiles.map(function(t){
+    var off=t[4]>t[3]?'<br><span class="fc-off">'+money(t[4]-t[3])+' off</span>':'';
+    var strike=t[4]>t[3]?' <s>'+money(t[4])+'</s>':'';
+    return '<div class="fc-tile'+(t[5]?' best':'')+'">'+(t[5]?'<span class="fc-best-tag">BEST DEAL</span>':'')
+      +'<span class="fc-ic" style="background:'+t[1]+'">'+esc(t[0][0])+'</span>'
+      +'<span><b>'+esc(t[0])+'</b><small>'+esc(t[2])+'</small></span>'
+      +'<span class="fc-price"><b>'+money(t[3])+'</b>'+strike+off+'</span></div>';
   }).join("");
-  $("compareCard").innerHTML='<div class="cc-head"><b>Compare prices</b><span class="mini-brand"><svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="15" fill="#5146d8"/><path d="M18 24a9 9 0 0 1 18 0" stroke="#ffd23e" stroke-width="6" fill="none"/><circle cx="46" cy="18" r="5" fill="#ffd23e"/><text x="30" y="57" font-family="Manrope,Arial,sans-serif" font-size="34" font-weight="800" fill="#ffffff" text-anchor="middle">d</text></svg>daamkitna</span></div>'+rows;
+  var graph=sc.graph?'<svg class="fc-graph" viewBox="0 0 300 110" role="img" aria-label="Sample price history graph"><polyline points="10,18 55,34 95,28 135,52 175,62 215,74 255,86 290,94" fill="none" stroke="#5146d8" stroke-width="4" stroke-linecap="round"/><circle cx="290" cy="94" r="7" fill="none" stroke="#0a8a5f" stroke-width="4"/><text x="196" y="108" font-size="13" font-weight="800" fill="#0a8a5f">LOWEST ₹11,999</text></svg>':'';
+  $("compareCard").innerHTML='<div class="fc-coupon-head">'+esc(sc.head)+'</div>'+graph+tiles
+    +'<p class="fc-sample">'+esc(sc.note)+'</p>';
   $("savePill").innerHTML=sc.save;
   Array.prototype.forEach.call(dotsBox.children,function(d,i){ d.className=i===idx?"on":""; });
 }
-renderScene(0);
+function typeWord(word){
+  clearTimeout(typeTimer);
+  if(reduced){ typedEl.textContent=word; return; }
+  var pos=0;
+  (function tick(){
+    if(heroPaused||document.hidden||window.__heroVisible===false){ typeTimer=setTimeout(tick,300); return; }
+    pos++; typedEl.textContent=word.slice(0,pos);
+    if(pos<word.length) typeTimer=setTimeout(tick,60);
+  })();
+}
+function scheduleNext(){
+  clearTimeout(heroTimer);
+  heroTimer=setTimeout(function(){
+    if(heroPaused||document.hidden||window.__heroVisible===false){ scheduleNext(); return; }
+    goSlide((wi+1)%SLIDES.length);
+  },3500);
+}
+function goSlide(idx){
+  wi=idx;
+  var els=["baseCard","compareCard","savePill"];
+  els.forEach(function(id){var el=$(id); if(el) el.classList.add("out");});
+  setTimeout(function(){
+    renderScene(idx);
+    els.forEach(function(id){var el=$(id); if(el) el.classList.remove("out");});
+  },reduced?0:280);
+  subEl.textContent=SLIDES[idx].sub;
+  typeWord(SLIDES[idx].w);
+  scheduleNext();
+}
+var stageEl=$("stage");
+function setPaused(v){ heroPaused=v; dotsBox.classList.toggle("paused",v); }
+stageEl.addEventListener("mouseenter",function(){setPaused(true);});
+stageEl.addEventListener("mouseleave",function(){setPaused(false);});
+stageEl.addEventListener("touchstart",function(){setPaused(true);},{passive:true});
+stageEl.addEventListener("touchend",function(){setTimeout(function(){setPaused(false);},1200);},{passive:true});
+var swipeX=null;
+stageEl.addEventListener("pointerdown",function(e){ swipeX=e.clientX; });
+stageEl.addEventListener("pointerup",function(e){
+  if(swipeX===null) return;
+  var dx=e.clientX-swipeX; swipeX=null;
+  if(Math.abs(dx)>42) goSlide((wi+(dx<0?1:SLIDES.length-1))%SLIDES.length);
+});
+renderScene(0); subEl.textContent=SLIDES[0].sub; typeWord(SLIDES[0].w); scheduleNext();
 
 
 /* ---------- Demo ---------- */
