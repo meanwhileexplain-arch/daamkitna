@@ -208,6 +208,36 @@ function dealScore(p){
     label:score>=75?'Great deal':score>=55?'Good deal':score>=40?'Fair deal':'Check first'};
 }
 function storePill(store){return `<span style="display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #e7e4ff;color:#171238;border-radius:99px;padding:3px 12px 3px 4px;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(20,16,80,.10)">${storeLogo(store,24)}${store}</span>`;}
+// Ratings: ONLY web-checked (source+date). No entry = no stars shown.
+const RATINGS={
+ 'boat-airdopes-219':{stars:3.9,count:'9,244',source:'Amazon.in',date:'25 Nov 2026'},
+ 'oneplus-nord-buds-3r':{stars:4.3,count:'55,226',source:'Amazon.in via pricehistoryapp',date:'5 Dec 2026'},
+ 'philips-air-fryer-na120':{stars:4.3,count:'7,033',source:'Amazon.in via Geekman',date:'Dec 2026'},
+ 'samsung-galaxy-m35-5g':{stars:4.4,count:'39.2K',source:'MySmartPrice',date:'10 Dec 2026'},
+ 'redmi-note-14-pro':{stars:4.3,count:'8,265',source:'MySmartPrice',date:'10 Dec 2026'},
+ 'oneplus-nord-4':{stars:4.5,count:'5,685',source:'MySmartPrice',date:'Dec 2026'},
+ 'poco-m6-plus-5g':{stars:4.2,count:'75.4K',source:'MySmartPrice',date:'10 Dec 2026'},
+ 'samsung-galaxy-a16-5g':{stars:4.2,count:'5,577',source:'Smartprix',date:'Dec 2026'},
+ 'noise-buds-vs102':{stars:4.0,count:'700,466',source:'Smartprix',date:'Dec 2026'},
+ 'boat-airdopes-161':{stars:4.0,count:'1,617,060',source:'Smartprix',date:'Dec 2026'},
+ 'pigeon-healthifry-air-fryer':{stars:3.7,count:'12,618',source:'Amazon.in via CouponPe',date:'8 Dec 2026'},
+ 'philips-air-fryer-na130':{stars:4.2,count:'2,015',source:'Amazon.in via TheNextGadgets',date:'29 Nov 2026'},
+ 'levis-505-straight-jeans':{stars:3.7,count:'16',source:'Amazon.in',date:'2026'},
+ 'boat-airdopes-prime-512':{stars:4.1,count:'1,598',source:'Smartprix',date:'10 Dec 2026'},
+ 'boat-airdopes-141':{stars:3.8,count:'199,675',source:'Smartprix',date:'Dec 2026'},
+ 'boat-airdopes-141-gen2':{stars:3.9,count:'99,571',source:'Smartprix',date:'Dec 2026'},
+ 'boat-airdopes-141-anc':{stars:3.8,count:'194,789',source:'Smartprix',date:'Dec 2026'},
+ 'noise-colorfit-pro-5':{stars:4.3,count:'30,186',source:'Smartprix',date:'Nov 2026'},
+ 'philips-air-fryer-na231':{stars:4.1,count:'3,139',source:'Amazon.in via CouponPe',date:'8 Dec 2026'},
+ 'apple-iphone-16':{stars:4.5,count:'2,968',source:'Amazon.in via CouponPe',date:'19 Nov 2026'},
+ 'samsung-galaxy-a56-5g':{stars:4.4,count:'3,961',source:'MySmartPrice',date:'9 Dec 2026'},
+};
+const COLOURS={'oneplus-nord-buds-3r':['Aura Blue','Deep Grey','Misty Grey','Ash Black','Jade Mist'],
+ 'boat-airdopes-219':['Carbon Black','Ivory Mist','Forest Sage'],
+ 'samsung-galaxy-m35-5g':['Moonlight Blue','Daybreak Blue','Thunder Grey']};
+function starsHtml(p,small){const r=RATINGS[p.id];if(!r)return '';
+ const full=Math.round(r.stars);const st='★★★★★'.slice(0,full)+'☆☆☆☆☆'.slice(0,5-full);
+ return `<div style="margin:4px 0"><span style="color:#f59e0b;font-size:${small?14:17}px;letter-spacing:1px">${st}</span> <b>${r.stars}</b> <span style="color:#5b5f7d">(${r.count} ratings · ${r.source}, ${r.date})</span></div>`;}
 // One card per platform listing (same product, separate card per store)
 function listingCard(p,store,price){
   const lo=lowest(p), ds=dealScore(p);
@@ -217,7 +247,7 @@ function listingCard(p,store,price){
    <div style="position:relative"><img src="${p.img}" alt="${p.name}" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:12px;background:#f4f5fa">
    <span style="position:absolute;left:8px;bottom:8px">${storePill(store)}</span>
    <span title="Deal Score from checked MRP discount and store spread" style="position:absolute;right:8px;top:8px;background:#171238;color:#ffd23e;border-radius:99px;padding:4px 9px;font-size:12px;font-weight:900">◐ ${ds.score} Deal Score</span></div>
-   <h3 style="font-size:15px;margin:10px 0 4px;line-height:1.35">${p.name}</h3></a>
+   <h3 style="font-size:15px;margin:10px 0 4px;line-height:1.35">${p.name}</h3></a>${starsHtml(p,true)}
    <div style="font-size:20px;font-weight:900">${inr(price)} ${price===lo?'<span style="color:#0a8a5f;font-size:12px">LOWEST</span>':''}</div>
    ${usually}
    <div style="color:#5b5f7d;font-size:12px;margin:4px 0">Checked ${p.checked||CHECKED} · ${p.note?p.note+' · ':''}confirm final price on store</div>
@@ -752,9 +782,9 @@ footer{background:#171238;color:#ddd;padding:24px;margin-top:30px;font-size:14px
 <div><b style="color:#fff">Company</b><br><a href="/about" style="color:#ddd">About</a><br><a href="/refer-and-win" style="color:#ddd">Refer &amp; Win</a><br><a href="/how-we-earn" style="color:#ddd">How We Earn</a><br><a href="/contact" style="color:#ddd">Contact Us</a></div>
 </div><div style="max-width:860px;margin:18px auto 0;display:flex;gap:8px;flex-wrap:wrap">
 <span style="border:1px solid #555;border-radius:99px;padding:6px 14px">India (INR ₹)</span>
-<span style="border:1px solid #555;border-radius:99px;padding:6px 14px">English</span></div>
+<span style="border:1px solid #555;border-radius:99px;padding:6px 14px">English</span><a href="https://www.instagram.com/daamkitna" style="border:1px solid #555;border-radius:99px;padding:6px 14px;color:#ddd;text-decoration:none">Instagram</a><a href="https://youtube.com/@daamkitna" style="border:1px solid #555;border-radius:99px;padding:6px 14px;color:#ddd;text-decoration:none">YouTube</a><a href="https://wa.me/916913229920" style="border:1px solid #555;border-radius:99px;padding:6px 14px;color:#ddd;text-decoration:none">WhatsApp</a></div>
 <p style="max-width:860px;margin:14px auto 0">daamkitna by Sahil Khan · Free for everyone · Prices checked on the date shown — confirm final price on the store page.</p></footer>
-<script src="/i18n.js?v=20261210h" defer></script>
+<script src="/i18n.js?v=20261210i" defer></script>
 <script>var cId='341270';(function(d,t){var s=d.createElement(t);s.async=true;
 s.src='https://cdn0.cuelinks.com/js/cuelinksv2.js';
 d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</script>
@@ -763,13 +793,13 @@ d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</s
 for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
   app.get('/'+slug,(req,res)=>{
     let extra='';
-    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js?v=20261210h" defer></script>';
+    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js?v=20261210i" defer></script>';
     else if(slug==='gift-cards')extra=['Amazon','Flipkart','Myntra','Meesho','Zomato','Swiggy','Blinkit','MakeMyTrip'].map(s=>
       `<div class="card">${storeLogo(s,34)} <b>${s} Gift Card</b> — <a href="${storeUrl(s,'gift card')}" rel="nofollow sponsored noopener">Check on ${s} →</a></div>`).join('')
       +'<p>Any discount or cashback is confirmed on the store page. We do not list unverified offers.</p>';
     else if(['compare-hotels','compare-grocery','compare-food','compare-cabs'].includes(slug)){
       const kind=slug.replace('compare-','');
-      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js?v=20261210h" defer></script>';
+      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js?v=20261210i" defer></script>';
     }
 
     const pCard=p=>`<div class="card" data-off="${offPct(p)??0}"><img src="${p.img}" alt="${p.name}" style="width:84px;height:84px;object-fit:contain;vertical-align:middle">
@@ -813,10 +843,10 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
         <div style="font-weight:900;margin-top:10px">${b}</div><small style="color:#5146d8;font-weight:800">Shop on ${b} →</small></a>`).join('')}</div>
       <p style="color:#5b5f7d">More brands join Lens as store approvals come in.</p>`;
     }
-    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js?v=20261210h" defer></script>';
-    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261210h" defer></script>';
-    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js?v=20261210h" defer></script>';
-    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js?v=20261210h" defer></script>';
+    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js?v=20261210i" defer></script>';
+    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261210i" defer></script>';
+    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js?v=20261210i" defer></script>';
+    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js?v=20261210i" defer></script>';
     else if(slug==='refer-and-win')extra=`
     <style>.rf-hero{background:linear-gradient(135deg,#5146d8,#7b5cff);color:#fff;border-radius:20px;padding:22px}
     .rf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
@@ -1026,19 +1056,26 @@ app.get('/product/:id',async(req,res)=>{
     </div>
     <div style="background:#fff;border:1.5px solid #e7e4ff;border-radius:20px;padding:16px;text-align:center">
       <div style="font-size:13px;letter-spacing:.1em;color:#5b5f7d;font-weight:800">SHOULD YOU BUY NOW?</div>
+      <div style="display:flex;gap:6px;justify-content:center;margin:10px 0">${['2-3 Days','1 Week','1 Month'].map((t,i)=>`<button type="button" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.style.background='#f4f1ff');this.style.background='#5146d8';this.style.color='#fff'" style="border:0;background:${i===1?'#5146d8':'#f4f1ff'};color:${i===1?'#fff':'#5146d8'};border-radius:99px;padding:7px 14px;font-weight:800;cursor:pointer">${t}</button>`).join('')}</div>
       <svg viewBox="0 0 220 120" style="width:240px;max-width:100%" role="img" aria-label="${verdict}">
         <path d="M20 105 A90 90 0 0 1 65 27" fill="none" stroke="#e23744" stroke-width="16" stroke-linecap="round"/>
         <path d="M72 23 A90 90 0 0 1 148 23" fill="none" stroke="#ffd23e" stroke-width="16" stroke-linecap="round"/>
         <path d="M155 27 A90 90 0 0 1 200 105" fill="none" stroke="#0a8a5f" stroke-width="16" stroke-linecap="round"/>
         <line x1="110" y1="105" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#14112e" stroke-width="4" stroke-linecap="round"/>
         <circle cx="110" cy="105" r="8" fill="#14112e"/>
-        <text x="28" y="120" font-size="11" font-weight="800" fill="#e23744">WAIT</text>
-        <text x="160" y="120" font-size="11" font-weight="800" fill="#0a8a5f">BUY</text>
+        <text x="8" y="120" font-size="11" font-weight="800" fill="#e23744">Bad Time</text>
+        <text x="150" y="120" font-size="11" font-weight="800" fill="#0a8a5f">Good Time</text>
       </svg>
       <div style="font-size:19px;font-weight:900;color:${vColor}">${verdict}</div>
-      <div style="display:flex;gap:8px;margin-top:14px">
-        ${[['Highest',tHi,'#e23744'],['Average',tAvg,'#b8860b'],['Lowest',tLo,'#0a8a5f']].map(([t,v,c])=>`<div style="flex:1;background:#f7f6ff;border-radius:14px;padding:10px 4px"><div style="font-size:12px;color:#5b5f7d;font-weight:700">${t}</div><b style="color:${c};font-size:17px">₹${v.toLocaleString('en-IN')}</b></div>`).join('')}
+      <h3 style="text-align:left;margin:16px 0 8px">Price Stats</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        ${[['Highest Price',tHi,'#e23744'],['Average Price',tAvg,'#b8860b'],['Lowest Price',tLo,'#0a8a5f'],['Current Lowest',cur,'#5146d8']].map(([t,v,c])=>`<div style="background:#f7f6ff;border-radius:14px;padding:12px"><div style="font-size:12px;color:#5b5f7d;font-weight:700">${t}</div><b style="color:${c};font-size:19px">₹${v.toLocaleString('en-IN')}</b></div>`).join('')}
       </div>
+      <p style="font-weight:800;margin:16px 0 8px">Set price drop alert to buy later</p>
+      <div style="display:flex;gap:8px"><input id="dkAlertPrice2" type="number" min="1" value="${cur}" style="flex:1;border:1.5px solid #dfe3f2;border-radius:12px;padding:12px;font:inherit" aria-label="Target price">
+      <a href="/set-price-alert?product=${p.id}" onclick="this.href='/set-price-alert?product=${p.id}&target='+document.getElementById('dkAlertPrice2').value" style="background:#5146d8;color:#fff;border-radius:12px;padding:13px 16px;font-weight:900;text-decoration:none">Login &amp; Set Alert</a></div>
+      <p style="color:#5b5f7d;font-weight:800;margin:12px 0 8px">OR</p>
+      <a href="/go/${p.id}/${encodeURIComponent(checkedRows[0][0])}" rel="nofollow sponsored noopener" style="display:block;background:#ff7a00;color:#fff;font-weight:900;border-radius:12px;padding:14px;text-decoration:none">Buy on ${checkedRows[0][0]} — ₹${cur.toLocaleString('en-IN')}</a>
       <p style="color:#5b5f7d;font-size:13px;margin:12px 0 0">Price Stats from our own tracked prices (${points.length} check${points.length>1?'s':''} since 9 Dec 2026). The signal gets stronger as tracking grows — no invented history.</p>
     </div></div>
     <div id="dkTabDrop" hidden style="background:#fff;border:1.5px solid #e7e4ff;border-radius:20px;padding:16px;margin-top:12px">
@@ -1054,14 +1091,20 @@ app.get('/product/:id',async(req,res)=>{
       btn.style.background='#5146d8';btn.style.color='#fff';}
     document.getElementById('dkAlertPrice').addEventListener('input',function(){
       document.getElementById('dkAlertBtn').href='/set-price-alert?product=${p.id}&target='+this.value;});</script>`;
-  const gallery=(p.cat.includes('T-Shirt')?[p.img,'/img/tee-plain-02.jpg','/img/tee-plain-04.jpg','/img/tee-plain-03.jpg']:[p.img]).filter((v,i,a)=>a.indexOf(v)===i);
+  const catPage={'Smartphones':'/smartphones','Fashion & T-Shirts':'/t-shirts','Fashion & Jeans':'/jeans','Food & Biryani':'/food','Headphones & Earbuds':'/earbuds','Home & Kitchen':'/home-kitchen'}[p.cat]||'/deals';
+  const similar=PRODUCTS.filter(x=>x.id!==p.id&&x.cat===p.cat);
+  const lookAlike=(similar.length>=10?similar:[...similar,...PRODUCTS.filter(x=>x.id!==p.id&&x.cat!==p.cat)]).slice(0,10);
+  let catDeals=PRODUCTS.filter(x=>x.id!==p.id&&x.cat===p.cat&&offPct(x)).sort((a,b)=>offPct(b)-offPct(a)).slice(0,10);
+  if(catDeals.length<4)catDeals=[...catDeals,...PRODUCTS.filter(x=>x.id!==p.id&&x.cat!==p.cat&&offPct(x)).sort((a,b)=>offPct(b)-offPct(a))].slice(0,10);
+  const gallery=[p.img,...PRODUCTS.filter(x=>x.id!==p.id&&x.cat===p.cat).map(x=>x.img)].filter((v,i,a)=>a.indexOf(v)===i).slice(0,5);
   seoPage(req,res,`${p.name} Price in India`,
    `${p.name} lowest price ₹${lowest(p).toLocaleString('en-IN')}. All-platform prices, price chart and reviews before you buy.`,
    `<p><a href="/search?q=${encodeURIComponent(p.cat.includes('T-Shirt')?'Tshirt':p.name.split(' ')[0])}">← Back to results</a></p>
-    <h1>${p.name}</h1>
     <div id="dkGallery" style="text-align:center"><img id="dkMainImg" src="${p.img}" alt="${p.name}" style="max-width:100%;height:300px;width:100%;object-fit:cover;border-radius:16px;background:#f7f6ff">
     <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">${gallery.map(g=>`<img src="${g}" onclick="document.getElementById('dkMainImg').src='${g}'" style="width:56px;height:56px;object-fit:cover;border:2px solid #e7e4ff;border-radius:12px;cursor:pointer;background:#fff" alt="preview">`).join('')}</div></div>
-    <p>${storePill(checkedRows[0][0])} <span style="background:#171238;color:#ffd23e;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:900">◐ ${dealScore(p).score} Deal Score · ${dealScore(p).label}</span></p>
+    <p style="margin:14px 0 0">${storePill(checkedRows[0][0])} <span style="background:#171238;color:#ffd23e;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:900">◐ ${dealScore(p).score} Deal Score · ${dealScore(p).label}</span></p>
+    <h1 style="font-size:23px;line-height:1.35;margin:10px 0 2px">${p.name}</h1>
+    ${starsHtml(p)||'<p style="color:#5b5f7d;margin:4px 0">Rating not checked yet — read real reviews on the store page.</p>'}
     <p style="font-size:26px;margin:6px 0"><b>₹${lowest(p).toLocaleString('en-IN')}</b>
     ${p.mrp?`<s style="color:#5b5f7d;font-size:18px">₹${p.mrp.toLocaleString('en-IN')}</s> <span style="color:#0a8a5f;font-weight:900;font-size:16px">↓ ${offPct(p)}% OFF MRP</span>`:''}
     <br><small style="color:#5b5f7d">Lowest checked price at ${checkedRows[0][0]} · checked ${p.checked||CHECKED} · confirm final price on store</small></p>
@@ -1069,6 +1112,7 @@ app.get('/product/:id',async(req,res)=>{
     <a href="https://wa.me/?text=${encodeURIComponent(p.name+' — lowest price ₹'+lowest(p).toLocaleString('en-IN')+' on daamkitna: ')}" id="dkWaShare" target="_blank" rel="noopener" style="background:#25d366;color:#fff;border-radius:99px;padding:9px 18px;font-weight:900;text-decoration:none">WhatsApp</a>
     <button onclick="navigator.clipboard.writeText(location.href);this.textContent='Link copied ✓'" style="background:#f4f1ff;color:#5146d8;border:0;border-radius:99px;padding:10px 18px;font-weight:900;cursor:pointer">Copy link</button></p>
     <p><a href="/go/${p.id}/${encodeURIComponent(checkedRows[0][0])}" rel="nofollow sponsored noopener" style="display:block;text-align:center;background:#ff7a00;color:#fff;font-weight:900;font-size:18px;border-radius:14px;padding:16px;text-decoration:none">Buy on ${checkedRows[0][0]}</a></p>
+    ${COLOURS[p.id]?`<h3 style="margin:16px 0 8px">Colour</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${COLOURS[p.id].map((c,i)=>`<span style="border:2px solid ${i===0?'#5146d8':'#e7e4ff'};border-radius:12px;padding:9px 13px;font-weight:800;background:${i===0?'#f4f1ff':'#fff'}">${c}</span>`).join('')}</div><p style="color:#5b5f7d;font-size:13px">Colours from the store listing — availability and price can differ by colour.</p>`:''}
     <script>document.getElementById('dkWaShare').href='https://wa.me/?text='+encodeURIComponent(document.title.split('|')[0]+' — '+location.href);</script>
     <h2>Compare ${priced.length} Available Prices</h2>
     <p style="color:#5b5f7d;margin:4px 0 8px">Tap a store to buy there · Cheaper than the highest price · Higher than the lowest</p>
@@ -1081,7 +1125,9 @@ app.get('/product/:id',async(req,res)=>{
         <div><div style="font-size:12px;letter-spacing:.12em;color:#9aa0c7">CURRENT LOWEST PRICE</div>
         <div style="font-size:34px;font-weight:900;line-height:1.1">₹${lowest(p).toLocaleString('en-IN')}</div>
         <div id="dkChange" style="font-size:13px;font-weight:700;color:#9aa0c7">${points.length>1?'vs yesterday':'Tracking just started — change shows from tomorrow'}</div></div>
-        <div style="display:flex;gap:6px">${[[30,'1 Month'],[90,'3 Month'],[3650,'Max']].map(([d,t])=>`<button class="dkRange" data-d="${d}" style="border:1.5px solid #5146d8;background:${d===30?'#5146d8':'transparent'};color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;cursor:pointer">${t}</button>`).join('')}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${[[30,'1 Month'],[90,'3 Month'],[3650,'Max']].map(([d,t])=>`<button class="dkRange" data-d="${d}" style="border:1.5px solid #5146d8;background:${d===30?'#5146d8':'transparent'};color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;cursor:pointer">${t}</button>`).join('')}
+        <button class="dkMode" data-m="line" style="border:1.5px solid #e23744;background:#e23744;color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;cursor:pointer">Price Line</button>
+        <button class="dkMode" data-m="candle" style="border:1.5px solid #2ee6a8;background:transparent;color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;cursor:pointer">Candles</button></div>
       </div>
       <div id="dkCandles" style="margin-top:10px"></div>
       <div id="dkChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
@@ -1089,11 +1135,24 @@ app.get('/product/:id',async(req,res)=>{
     <p id="dkCandleNote" style="color:#5b5f7d"></p>
     <p>Today: <b>₹${lowest(p).toLocaleString('en-IN')}</b> · Yesterday: <b>${points.length>1?'₹'+points[points.length-2].price.toLocaleString('en-IN'):'tracking just started'}</b> · 30 days ago: <b>${points.length>30?'₹'+points[points.length-31].price.toLocaleString('en-IN'):'not tracked yet'}</b></p>
     <h2>Related Products</h2>${CARD_CSS}<div class="dk-grid">${PRODUCTS.filter(x=>x.id!==p.id&&(x.cat===p.cat)).slice(0,4).map(x=>listingCard(x,x.stores.slice().sort((a,b)=>a[1]-b[1])[0][0],lowest(x))).join('')||PRODUCTS.filter(x=>x.id!==p.id).slice(0,4).map(x=>listingCard(x,x.stores.slice().sort((a,b)=>a[1]-b[1])[0][0],lowest(x))).join('')}</div>
-    <h2>Rating &amp; Reviews</h2><p>Real ratings and reviews are on the store page — tap a store above to read them before you pay. We do not invent ratings.</p>
+    <h2>LookAlike</h2><p style="color:#5b5f7d">Similar products starting at <b>₹${Math.min(...lookAlike.map(lowest)).toLocaleString('en-IN')}</b></p>
+    <div>${lookAlike.map(x=>{const st=x.stores.slice().sort((a,b)=>a[1]-b[1])[0];return `<div style="display:flex;gap:12px;align-items:center;border:1px solid #e7e4ff;border-radius:16px;padding:10px;margin:8px 0;background:#fff">
+      <img src="${x.img}" alt="${x.name}" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:12px">
+      <div style="flex:1;min-width:0"><a href="/product/${x.id}" style="color:#171238;text-decoration:none;font-weight:800">${x.name}</a>${starsHtml(x,true)}
+      <div>${storePill(st[0])} <b>₹${st[1].toLocaleString('en-IN')}</b></div></div>
+      <a href="/go/${x.id}/${encodeURIComponent(st[0])}" rel="nofollow sponsored noopener" style="background:#f4f1ff;color:#5146d8;font-weight:900;border-radius:12px;padding:11px 14px;text-decoration:none">Buy now</a></div>`;}).join('')}</div>
+    <p style="text-align:center"><a href="${catPage}" style="display:inline-block;border:2px solid #5146d8;color:#5146d8;border-radius:99px;padding:12px 30px;font-weight:900;text-decoration:none">View all ${p.cat}</a></p>
+    <div style="background:linear-gradient(135deg,#5146d8,#7b5cff);color:#fff;border-radius:20px;padding:22px;margin:22px 0">
+      <div style="font-size:22px;font-weight:900">Get the daamkitna App</div>
+      <p style="opacity:.92">Price alerts, Deal Score and lowest prices across Amazon, Flipkart, Myntra, Zomato and more — free, no subscription.</p>
+      <a href="/" style="display:inline-block;background:#ffd23e;color:#171238;font-weight:900;border-radius:99px;padding:13px 26px;text-decoration:none">Download App</a></div>
+    ${catDeals.length?`<h2>${catDeals.some(x=>x.cat!==p.cat)?'Top Deals For You':'Deals in '+p.cat}</h2><div class="dk-grid">${catDeals.map(x=>listingCard(x,x.stores.slice().sort((a,b)=>a[1]-b[1])[0][0],lowest(x))).join('')}</div>`:''}
+    <h2>Rating &amp; Reviews</h2>${RATINGS[p.id]?starsHtml(p)+'<p>Rating from the source and date shown above. Read the full reviews on the store page before you pay.</p>':'<p>Real ratings and reviews are on the store page — tap a store above to read them before you pay. We do not invent ratings.</p>'}
     <p><a href="/set-price-alert?product=${p.id}">🔔 Set a price-drop alert</a> · <a href="/onelist">♥ Add to Onelist</a></p>
     <script>
     var CANDLES=${JSON.stringify(candles)};
-    function drawCandles(days){
+    var dkMode='line',dkDays=30;
+    function drawCandles(days){dkDays=days;
       var cut=new Date(Date.now()-days*864e5).toISOString().slice(0,10);
       var cs=CANDLES.filter(function(c){return c.date>=cut;});
       if(!cs.length)cs=CANDLES.slice(-1);
@@ -1113,9 +1172,13 @@ app.get('/product/:id',async(req,res)=>{
         +'<text x="'+cx+'" y="'+(y(c.high)-8)+'" font-size="11" font-weight="700" fill="'+col+'" text-anchor="middle">₹'+c.close.toLocaleString('en-IN')+'</text>';}).join('');
       var lowC=cs.reduce(function(a,c){return c.low<a.low?c:a;},cs[0]);
       var highC=cs.reduce(function(a,c){return c.high>a.high?c:a;},cs[0]);
-      var pts=cs.map(function(c,i){return (P+step*i+step/2)+','+y(c.close);}).join(' ');
-      var line=cs.length>1?'<polyline points="'+pts+'" fill="none" stroke="#ffd23e" stroke-width="2.5" stroke-linejoin="round"/>':'';
-      document.getElementById('dkCandles').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%">'+grid+bars+line+'</svg>';
+      var xs=cs.map(function(c,i){return P+step*i+step/2;});
+      var stepped=cs.length>1?cs.map(function(c,i){return (i?'L'+xs[i]+','+y(cs[i-1].close)+' L':'M')+xs[i]+','+y(c.close);}).join(' '):'';
+      var area=cs.length>1?'<path d="'+stepped+' L'+xs[xs.length-1]+','+(H-P)+' L'+xs[0]+','+(H-P)+' Z" fill="rgba(226,55,68,.18)"/>':'';
+      var line=cs.length>1?area+'<path d="'+stepped+'" fill="none" stroke="#e23744" stroke-width="3" stroke-linejoin="round"/>'
+        +cs.map(function(c,i){return '<circle cx="'+xs[i]+'" cy="'+y(c.close)+'" r="4" fill="#e23744"/>';}).join('')
+        :'<circle cx="'+xs[0]+'" cy="'+y(cs[0].close)+'" r="6" fill="#e23744"/><text x="'+xs[0]+'" y="'+(y(cs[0].close)-14)+'" font-size="12" font-weight="800" fill="#e23744" text-anchor="middle">₹'+cs[0].close.toLocaleString('en-IN')+'</text>';
+      document.getElementById('dkCandles').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:#fff;border-radius:12px">'+grid+(dkMode==='candle'?bars:line)+'</svg>';
       var chip=function(t,v,c){return '<span style="background:#1d1a3d;border:1px solid #322d63;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;color:'+c+'">'+t+' ₹'+v.toLocaleString('en-IN')+'</span>';};
       document.getElementById('dkChips').innerHTML=chip('Lowest',lowC.low,'#2ee6a8')+chip('Highest',highC.high,'#ff8a94')+chip('Today',cs[cs.length-1].close,'#ffd23e');
       if(CANDLES.length>1){var cur=CANDLES[CANDLES.length-1].close,prev=CANDLES[CANDLES.length-2].close,diff=cur-prev;
@@ -1127,6 +1190,10 @@ app.get('/product/:id',async(req,res)=>{
     document.querySelectorAll('.dkRange').forEach(function(b){b.onclick=function(){
       document.querySelectorAll('.dkRange').forEach(function(x){x.style.background='transparent';});
       b.style.background='#5146d8';drawCandles(+b.dataset.d);};});
+    document.querySelectorAll('.dkMode').forEach(function(b){b.onclick=function(){
+      dkMode=b.dataset.m;
+      document.querySelectorAll('.dkMode').forEach(function(x){x.style.background='transparent';});
+      b.style.background=b.dataset.m==='line'?'#e23744':'#0a8a5f';drawCandles(dkDays);};});
     drawCandles(30);
     </script>`);
 });
