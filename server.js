@@ -516,18 +516,86 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
     else if(slug==='refer-and-win')extra=`<div class="card"><b>100 Coins</b> when your friend joins with email OTP.</div>
       <div class="card"><b>Bonus Coins</b> when your friend's first purchase through a daamkitna store link is confirmed by store commission.</div>
       <p>Coins will be redeemable for gift vouchers once the rewards programme launches and earnings allow. Coins have no cash value today. <a href="/">Login to get your invite link →</a></p>`;
-    else if(slug==='contact')extra=`<p>SUPPORT</p><h2>Have feedback? Contact Us</h2>
-      <div class="card"><b>Mail Us</b><br><a href="mailto:support@daamkitna.com">support@daamkitna.com</a>
-      <p>Best for detailed issues, screenshots and order details. This mailbox activates with the daamkitna.com domain — until then, use the support form on the homepage menu.</p></div>
-      <div class="card"><b>Chat support</b><p>WhatsApp chat is coming soon. Until our number is live, send a message through the Support form on the homepage and we will reply by email.</p>
-      <a href="/">Open daamkitna →</a></div>`;
+    else if(slug==='contact')extra=`
+      <style>
+      .dk-sup-eyebrow{letter-spacing:.22em;font-weight:800;color:#5146d8;font-size:13px;margin:0}
+      .dk-sup-h{font-size:clamp(28px,6vw,40px);margin:8px 0 6px;color:#171238}
+      .dk-sup-sub{color:#5b5f7d;margin:0 0 22px}
+      .dk-sup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+      .dk-sup-card{border:1px solid #e7e4ff;background:#fbfaff;border-radius:18px;padding:20px}
+      .dk-sup-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+      .dk-sup-card h3{margin:0 0 6px;font-size:19px;color:#171238}
+      .dk-sup-card p{color:#5b5f7d;font-size:14px;line-height:1.55;margin:0 0 14px}
+      .dk-sup-btn{display:inline-block;padding:11px 18px;border-radius:999px;font-weight:800;text-decoration:none;font-size:14px}
+      .dk-wa{background:#25d366;color:#fff!important}
+      .dk-mail{background:#5146d8;color:#fff!important}
+      .dk-live{background:#fff;color:#5146d8!important;border:2px solid #5146d8}
+      .dk-sup-form{margin-top:26px;border:1px solid #e7e4ff;border-radius:18px;padding:20px;background:#fff}
+      .dk-sup-form h3{margin:0 0 4px;color:#171238}
+      .dk-sup-form label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px;color:#171238}
+      .dk-sup-form input,.dk-sup-form textarea{width:100%;box-sizing:border-box;border:1px solid #d9d5f5;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px}
+      .dk-sup-form button{margin-top:16px;background:#5146d8;color:#fff;border:0;border-radius:999px;padding:13px 26px;font-weight:800;font-size:15px;cursor:pointer}
+      .dk-wa-float{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.28);z-index:50}
+      .dk-wa-float svg{width:30px;height:30px;fill:#fff}
+      </style>
+      <p class="dk-sup-eyebrow">SUPPORT</p>
+      <h1 class="dk-sup-h">Have feedback? Contact Us</h1>
+      <p class="dk-sup-sub">Questions about prices, alerts, Refer &amp; Win or your account? Pick whichever way is easiest — we are happy to help.</p>
+      <div class="dk-sup-grid">
+        <div class="dk-sup-card">
+          <div class="dk-sup-ic" style="background:#ece9ff">✉️</div>
+          <h3>Mail Us</h3>
+          <p><a href="mailto:support@daamkitna.com">support@daamkitna.com</a><br>
+          Best for detailed issues, screenshots and order details. This mailbox activates with the daamkitna.com domain — until then, WhatsApp or the form below reaches us fastest.</p>
+          <a class="dk-sup-btn dk-mail" href="mailto:support@daamkitna.com">Send Email</a>
+        </div>
+        <div class="dk-sup-card">
+          <div class="dk-sup-ic" style="background:#dcf8e8">💬</div>
+          <h3>WhatsApp Chat</h3>
+          <p>Chat with us on WhatsApp at <b>+91 69132 29920</b>. Fastest way to reach the daamkitna team.</p>
+          <a class="dk-sup-btn dk-wa" href="https://wa.me/916913229920?text=Hi%20daamkitna%2C%20I%20need%20help" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        </div>
+        <div class="dk-sup-card">
+          <div class="dk-sup-ic" style="background:#fff3d6">🎧</div>
+          <h3>Live Chat</h3>
+          <p>Our live chat runs on WhatsApp and the support form below — send a message and we will reply as soon as we can. No fake chat window, a real person reads every message.</p>
+          <a class="dk-sup-btn dk-live" href="https://wa.me/916913229920?text=Hi%20daamkitna%2C%20I%20need%20help" target="_blank" rel="noopener">Start Chat</a>
+        </div>
+      </div>
+      <form class="dk-sup-form" id="dkSupportForm">
+        <h3>Send us a message</h3>
+        <p style="color:#5b5f7d;margin:0">Tell us what happened and we will reply by email.</p>
+        <label for="dkSupEmail">Your email</label>
+        <input id="dkSupEmail" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
+        <label for="dkSupMsg">Message</label>
+        <textarea id="dkSupMsg" name="message" rows="5" required maxlength="2000" placeholder="How can we help?"></textarea>
+        <button type="submit">Send Message</button>
+        <p id="dkSupStatus" role="status" style="font-weight:700;color:#5146d8"></p>
+      </form>
+      <a class="dk-wa-float" href="https://wa.me/916913229920?text=Hi%20daamkitna%2C%20I%20need%20help" target="_blank" rel="noopener" aria-label="Chat with daamkitna on WhatsApp">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.4.7 4.7 2 6.7L4.6 28l6.6-1.7c1.5.8 3.1 1.2 4.8 1.2 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.7c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.2.8.9-3.1-.2-.3c-.9-1.4-1.4-3-1.4-4.7C7.5 11.1 11.3 7.3 16 7.3s8.5 3.8 8.5 8.5-3.8 8.9-8.5 8.9zm4.7-6.3c-.3-.1-1.5-.8-1.8-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-2.3-1.1-3.8-2.5-4.8-4.2-.2-.4.2-.4.6-1.2.1-.1 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9 1.1 2.2 2.5 3.9 4.6 5.3 1.7 1.1 2.4 1.3 3.2 1.4.5.1 1.5.1 2.1-.5.5-.6.9-1.3.8-1.6-.1-.2-.3-.3-.6-.4z"/></svg>
+      </a>
+      <script>
+      document.getElementById('dkSupportForm').addEventListener('submit',async function(e){
+        e.preventDefault();
+        var st=document.getElementById('dkSupStatus');st.textContent='Sending…';
+        try{
+          var r=await fetch('/api/support',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({email:document.getElementById('dkSupEmail').value,
+              message:document.getElementById('dkSupMsg').value})});
+          var j=await r.json().catch(function(){return{}});
+          st.textContent=r.ok?'Message received. We reply by email. Thank you!':(j.error||'Could not send — please try WhatsApp.');
+          if(r.ok)e.target.reset();
+        }catch(err){st.textContent='Could not send — please try WhatsApp.';}
+      });
+      </script>`;
     else if(slug==='legal-terms')extra=`<p>daamkitna is a free price-comparison service. Prices shown are checked on the date mentioned and can change on the store's own page — always confirm the final price before you pay. Purchases happen on the store's website, under that store's terms. daamkitna Coins have no cash value until a rewards programme is announced.</p>`;
     else if(slug==='privacy')extra=`<p>We store your email for OTP login, your alerts, wishlist, referrals and support messages. We never ask for your OTP, password, card or bank details. You can ask us to delete your data through Support.</p>`;
     else if(slug==='about'||slug==='what-we-do')extra=`<p>daamkitna compares prices across shopping, food, grocery, flight and hotel apps so you can buy at the lowest price. Price tracking started on 9 Dec 2026 and grows with every check.</p>`;
     else if(slug==='how-we-earn')extra=`<p>daamkitna is free for everyone — no subscription. When you buy through a store link on daamkitna, the store may pay us a commission. It never changes the price you pay.</p>`;
     else extra=PRODUCTS.map(p=>`<div class="card"><a href="/product/${p.id}">${p.name}</a>
       — from <b>₹${lowest(p).toLocaleString('en-IN')}</b></div>`).join('');
-    seoPage(req,res,title,desc,`<h1>${title}</h1><p>${desc}</p>${extra}`);
+    seoPage(req,res,title,desc,slug==='contact'?extra:`<h1>${title}</h1><p>${desc}</p>${extra}`);
   });
 }
 app.get('/product/:id',(req,res)=>{
