@@ -26,6 +26,30 @@ const PRODUCTS = [
     stores:[['Amazon',799]] },
   { id:'boat-airdopes-219', name:'boAt Airdopes 219', cat:'Headphones & Earbuds', img:'/img/boat219.jpg',
     stores:[['Amazon',899]] },
+  { id:'noise-colorfit-pro-5', name:'Noise ColorFit Pro 5 Smartwatch', cat:'Smartwatches', img:'/img/noise-pro5.png', mrp:8999,
+    stores:[['Flipkart',2999]] },
+  { id:'boat-airdopes-141', name:'boAt Airdopes 141 TWS Earbuds', cat:'Headphones & Earbuds', img:'/img/boat141.png',
+    stores:[['Amazon',939]] },
+  { id:'boat-airdopes-141-gen2', name:'boAt Airdopes 141 Gen 2', cat:'Headphones & Earbuds', img:'/img/boat141g2.png',
+    stores:[['Flipkart',799]] },
+  { id:'samsung-galaxy-m35-5g', name:'Samsung Galaxy M35 5G (6GB + 128GB)', cat:'Smartphones', img:'/img/samsung-m35.png',
+    stores:[['Flipkart',14540]] },
+  { id:'redmi-note-14-pro', name:'Redmi Note 14 Pro (8GB + 256GB)', cat:'Smartphones', img:'/img/redmi-note14pro.png',
+    stores:[['Amazon',28990]] },
+  { id:'puma-essentials-no1-tee', name:'Puma Essentials No. 1 Logo Men T-Shirt', cat:'Fashion & T-Shirts', img:'/img/puma-tee.png', mrp:1199,
+    stores:[['Myntra',455]] },
+  { id:'puma-house-of-graphics-tee', name:'Puma House of Graphics Men Cotton Tee', cat:'Fashion & T-Shirts', img:'/img/puma-graphics.png', mrp:1999,
+    stores:[['Myntra',664]] },
+  { id:'roadster-men-printed-tee', name:'Roadster Men Printed T-Shirt', cat:'Fashion & T-Shirts', img:'/img/roadster-tee.png', mrp:899,
+    stores:[['Myntra',278]] },
+  { id:'roadster-men-polo-tee', name:'Roadster Men Polo Collar T-Shirt', cat:'Fashion & T-Shirts', img:'/img/roadster-polo.png', mrp:1999,
+    stores:[['Myntra',404]] },
+  { id:'philips-air-fryer-na120', name:'Philips NA120/00 Air Fryer 4.2L', cat:'Home & Kitchen', img:'/img/philips-na120.png', mrp:5995,
+    stores:[['Amazon',4439],['Flipkart',4529]] },
+  { id:'philips-air-fryer-na231', name:'Philips NA231/00 Air Fryer 6.2L', cat:'Home & Kitchen', img:'/img/philips-na231.png', mrp:12995,
+    stores:[['Flipkart',8775],['Amazon',9200]] },
+  { id:'pigeon-cruise-induction', name:'Pigeon Cruise 1800W Induction Cooktop', cat:'Home & Kitchen', img:'/img/pigeon-cruise.png',
+    stores:[['Amazon',1529]] },
 ];
 function storeUrl(store, name){
   const q = encodeURIComponent(name);
@@ -36,6 +60,7 @@ function storeUrl(store, name){
   return '#';
 }
 const lowest = p => Math.min(...p.stores.map(s=>s[1]));
+const offPct = p => p.mrp ? Math.round((1-lowest(p)/p.mrp)*100) : null;
 
 // ---------- Storage ----------
 let pool = null;
@@ -132,7 +157,7 @@ app.get('/api/products',(req,res)=>{
   const s=(req.query.q||'').toLowerCase();
   const list=PRODUCTS.filter(p=>!s||p.name.toLowerCase().includes(s)||p.cat.toLowerCase().includes(s))
     .sort((a,b)=>lowest(a)-lowest(b))
-    .map(p=>({...p,lowest:lowest(p),checked_on:CHECKED,
+    .map(p=>({...p,lowest:lowest(p),off_pct:offPct(p),checked_on:CHECKED,
       stores:p.stores.map(([store,price])=>({store,price})).sort((a,b)=>a.price-b.price)}));
   res.json({products:list,checked_on:CHECKED});
 });
@@ -152,7 +177,7 @@ app.get('/api/products/:id',async(req,res)=>{
   const now=lowest(p);
   const monthAgo=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
   const past=[...points].reverse().find(x=>x.date<=monthAgo);
-  res.json({...p,lowest:now,checked_on:CHECKED,
+  res.json({...p,lowest:now,off_pct:offPct(p),checked_on:CHECKED,
     stores:p.stores.map(([store,price])=>({store,price,
       go:`/go/${p.id}/${encodeURIComponent(store)}`})).sort((a,b)=>a.price-b.price),
     history:points,price_last_month:past?past.price:null,price_now:now,
@@ -187,7 +212,11 @@ app.post('/api/auth/request-otp',async(req,res)=>{
 app.post('/api/auth/verify-otp',async(req,res)=>{
   const email=(req.body.email||'').trim().toLowerCase();
   const code=String(req.body.code||'').trim();
-  const ref=(req.body.ref||'').trim()||null;
+  let ref=(req.body.ref||cookies(req).dk_ref||'').trim()||null;
+  if(ref){ref=ref.toUpperCase();
+    const exists=pool?(await q(`SELECT 1 FROM users WHERE upper(ref_code)=$1`,[ref])).length:mem.users.some(u=>u.ref_code.toUpperCase()===ref);
+    const self=pool?(await q(`SELECT 1 FROM users WHERE email=$1 AND upper(ref_code)=$2`,[email,ref])).length:mem.users.some(u=>u.email===email&&u.ref_code.toUpperCase()===ref);
+    if(!exists||self)ref=null;}
   let row;
   if(pool){const r=await q(`SELECT * FROM otps WHERE email=$1`,[email]);row=r[0];}
   else{const m=mem.otps[email];row=m&&{code_hash:m.hash,expires_at:new Date(m.expires),attempts:m.attempts};}
@@ -204,13 +233,13 @@ app.post('/api/auth/verify-otp',async(req,res)=>{
     await q(`DELETE FROM otps WHERE email=$1`,[email]);
     const r=await q(`SELECT * FROM users WHERE email=$1`,[email]);
     user=r[0];
-    if(!user){const rc=crypto.randomBytes(4).toString('hex');
+    if(!user){const rc=crypto.randomBytes(3).toString('hex').toUpperCase();
       user=(await q(`INSERT INTO users(email,ref_code,referred_by) VALUES($1,$2,$3) RETURNING *`,
         [email,rc,ref]))[0];}
   }else{
     delete mem.otps[email];
     user=mem.users.find(u=>u.email===email);
-    if(!user){user={id:crypto.randomUUID(),email,ref_code:crypto.randomBytes(4).toString('hex'),
+    if(!user){user={id:crypto.randomUUID(),email,ref_code:crypto.randomBytes(3).toString('hex').toUpperCase(),
       referred_by:ref,created_at:new Date()};mem.users.push(user);}
   }
   const tok=crypto.randomBytes(32).toString('hex');
@@ -242,7 +271,7 @@ app.get('/api/me',needAuth,async(req,res)=>{
     referred=mem.users.filter(x=>x.referred_by===u.ref_code).length;
   }
   res.json({email:u.email,is_admin:u.email.toLowerCase()===ADMIN_EMAIL,
-    ref_code:u.ref_code,referred_count:referred,points:referred*100,
+    ref_code:u.ref_code,referred_count:referred,points:referred*100,coins_confirmed:referred*100,coins_pending:0,pending_friends:referred,
     wishlist:wish,alerts});
 });
 
@@ -310,6 +339,22 @@ app.get('/api/admin/stats',needAuth,async(req,res)=>{
 });
 
 
+app.get('/api/refer',needAuth,async(req,res)=>{
+  const u=req.user;let joined;
+  if(pool)joined=(await q(`SELECT count(*)::int c FROM users WHERE upper(referred_by)=upper($1)`,[u.ref_code]))[0].c;
+  else joined=mem.users.filter(x=>(x.referred_by||'').toUpperCase()===u.ref_code.toUpperCase()).length;
+  res.json({code:u.ref_code,join_path:'/join/'+u.ref_code,friends_joined:joined,
+    coins_confirmed:joined*100,coins_pending:0,pending_friends:joined,
+    rules:['100 daamkitna Coins when your friend joins with email OTP.',
+      'Bonus coins when your friend\'s first purchase through a daamkitna store link is confirmed by store commission.',
+      'Coins will be redeemable for gift vouchers once the rewards programme launches and earnings allow. Coins have no cash value today.']});
+});
+app.get('/join/:code',(req,res)=>{
+  const code=String(req.params.code||'').replace(/[^a-zA-Z0-9]/g,'').toUpperCase().slice(0,16);
+  res.setHeader('Set-Cookie',`dk_ref=${code}; Path=/; Max-Age=${30*86400}; SameSite=Lax`);
+  res.redirect('/?ref='+encodeURIComponent(code)+'&join=1');
+});
+
 // ---------- Google login (env-gated; needs OAuth web client) ----------
 app.get('/api/auth/google',(req,res)=>{
   if(!process.env.GOOGLE_CLIENT_ID)
@@ -336,9 +381,9 @@ app.get('/api/auth/google/callback',async(req,res)=>{
     let user;
     if(pool){const r=await q(`SELECT * FROM users WHERE email=$1`,[email]);user=r[0];
       if(!user)user=(await q(`INSERT INTO users(email,ref_code) VALUES($1,$2) RETURNING *`,
-        [email,crypto.randomBytes(4).toString('hex')]))[0];}
+        [email,crypto.randomBytes(3).toString('hex').toUpperCase()]))[0];}
     else{user=mem.users.find(u=>u.email===email);
-      if(!user){user={id:crypto.randomUUID(),email,ref_code:crypto.randomBytes(4).toString('hex'),created_at:new Date()};mem.users.push(user);}}
+      if(!user){user={id:crypto.randomUUID(),email,ref_code:crypto.randomBytes(3).toString('hex').toUpperCase(),created_at:new Date()};mem.users.push(user);}}
     const tok=crypto.randomBytes(32).toString('hex');const exp=new Date(Date.now()+30*864e5);
     if(pool)await q(`INSERT INTO sessions VALUES($1,$2,$3)`,[sha(tok),user.id,exp]);
     else mem.sessions[sha(tok)]={user_id:user.id,expires:exp.getTime()};
@@ -353,6 +398,11 @@ const SEO_PAGES={
  'gift-cards':['Gift Cards — Top Brands in One Place','Buy gift cards for top Indian brands. Final offers are confirmed on the store page.'],
  'price-history':['Price History Tracker','Track price history for products on Amazon and Flipkart. See last month price vs now and set price-drop alerts.'],
  'verified-deals':['Verified Deals — Checked Prices','Hand-checked deals with prices verified on 9 Dec 2026. Lowest price first.'],
+ 'compare-hotels':['Compare Hotels — Find Best Hotel Prices','Compare hotel prices across booking sites before you book.'],
+ 'compare-grocery':['Compare Grocery Prices','Compare grocery prices across stores and buy at the lowest price.'],
+ 'compare-food':['Compare Food Delivery Prices','Check food delivery options and final prices on the store app before you order.'],
+ 'compare-cabs':['Compare Cab Fares','Compare cab fares across apps before you ride.'],
+ 'refer-and-win':['Refer & Win — daamkitna Coins','Invite friends to daamkitna. Earn 100 Coins when a friend joins, plus bonus coins on their first confirmed purchase.'],
  'smartphones-electronics':['Smartphones & Electronics — Best Prices','Compare smartphone and electronics prices across stores, lowest first.'],
 };
 app.get('/robots.txt',(req,res)=>{res.type('text/plain').send(
@@ -401,6 +451,17 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
     else if(slug==='gift-cards')extra=['Amazon','Flipkart','Myntra'].map(s=>
       `<div class="card"><b>${s} Gift Card</b> — <a href="${storeUrl(s,'gift card')}" rel="nofollow sponsored noopener">Check on ${s} →</a></div>`).join('')
       +'<p>Any discount or cashback is confirmed on the store page. We do not list unverified offers.</p>';
+    else if(['compare-hotels','compare-grocery','compare-food','compare-cabs'].includes(slug)){
+      const links={'compare-hotels':[['MakeMyTrip Hotels','https://www.makemytrip.com/hotels/'],['Goibibo Hotels','https://www.goibibo.com/hotels/']],
+       'compare-grocery':[['BigBasket','https://www.bigbasket.com/'],['Blinkit','https://blinkit.com/']],
+       'compare-food':[['Zomato','https://www.zomato.com/'],['Swiggy','https://www.swiggy.com/']],
+       'compare-cabs':[['Uber','https://www.uber.com/in/en/'],['Ola','https://www.olacabs.com/']]}[slug];
+      extra='<p>Live comparison for this category is coming soon. Until then, check the final price on the store before you pay — we do not list unverified fares or prices.</p>'
+        +links.map(([n,u])=>`<div class="card"><a href="${u}" rel="nofollow sponsored noopener">${n} →</a></div>`).join('');
+    }
+    else if(slug==='refer-and-win')extra=`<div class="card"><b>100 Coins</b> when your friend joins with email OTP.</div>
+      <div class="card"><b>Bonus Coins</b> when your friend's first purchase through a daamkitna store link is confirmed by store commission.</div>
+      <p>Coins will be redeemable for gift vouchers once the rewards programme launches and earnings allow. Coins have no cash value today. <a href="/">Login to get your invite link →</a></p>`;
     else extra=PRODUCTS.map(p=>`<div class="card"><a href="/product/${p.id}">${p.name}</a>
       — from <b>₹${lowest(p).toLocaleString('en-IN')}</b></div>`).join('');
     seoPage(req,res,title,desc,`<h1>${title}</h1><p>${desc}</p>${extra}`);

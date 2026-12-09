@@ -65,8 +65,23 @@ canvas{width:100%;height:180px}
 .xclose{position:absolute;top:14px;right:14px;background:#f3f3f6;border-radius:50%;width:36px;height:36px;font-size:16px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
 .cols a{display:block;color:#ccc;margin:6px 0;font-weight:500}
+.slogo.Myntra{color:#ff3f6c}.slogo.Meesho{color:#f43397}.slogo.AJIO{color:#2c4152}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}
+.chip{border:2px solid #5146d8;color:#5146d8;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700}
+.chip.on{background:#5146d8;color:#fff}
+.mic{background:#fff;font-size:20px;padding:0 16px}
+.carousel{min-height:118px}.slide{display:none}.slide.on{display:block}
+.comparebox{background:#fff;border-radius:16px;padding:14px;margin:14px auto;max-width:460px;text-align:left;box-shadow:0 2px 10px #0001}
+.dots{text-align:center}.dots span{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c9c4f5;margin:3px}.dots span.on{background:#5146d8}
+.gift{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gift .card{text-align:center;cursor:default}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.step{background:#f7f6ff;border-radius:16px;padding:18px;text-align:center}
+.step b.num{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 10px;border-radius:50%;background:#5146d8;color:#fff;font-size:20px}
+.coinhero{background:linear-gradient(180deg,#efeaff,#fff);border-radius:20px;padding:26px 16px;text-align:center}
+.bigcoin{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;background:#ffd23e;border:6px solid #f0b429;display:grid;place-items:center;font-size:38px;font-weight:900;color:#7a5200}
 </style></head><body>
-<div class="top">Find the best price before you buy — free for everyone</div>
+<div class="top">Find best price by adding <b>&ldquo;daamkitna.com/&rdquo;</b> before any product link</div>
 <header><div class="logo">d</div><div class="brand">daamkitna<small>Before You Buy</small></div>
 <div class="sp"></div><button class="btn" id="installBtn">Download App</button>
 <button class="burger" onclick="drawer(true)">☰</button></header>
@@ -77,13 +92,20 @@ canvas{width:100%;height:180px}
 <div class="welcome"><b id="welcomeTxt">Welcome!</b><br><br>
 <button class="btn ghost" id="loginBtn" onclick="show('login');drawer(false)">Login</button></div>
 <button class="link" onclick="goHome()">Deals</button>
-<button class="link" onclick="goHome()">Compare</button>
-<button class="link" onclick="show('dashboard');drawer(false)">Onelist ♥</button>
-<button class="link" onclick="show('dashboard');drawer(false)">Alerts</button>
+<button class="link" onclick="toggleCompare()">Compare <span style="float:right">▾</span></button>
+<div id="compareSub" style="display:none;padding-left:16px">
+<button class="link" onclick="goHome()">Products</button>
+<button class="link" onclick="location.href='/cheap-flights'">Flights</button>
+<button class="link" onclick="location.href='/compare-hotels'">Hotels</button>
+<button class="link" onclick="location.href='/compare-grocery'">Grocery</button>
+<button class="link" onclick="location.href='/compare-food'">Food</button>
+<button class="link" onclick="location.href='/compare-cabs'">Cabs</button></div>
 <button class="link" onclick="location.href='/cheap-flights'">Compare Flights</button>
-<button class="link" onclick="location.href='/gift-cards'">Gift Card</button>
 <button class="link" onclick="lensSearch()">Lens</button>
-<button class="link" onclick="show('dashboard');drawer(false)">Refer &amp; Win</button>
+<button class="link" onclick="location.href='/gift-cards'">Gift Card</button>
+<button class="link" onclick="show('dashboard');drawer(false)">Alerts</button>
+<button class="link" onclick="show('refer');drawer(false)">Refer &amp; Win</button>
+<button class="link" onclick="show('dashboard');drawer(false)">Onelist <span style="color:#5146d8">♥</span></button>
 <button class="link" onclick="show('support');drawer(false)">Support</button>
 <button class="link" id="adminLink" style="display:none" onclick="show('admin');drawer(false)">Owner Dashboard</button>
 <button class="link" id="logoutBtn" style="display:none" onclick="logout()">Logout</button>
@@ -93,25 +115,66 @@ canvas{width:100%;height:180px}
 
 <main id="view-home" class="view on">
 <div class="search"><input id="q" placeholder="Search for any product or paste any link">
-<button class="btn" onclick="search()">Search</button></div>
+<button class="mic" onclick="voiceSearch()" title="Voice search">🎤</button><button class="btn" onclick="search()">Search</button></div>
 <section class="hero"><p style="letter-spacing:2px;color:#5146d8;font-weight:800">PRICE HISTORY &amp; TRACKER</p>
-<h1>Compare &amp; Find Best Prices</h1>
-<p>Same product, every store, lowest price first — with price history, alerts and honest checked prices.</p>
-<button class="btn" onclick="document.getElementById('deals').scrollIntoView()">See Today's Deals</button></section>
+<div class="carousel" id="carousel">
+<div class="slide on"><h1>Compare &amp; Find Best Prices for Products</h1><p>Same product, every store, lowest price first.</p></div>
+<div class="slide"><h1>Compare &amp; Find Best Prices for Flights</h1><p>Compare fares across booking sites in one search.</p></div>
+<div class="slide"><h1>Compare &amp; Find Best Prices for Hotels</h1><p>Same hotel, every booking site, lowest first.</p></div>
+<div class="slide"><h1>Compare &amp; Find Best Prices for Grocery</h1><p>Daily needs at the lowest checked price.</p></div>
+</div>
+<div class="comparebox" id="heroCompare">Loading best deal…</div>
+<div class="dots" id="heroDots"><span class="on"></span><span></span><span></span><span></span></div>
+<p style="margin-top:12px"><button class="btn ghost" onclick="watchDemo()">▶ Watch Demo</button>
+<button class="btn" onclick="document.getElementById('deals').scrollIntoView()">See Today's Deals</button></p></section>
 
 <section class="block" id="deals"><span class="tab">Checked prices</span>
 <h2>Deals for You With Big Savings</h2>
 <p class="shield">🛡 Top Brands - - - Latest Trends - - - Best Prices</p>
+<div class="chips"><button class="chip on" onclick="dealFilter(0,this)">All Deals</button>
+<button class="chip" onclick="dealFilter(40,this)">Min 40% off ↗</button>
+<button class="chip" onclick="dealFilter(50,this)">Min 50% off ↗</button>
+<button class="chip" onclick="dealFilter(60,this)">Min 60% off ↗</button></div>
 <div class="cards" id="dealCards"></div>
 <p class="note" id="checkedNote"></p></section>
 
-<section class="block yellow"><span class="tab">Up to 40% off</span>
+<section class="block yellow"><span class="tab">Checked prices</span>
 <h2>Headphones &amp; Earbuds</h2><p class="shield">🛡 Top Brands - - - Best Deals - - - Max Savings</p>
 <div class="cards" id="audioCards"></div></section>
 
 <section class="block blue"><span class="tab">Latest</span>
 <h2>Latest Smartphones</h2><p class="shield">🛡 Top Brands - - - Latest Trends - - - Best Prices</p>
 <div class="cards" id="phoneCards"></div></section>
+<section class="block"><span class="tab">Fashion</span>
+<h2>Fashion &amp; T-Shirts Categories</h2><p class="shield">🛡 Top Brands - - - Latest Trends - - - Best Prices</p>
+<div class="cards" id="fashionCards"></div></section>
+
+<section class="block yellow"><span class="tab">Home</span>
+<h2>Home &amp; Kitchen Categories</h2><p class="shield">🛡 Top Brands - - - Best Deals - - - Max Savings</p>
+<div class="cards" id="homeCards"></div></section>
+
+<section class="block blue"><span class="tab">Wearables</span>
+<h2>Smartwatches</h2><p class="shield">🛡 Top Brands - - - Latest Trends - - - Best Prices</p>
+<div class="cards" id="watchCards"></div></section>
+
+<section class="sheet" style="margin:22px 14px"><h2 style="text-align:center">Gift Cards — Top Brands, All in One Place</h2>
+<p class="note" style="text-align:center">Buy gift cards from top brands. Any discount or cashback is confirmed on the store page — we never list unverified offers.</p>
+<div class="chips"><span class="chip on">All top brands</span><span class="chip">Fashion</span><span class="chip">Food &amp; dining</span><span class="chip">Travel</span><span class="chip">E-Commerce &amp; Tech</span><span class="chip">Groceries</span></div>
+<div class="gift">
+<div class="card"><div class="slogo Amazon">amazon</div><h3>Amazon Gift Card</h3><a class="btn" href="/gift-cards">View</a></div>
+<div class="card"><div class="slogo Flipkart">Flipkart</div><h3>Flipkart Gift Card</h3><a class="btn" href="/gift-cards">View</a></div>
+<div class="card"><div class="slogo Myntra">MYNTRA</div><h3>Myntra Gift Card</h3><a class="btn" href="/gift-cards">View</a></div>
+</div><p style="text-align:center;margin-top:14px"><a class="btn ghost" href="/gift-cards">View All Gift Cards</a></p></section>
+
+<section class="sheet" style="margin:22px 14px"><h2 style="text-align:center">Compare Everything</h2>
+<div class="gift" style="margin-top:14px">
+<div class="card" onclick="location.href='/cheap-flights'"><h3>✈ Flights</h3><p class="note">Compare fares</p></div>
+<div class="card" onclick="location.href='/compare-hotels'"><h3>🏨 Hotels</h3><p class="note">Compare stays</p></div>
+<div class="card" onclick="location.href='/compare-grocery'"><h3>🛒 Grocery</h3><p class="note">Compare daily prices</p></div>
+<div class="card" onclick="location.href='/compare-food'"><h3>🍔 Food</h3><p class="note">Compare delivery</p></div>
+<div class="card" onclick="location.href='/compare-cabs'"><h3>🚕 Cabs</h3><p class="note">Compare fares</p></div>
+<div class="card" onclick="show('refer')"><h3>🪙 Refer &amp; Win</h3><p class="note">Earn daamkitna Coins</p></div>
+</div></section>
 <p class="note">Affiliate disclosure: when you buy through a store link on daamkitna, the store may pay us a commission at no extra cost to you. Prices change daily — confirm the final price on the store's own page.</p>
 </main>
 
@@ -122,6 +185,7 @@ canvas{width:100%;height:180px}
 <main id="view-dashboard" class="view"><div class="sheet" id="dashSheet"></div></main>
 <main id="view-admin" class="view"><div class="sheet" id="adminSheet"></div></main>
 
+<main id="view-refer" class="view"><div class="sheet" id="referSheet"></div></main>
 <main id="view-support" class="view"><div class="sheet">
 <h2>Support</h2><p class="note">Ask anything — we reply by email.</p>
 <input id="supEmail" type="email" placeholder="Your email">
@@ -141,7 +205,7 @@ canvas{width:100%;height:180px}
 <div><h4>Price History</h4><a href="/price-history">Amazon Price History</a><a href="/price-history">Flipkart Price History</a><a href="/price-history">Price Tracker</a></div>
 <div><h4>Compare Prices</h4><a href="/cheap-flights">Cheap Flights</a><a href="/smartphones-electronics">Smartphones &amp; Electronics</a><a href="/verified-deals">Verified Deals</a></div>
 <div><h4>Gift Cards</h4><a href="/gift-cards">All Gift Cards</a><a href="/gift-cards">Amazon Gift Card</a><a href="/gift-cards">Flipkart Gift Card</a></div>
-<div><h4>Tools</h4><a href="#" onclick="show('dashboard');return false">Onelist</a><a href="#" onclick="show('dashboard');return false">Price Alerts</a><a href="#" onclick="show('dashboard');return false">Refer &amp; Win</a><a href="#" onclick="show('support');return false">Support</a></div>
+<div><h4>Tools</h4><a href="#" onclick="show('dashboard');return false">Onelist</a><a href="#" onclick="show('dashboard');return false">Price Alerts</a><a href="#" onclick="show('refer');return false">Refer &amp; Win</a><a href="#" onclick="show('support');return false">Support</a></div>
 <div><h4>Company</h4><a href="#" onclick="show('support');return false">Contact Us</a><a href="/verified-deals">How We Earn</a></div>
 </div>
 <p style="margin-top:14px">🇮🇳 India (INR ₹) · English</p>
@@ -175,8 +239,20 @@ function loginSheet(o){$('loginSheet').classList.toggle('open',o);}
 async function googleLogin(){const r=await fetch('/api/auth/google');if(r.status===501){const d=await r.json();toast(d.error);}else location.href='/api/auth/google';}
 function show(v){if(v==='login'){loginSheet(true);return;}document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
  $('view-'+v).classList.add('on');window.scrollTo(0,0);
- if(v==='dashboard')loadDash(); if(v==='admin')loadAdmin();}
+ if(v==='dashboard')loadDash(); if(v==='admin')loadAdmin(); if(v==='refer')loadRefer();}
 function goHome(){show('home');drawer(false);}
+function toggleCompare(){const e=$('compareSub');e.style.display=e.style.display==='none'?'block':'none';}
+function voiceSearch(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){toast('Voice search is not supported in this browser — type to search');return;}
+ const r=new R();r.lang='en-IN';r.onresult=e=>{$('q').value=e.results[0][0].transcript;search();};r.start();toast('Listening… speak now');}
+function watchDemo(){if(PRODUCTS.length){openProduct(PRODUCTS[0].id);toast('Demo: lowest price first, price history below');}}
+let slideI=0;setInterval(()=>{const sl=document.querySelectorAll('#carousel .slide'),dt=document.querySelectorAll('#heroDots span');
+ if(!sl.length)return;sl[slideI].classList.remove('on');dt[slideI].classList.remove('on');
+ slideI=(slideI+1)%sl.length;sl[slideI].classList.add('on');dt[slideI].classList.add('on');},3500);
+function dealFilter(min,btn){document.querySelectorAll('.chip').forEach(c=>{if(c.tagName==='BUTTON')c.classList.remove('on');});
+ if(btn)btn.classList.add('on');
+ const list=PRODUCTS.filter(p=>!min||(p.off_pct&&p.off_pct>=min));
+ $('dealCards').innerHTML=list.map(card).join('')||'<p>No checked deal at this discount yet — more products are added after price checking.</p>';}
 async function api(u,o={}){const r=await fetch(u,{headers:{'Content-Type':'application/json'},...o});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong');return d;}
 
@@ -184,7 +260,7 @@ function card(p){const top=p.stores[0],second=p.stores[1];
  return `<div class="card" onclick="openProduct('${p.id}')">
  <img src="${p.img}" alt="${p.name}"><h3>${p.name}</h3>
  <div><span class="slogo ${top.store}">${top.store}</span> <span class="price">${money(top.price)}</span></div>
- ${second?`<div class="off">▼ Save ${money(second.price-top.price)} vs ${second.store}</div>`:''}
+ ${p.off_pct?`<div class="off">▼ ${p.off_pct}% off MRP</div>`:''}${second?`<div class="off">▼ Save ${money(second.price-top.price)} vs ${second.store}</div>`:''}
  </div>`;}
 async function loadProducts(q=''){
  const d=await api('/api/products'+(q?'?q='+encodeURIComponent(q):''));
@@ -193,6 +269,14 @@ async function loadProducts(q=''){
  $('dealCards').innerHTML=PRODUCTS.map(card).join('')||'<p>No product found in our catalogue yet. More products are added after price checking.</p>';
  $('audioCards').innerHTML=PRODUCTS.filter(p=>p.cat.includes('Headphones')).map(card).join('');
  $('phoneCards').innerHTML=PRODUCTS.filter(p=>p.cat.includes('Smartphone')).map(card).join('');
+ $('fashionCards').innerHTML=PRODUCTS.filter(p=>p.cat.includes('Fashion')).map(card).join('');
+ $('homeCards').innerHTML=PRODUCTS.filter(p=>p.cat.includes('Home')).map(card).join('');
+ $('watchCards').innerHTML=PRODUCTS.filter(p=>p.cat.includes('Smartwatch')).map(card).join('');
+ if(PRODUCTS.length&&!q){const b=[...PRODUCTS].sort((a,b)=>(b.off_pct||0)-(a.off_pct||0))[0];
+  $('heroCompare').innerHTML=`<span class="off">BEST DEAL</span><br><b>${b.name}</b><br>
+  <span class="slogo ${b.stores[0].store}">${b.stores[0].store}</span> <b style="font-size:20px">${money(b.lowest)}</b>
+  ${b.off_pct?`<span class="off">${b.off_pct}% off MRP</span>`:''}
+  <div style="margin-top:10px"><button class="btn" onclick="openProduct('${b.id}')">Compare Prices</button></div>`;}
 }
 function search(){loadProducts($('q').value.trim());
  document.getElementById('deals').scrollIntoView();}
@@ -255,12 +339,12 @@ async function refreshMe(){try{ME=await api('/api/me');}catch(e){ME=null;}
 
 async function loadDash(){if(!await needLogin())return;const me=ME;
  const name=id=>(PRODUCTS.find(p=>p.id===id)||{}).name||id;
- const link=location.origin+'/?ref='+me.ref_code;
+ const link=location.origin+'/join/'+me.ref_code;
  $('dashSheet').innerHTML=`<h2>My Dashboard</h2><p class="note" style="margin:6px 0">${me.email}</p>
  <div class="stat"><div><b>${me.referred_count}</b>Friends joined</div>
- <div><b>${me.points}</b>Refer points</div></div>
- <h3 style="margin-top:20px">Refer &amp; Earn</h3>
- <p class="note" style="margin:6px 0">Share your link. Every friend who joins gives you 100 points. Points rewards coming soon — no cash promise.</p>
+ <div><b>${me.coins_confirmed}</b>daamkitna Coins</div></div>
+ <h3 style="margin-top:20px">Refer &amp; Win</h3>
+ <p class="note" style="margin:6px 0">Share your link. Every friend who joins gives you 100 Coins, plus bonus Coins on their first confirmed purchase. Coins redeem for gift vouchers once the programme launches — no cash promise today.</p>
  <input readonly value="${link}"><button class="btn" onclick="navigator.clipboard.writeText('${link}');toast('Link copied')">Copy my link</button>
  <h3 style="margin-top:20px">My Onelist ♥</h3>
  ${me.wishlist.length?me.wishlist.map(id=>`<div class="store"><span>${name(id)}</span><div class="sp"></div>
@@ -270,6 +354,32 @@ async function loadDash(){if(!await needLogin())return;const me=ME;
  <br><button class="btn ghost" onclick="show('support')">Support</button>
  <button class="btn ghost" onclick="logout()">Logout</button>`;}
 
+async function loadRefer(){
+ const hero=`<div class="coinhero"><div class="bigcoin">d</div>
+ <h2>Refer &amp; Win daamkitna Coins</h2>
+ <p class="note">Invite your friends. When they join and shop smart, you both earn Coins.</p></div>
+ <div class="steps">
+ <div class="step"><b class="num">1</b><b>Share your link</b><p class="note">Send your invite link on WhatsApp or copy it anywhere.</p></div>
+ <div class="step"><b class="num">2</b><b>Friend joins with OTP</b><p class="note">Your friend signs up free with email OTP. You get <b>100 Coins</b>.</p></div>
+ <div class="step"><b class="num">3</b><b>Both earn more</b><p class="note">Bonus Coins when your friend's first purchase through a daamkitna store link is confirmed by store commission.</p></div></div>`;
+ let body='';
+ try{const r=await api('/api/refer');const link=location.origin+r.join_path;
+  const msg=encodeURIComponent('Join daamkitna free — compare prices and buy at the lowest: '+link);
+  body=`<div class="stat"><div><b>${r.friends_joined}</b>Friends joined</div>
+  <div><b>${r.coins_confirmed}</b>Coins confirmed</div>
+  <div><b>${r.pending_friends}</b>Friends pending first purchase</div>
+  <div><b>${r.coins_pending}</b>Coins pending</div></div>
+  <h3 style="margin-top:20px">Your invite code: ${r.code}</h3>
+  <input readonly value="${link}">
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+  <button class="btn" onclick="navigator.clipboard.writeText('${link}');toast('Invite link copied')">Copy Link</button>
+  <a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/?text=${msg}">Share on WhatsApp</a></div>
+  <h3 style="margin-top:20px">How Coins work — honest rules</h3>
+  ${r.rules.map(x=>'<p class="note" style="margin:6px 0">• '+x+'</p>').join('')}
+  <p class="note" style="margin:6px 0">Example only: 10 friends join = 1,000 Coins. This is an example, not a guaranteed earning.</p>`;
+ }catch(e){body=`<p style="text-align:center"><button class="btn pill" onclick="show('login')">Login to get your invite link</button></p>
+  <p class="note" style="text-align:center">100 Coins when your friend joins. Bonus Coins on their first confirmed purchase. Coins will be redeemable for gift vouchers once the rewards programme launches and earnings allow — Coins have no cash value today.</p>`;}
+ $('referSheet').innerHTML=hero+body;}
 async function loadAdmin(){try{const d=await api('/api/admin/stats');
  const rows=l=>l.length?l.map(c=>`<div class="store"><span>${c.store} · ${c.product_id}</span><div class="sp"></div><b>${c.c} clicks</b></div>`).join(''):'<p class="note">No clicks yet.</p>';
  $('adminSheet').innerHTML=`<h2>Owner Dashboard</h2>
@@ -295,6 +405,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch
 function lensSearch(){drawer(false);const q=prompt('Paste a product name or link — we search our checked catalogue:');if(q){$('q').value=q.replace(/https?:\/\/\S+/g,'').trim()||q;search();toast('Showing catalogue matches, lowest price first');}}
 loadProducts();refreshMe();
 if(new URLSearchParams(location.search).get('login')==='google'){toast('Welcome to daamkitna!');refreshMe();}
+if(new URLSearchParams(location.search).get('join')==='1'){toast('Welcome! Login with OTP — your friend earns Coins when you join');setTimeout(()=>loginSheet(true),600);}
 if(new URLSearchParams(location.search).get('login')==='failed')toast('Google login failed — use email OTP');
 </script>
 <script type="text/javascript">
