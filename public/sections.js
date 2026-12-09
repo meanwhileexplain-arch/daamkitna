@@ -89,8 +89,7 @@ if(gc){const d=document.createElement('section');d.innerHTML=wrap(`<div class="d
   Foundation:'<svg viewBox="0 0 120 90"><rect x="42" y="34" width="36" height="42" rx="10" fill="#f2c49b"/><rect x="50" y="20" width="20" height="16" rx="4" fill="#171238"/><rect x="50" y="48" width="20" height="16" rx="4" fill="#fff"/><path d="M84 24l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd23e"/></svg>'};
  const cats=['Shampoos','Conditioners','Lipsticks','Foundation'];
  $('#dkHairGrid').innerHTML=cats.map(n=>`<a class="dk-pcard" href="/search?q=${encodeURIComponent(n)}" style="background:#fff;text-decoration:none;display:block;height:180px;box-sizing:border-box;padding:12px">
-  <div style="height:96px;display:grid;place-items:center;background:#fafaff;border-radius:12px;position:relative">${illus[n]}
-  <span style="position:absolute;left:8px;top:8px;background:#0a8a5f;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px">Best Prices</span></div>
+  <div style="height:96px;display:grid;place-items:center;background:#fafaff;border-radius:12px;position:relative">${illus[n]}</div>
   <h4 style="font-size:14px;margin:10px 0 2px">${n}</h4><small style="color:#5146d8;font-weight:800">View Deals →</small></a>`).join('');}
 
 // ---- Save Everytime + feature accordion + cards + reviews + FAQ before footer ----
