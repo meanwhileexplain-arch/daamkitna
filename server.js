@@ -11,7 +11,26 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'nextquest63@gmail.com').toLower
 const AMAZON_TAG = 'worthitindia231-21';
 const app = express();
 app.use(express.json({ limit: '100kb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+// gzip text responses (speed) + long cache for images/icons
+const zlib=require('zlib');
+app.use((req,res,next)=>{ if(!/gzip/.test(req.headers['accept-encoding']||''))return next();
+  const send=res.send.bind(res);
+  res.send=(body)=>{ const type=res.get('Content-Type')||'';
+    if(typeof body==='string'&&body.length>1024&&/html|javascript|css|json|xml|text/.test(type)){
+      res.set('Content-Encoding','gzip'); res.removeHeader('Content-Length');
+      return send(zlib.gzipSync(body)); }
+    return send(body); };
+  next(); });
+const fs=require('fs');let homeGz=null,homeHtml=null;
+app.get('/',(req,res)=>{ if(!homeHtml){homeHtml=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8');
+  homeGz=zlib.gzipSync(homeHtml);}
+  res.type('html');
+  if(/gzip/.test(req.headers['accept-encoding']||'')){res.set('Content-Encoding','gzip');return res.send(homeGz);}
+  res.send(homeHtml); });
+app.use(express.static(path.join(__dirname, 'public'),{setHeaders:(res,p)=>{
+  if(/\.(png|jpg|jpeg|webp|svg|ico)$/.test(p))res.set('Cache-Control','public,max-age=604800');
+  else if(/\.(js|css)$/.test(p))res.set('Cache-Control','public,max-age=86400');
+}}));
 
 // ---------- Catalogue: only prices actually checked on 9 Dec 2026 ----------
 const CHECKED = '2026-12-09';
@@ -71,7 +90,7 @@ if (process.env.DATABASE_URL){
   pool = new Pool({ connectionString: cs, ssl:{ rejectUnauthorized:false } });
   pool.on('error', e=>console.error('[db]',e.message));
 }
-const mem = { users:[], otps:{}, sessions:{}, wishlist:[], alerts:[], clicks:[], support:[], history:[] };
+const mem = { users:[], otps:{}, sessions:{}, wishlist:[], alerts:[], clicks:[], support:[], history:[], reviews:[] };
 async function q(sql, params=[]){ return pool ? (await pool.query(sql,params)).rows : null; }
 async function initDb(){
   if (!pool){ console.log('[db] no DATABASE_URL — in-memory dev mode'); return; }
@@ -93,6 +112,8 @@ async function initDb(){
       user_id UUID, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
     CREATE TABLE IF NOT EXISTS support_msgs(id BIGSERIAL PRIMARY KEY, email TEXT, message TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+    CREATE TABLE IF NOT EXISTS reviews(id BIGSERIAL PRIMARY KEY, name TEXT NOT NULL,
+      stars INT NOT NULL, text TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
     CREATE TABLE IF NOT EXISTS price_history(product_id TEXT, store TEXT, price INT,
       checked_on DATE NOT NULL, PRIMARY KEY(product_id,store,checked_on));`);
   for (const p of PRODUCTS) for (const [store,price] of p.stores)
@@ -294,6 +315,28 @@ app.post('/api/alerts/:id',needAuth,async(req,res)=>{
     mem.alerts.push({user_id:req.user.id,product_id:req.params.id,target_price:target});}
   res.json({ok:true,message:'Price-drop alert set. We will email you when our checked price drops.'});
 });
+app.get('/api/reviews',async(req,res)=>{
+  if(pool){const r=await q(`SELECT id,name,stars,text,created_at FROM reviews ORDER BY id DESC LIMIT 50`);
+    return res.json({reviews:r});}
+  res.json({reviews:mem.reviews.slice().reverse()});
+});
+app.post('/api/reviews',async(req,res)=>{
+  const name=String(req.body.name||'').trim().slice(0,60);
+  const text=String(req.body.text||'').trim().slice(0,600);
+  const stars=Math.max(1,Math.min(5,parseInt(req.body.stars)||0));
+  if(name.length<2||text.length<5||!stars)return res.status(400).json({error:'Name, stars and a short review are required'});
+  if(pool){const r=await q(`INSERT INTO reviews(name,stars,text) VALUES($1,$2,$3)
+    RETURNING id,name,stars,text,created_at`,[name,stars,text]);
+    return res.json({ok:true,review:r[0]});}
+  const review={id:mem.reviews.length+1,name,stars,text,created_at:new Date().toISOString()};
+  mem.reviews.push(review); res.json({ok:true,review});
+});
+app.delete('/api/reviews/:id',needAuth,async(req,res)=>{
+  if(req.user.email.toLowerCase()!==ADMIN_EMAIL)return res.status(403).json({error:'Admin only'});
+  if(pool)await q(`DELETE FROM reviews WHERE id=$1`,[req.params.id]);
+  else mem.reviews=mem.reviews.filter(r=>String(r.id)!==String(req.params.id));
+  res.json({ok:true});
+});
 app.post('/api/support',async(req,res)=>{
   const email=(req.body.email||'').trim(),message=(req.body.message||'').trim().slice(0,2000);
   if(!validEmail(email)||!message)return res.status(400).json({error:'Enter your email and message'});
@@ -403,6 +446,17 @@ const SEO_PAGES={
  'compare-food':['Compare Food Delivery Prices','Check food delivery options and final prices on the store app before you order.'],
  'compare-cabs':['Compare Cab Fares','Compare cab fares across apps before you ride.'],
  'refer-and-win':['Refer & Win — daamkitna Coins','Invite friends to daamkitna. Earn 100 Coins when a friend joins, plus bonus coins on their first confirmed purchase.'],
+ 'contact':['Contact Us — Support','Have feedback? Contact the daamkitna team.'],
+ 'about':['About daamkitna','daamkitna helps you compare prices across stores and buy at the lowest price.'],
+ 'what-we-do':['What We Do','Price comparison, price history, alerts and deals across shopping, food, grocery, flights and hotels.'],
+ 'how-we-earn':['How We Earn','daamkitna is free for users. Stores may pay a commission on purchases made through store links, at no extra cost to you.'],
+ 'supported-stores':['Supported Stores','Stores compared on daamkitna include Amazon, Flipkart, Myntra, Meesho, Zomato, Swiggy and Blinkit.'],
+ 'advertise':['Advertise With Us','Partner with daamkitna to reach smart shoppers across India.'],
+ 'pricing-intelligence':['Pricing Intelligence','Price tracking and comparison tools for smart shopping decisions.'],
+ 'legal-terms':['Legal Terms','Terms of use for daamkitna.'],
+ 'privacy':['Privacy & Policies','How daamkitna handles your data.'],
+ 'amazon-quiz':['Amazon Quiz Answers','Daily quiz answers will be posted here once the programme starts.'],
+ 'goodies':['Goodies','Rewards and goodies for daamkitna users.'],
  'smartphones-electronics':['Smartphones & Electronics — Best Prices','Compare smartphone and electronics prices across stores, lowest first.'],
 };
 app.get('/robots.txt',(req,res)=>{res.type('text/plain').send(
@@ -462,6 +516,15 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
     else if(slug==='refer-and-win')extra=`<div class="card"><b>100 Coins</b> when your friend joins with email OTP.</div>
       <div class="card"><b>Bonus Coins</b> when your friend's first purchase through a daamkitna store link is confirmed by store commission.</div>
       <p>Coins will be redeemable for gift vouchers once the rewards programme launches and earnings allow. Coins have no cash value today. <a href="/">Login to get your invite link →</a></p>`;
+    else if(slug==='contact')extra=`<p>SUPPORT</p><h2>Have feedback? Contact Us</h2>
+      <div class="card"><b>Mail Us</b><br><a href="mailto:support@daamkitna.com">support@daamkitna.com</a>
+      <p>Best for detailed issues, screenshots and order details. This mailbox activates with the daamkitna.com domain — until then, use the support form on the homepage menu.</p></div>
+      <div class="card"><b>Chat support</b><p>WhatsApp chat is coming soon. Until our number is live, send a message through the Support form on the homepage and we will reply by email.</p>
+      <a href="/">Open daamkitna →</a></div>`;
+    else if(slug==='legal-terms')extra=`<p>daamkitna is a free price-comparison service. Prices shown are checked on the date mentioned and can change on the store's own page — always confirm the final price before you pay. Purchases happen on the store's website, under that store's terms. daamkitna Coins have no cash value until a rewards programme is announced.</p>`;
+    else if(slug==='privacy')extra=`<p>We store your email for OTP login, your alerts, wishlist, referrals and support messages. We never ask for your OTP, password, card or bank details. You can ask us to delete your data through Support.</p>`;
+    else if(slug==='about'||slug==='what-we-do')extra=`<p>daamkitna compares prices across shopping, food, grocery, flight and hotel apps so you can buy at the lowest price. Price tracking started on 9 Dec 2026 and grows with every check.</p>`;
+    else if(slug==='how-we-earn')extra=`<p>daamkitna is free for everyone — no subscription. When you buy through a store link on daamkitna, the store may pay us a commission. It never changes the price you pay.</p>`;
     else extra=PRODUCTS.map(p=>`<div class="card"><a href="/product/${p.id}">${p.name}</a>
       — from <b>₹${lowest(p).toLocaleString('en-IN')}</b></div>`).join('');
     seoPage(req,res,title,desc,`<h1>${title}</h1><p>${desc}</p>${extra}`);
