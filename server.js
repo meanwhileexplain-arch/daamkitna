@@ -231,6 +231,9 @@ const RATINGS={
  'philips-air-fryer-na231':{stars:4.1,count:'3,139',source:'Amazon.in via CouponPe',date:'8 Dec 2026'},
  'apple-iphone-16':{stars:4.5,count:'2,968',source:'Amazon.in via CouponPe',date:'19 Nov 2026'},
  'samsung-galaxy-a56-5g':{stars:4.4,count:'3,961',source:'MySmartPrice',date:'9 Dec 2026'},
+ 'boat-airdopes-plus-311':{stars:3.7,count:'13.6K',source:'Amazon.in',date:'10 Dec 2026'},
+ 'pigeon-cruise-induction':{stars:3.7,count:'77,526',source:'Amazon.in via TheNextGadgets',date:'1 Dec 2026'},
+ 'realme-p4-lite-5g':{stars:4.2,count:'21,133',source:'Flipkart',date:'10 Dec 2026'},
 };
 const COLOURS={'oneplus-nord-buds-3r':['Aura Blue','Deep Grey','Misty Grey','Ash Black','Jade Mist'],
  'boat-airdopes-219':['Carbon Black','Ivory Mist','Forest Sage'],
