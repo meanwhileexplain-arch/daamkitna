@@ -232,7 +232,7 @@ if(tool==='compare-search'){
  const ph={flights:'From city → To city, e.g. Mumbai to Delhi',hotels:'City or hotel name, e.g. Goa',
   grocery:'Grocery item, e.g. atta 5kg',food:'Dish or restaurant, e.g. paneer burger',
   cabs:'From → To, e.g. Andheri to Bandra'}[kind]||'Search';
- box.innerHTML=`<h2>Compare ${esc(kind)}</h2>
+ box.innerHTML=`<h2>Compare ${esc(kind.charAt(0).toUpperCase()+kind.slice(1))}</h2>
  <p class="muted">Platforms below open lowest-first once live prices connect. Until then, search and open each app to compare the final price before you pay — we do not list unverified fares or prices. Any sample shown on the homepage is labelled sample.</p>
  <input id="dkCmpQ" placeholder="${ph}">
  <div id="dkCmpLinks">${stores.map(([n,u])=>`<div class="card">${logoFor(n)}<a href="${u}" target="_blank" rel="nofollow sponsored noopener">Search on ${n} →</a></div>`).join('')}</div>`;

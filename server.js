@@ -51,9 +51,9 @@ const PRODUCTS = [
     stores:[['Myntra',879],['Amazon',939],['Flipkart',959]] },
   { id:'boat-airdopes-141-gen2', name:'boAt Airdopes 141 Gen 2', cat:'Headphones & Earbuds', img:'/img/prod-boat141g2.jpg',
     stores:[['Flipkart',799],['Myntra',1099]] },
-  { id:'samsung-galaxy-m35-5g', name:'Samsung Galaxy M35 5G (6GB + 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg',
+  { id:'samsung-galaxy-m35-5g', name:'Samsung Galaxy M35 5G (6GB + 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg',
     stores:[['Flipkart',14540],['Amazon',14999]] },
-  { id:'redmi-note-14-pro', name:'Redmi Note 14 Pro (8GB + 256GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg',
+  { id:'redmi-note-14-pro', name:'Redmi Note 14 Pro (8GB + 256GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg',
     stores:[['Reliance Digital',25999],['Amazon',28990],['Flipkart',28999]] },
   { id:'puma-essentials-no1-tee', name:'Puma Essentials No. 1 Logo Men T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-plain-01.jpg', mrp:1199, checked:'2026-12-10',
     stores:[['Amazon',427],['Flipkart',449],['Myntra',455],['Ajio',749]] },
@@ -86,19 +86,19 @@ const PRODUCTS = [
   { id:'meesho-stylish-cotton-tee', name:"Stylish Men's Cotton T-Shirt", cat:'Fashion & T-Shirts', img:'/img/tee-plain-18.jpg', checked:'2026-12-10', stores:[['Meesho',252],['Myntra',295],['Ajio',494]] },
   { id:'meesho-premium-polo-tee', name:"Men's Premium Cotton Polo T-Shirt", cat:'Fashion & T-Shirts', img:'/img/tee-plain-19.jpg', checked:'2026-12-10', stores:[['Meesho',407],['Myntra',595],['Flipkart',674]] },
   // Phones checked via comparison listings, early Dec 2026 (confirm final price on store page)
-  { id:'samsung-galaxy-f70', name:'Samsung Galaxy F70 5G', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',20499]] },
-  { id:'poco-x8-5g', name:'Poco X8 5G', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Flipkart',27799]] },
+  { id:'samsung-galaxy-f70', name:'Samsung Galaxy F70 5G', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',20499]] },
+  { id:'poco-x8-5g', name:'Poco X8 5G', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Flipkart',27799]] },
   { id:'vivo-t5x-5g', name:'Vivo T5x 5G', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Amazon',26845]] },
-  { id:'samsung-galaxy-a36-5g', name:'Samsung Galaxy A36 5G', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',27180]] },
+  { id:'samsung-galaxy-a36-5g', name:'Samsung Galaxy A36 5G', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',27180]] },
   { id:'realme-14x', name:'Realme 14x (8GB RAM + 128GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Amazon',15999]] },
-  { id:'samsung-galaxy-s25-fe', name:'Samsung Galaxy S25 FE', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',46295]] },
+  { id:'samsung-galaxy-s25-fe', name:'Samsung Galaxy S25 FE', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',46295]] },
   { id:'realme-p4x-5g', name:'Realme P4x 5G', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Flipkart',23965]] },
-  { id:'samsung-galaxy-a56-5g', name:'Samsung Galaxy A56 5G', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',34145]] },
-  { id:'apple-iphone-16', name:'Apple iPhone 16', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Amazon',76990]] },
+  { id:'samsung-galaxy-a56-5g', name:'Samsung Galaxy A56 5G', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',34145]] },
+  { id:'apple-iphone-16', name:'Apple iPhone 16', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',76990]] },
   { id:'oneplus-nord-4', name:'OnePlus Nord 4 5G (8GB RAM + 256GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Amazon',32999]] },
-  { id:'redmi-13c', name:'Xiaomi Redmi 13C (8GB RAM + 256GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Amazon',15877]] },
-  { id:'poco-m6-plus-5g', name:'Poco M6 Plus 5G (8GB RAM + 128GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Flipkart',18990]] },
-  { id:'samsung-galaxy-a16-5g', name:'Samsung Galaxy A16 5G (6GB RAM + 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',23999]] },
+  { id:'redmi-13c', name:'Xiaomi Redmi 13C (8GB RAM + 256GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',15877]] },
+  { id:'poco-m6-plus-5g', name:'Poco M6 Plus 5G (8GB RAM + 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Flipkart',18990]] },
+  { id:'samsung-galaxy-a16-5g', name:'Samsung Galaxy A16 5G (6GB RAM + 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',23999]] },
   // Jeans checked Dec 2026 via store/deal listings (size/colour/seller may vary; confirm on store page)
   { id:'levis-505-straight-jeans', name:"Levi's Men 505 Straight Fit Mid-Rise Jeans", cat:'Fashion & Jeans', img:'/img/jeans-01.jpg', mrp:3499, checked:'2026-12-10', stores:[['Amazon',1085],['Myntra',1368]] },
   { id:'jack-jones-slim-jeans', name:'Jack & Jones Men Slim Fit Low-Rise Jeans', cat:'Fashion & Jeans', img:'/img/jeans-02.jpg', checked:'2026-12-10', stores:[['Amazon',1959]] },
@@ -131,40 +131,40 @@ const PRODUCTS = [
   { id:'pigeon-healthifry-air-fryer', name:'Pigeon Healthifry Digital Air Fryer 4.2L', cat:'Home & Kitchen', img:'/img/prod-fryer120.jpg', mrp:5995, checked:'2026-12-10', stores:[['Amazon',2799]] },
   { id:'philips-air-fryer-na130', name:'Philips Air Fryer NA130 6.2L Extra Large', cat:'Home & Kitchen', img:'/img/prod-fryer231.jpg', mrp:8995, checked:'2026-12-10', stores:[['Amazon',6770]] },
   { id:'tower-air-fryer-45l', name:'Tower Air Fryer 4.5L Digital', cat:'Home & Kitchen', img:'/img/prod-fryer120.jpg', mrp:9999, checked:'2026-12-10', stores:[['Amazon',3999]] },
-  { id:'samsung-galaxy-f70-5g-4gb-128gb', name:'Samsung Galaxy F70 5G (4GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', mrp:29999, checked:'2026-12-10', stores:[['Flipkart',22499]] },
-  { id:'samsung-galaxy-a36-5g-8gb-128gb', name:'Samsung Galaxy A36 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', mrp:39499, checked:'2026-12-10', stores:[['Amazon',26899],['Croma',33999]] },
+  { id:'samsung-galaxy-f70-5g-4gb-128gb', name:'Samsung Galaxy F70 5G (4GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', mrp:29999, checked:'2026-12-10', stores:[['Flipkart',22499]] },
+  { id:'samsung-galaxy-a36-5g-8gb-128gb', name:'Samsung Galaxy A36 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', mrp:39499, checked:'2026-12-10', stores:[['Amazon',26899],['Croma',33999]] },
   { id:'samsung-galaxy-s25-fe-8gb-128gb', name:'Samsung Galaxy S25 FE (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Amazon',46100],['Flipkart',54999]] },
-  { id:'samsung-galaxy-a56-5g-8gb-128gb', name:'Samsung Galaxy A56 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', mrp:49999, checked:'2026-12-10', stores:[['Flipkart',33700],['Amazon',34499]] },
-  { id:'samsung-galaxy-a16-5g-6gb-128gb-v2', name:'Samsung Galaxy A16 5G (6GB RAM, 128GB) — Flipkart/Croma listing', cat:'Smartphones', img:'/img/prod-redmi.jpg', mrp:19999, checked:'2026-12-10', stores:[['Flipkart',12795],['Croma',15999]] },
+  { id:'samsung-galaxy-a56-5g-8gb-128gb', name:'Samsung Galaxy A56 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', mrp:49999, checked:'2026-12-10', stores:[['Flipkart',33700],['Amazon',34499]] },
+  { id:'samsung-galaxy-a16-5g-6gb-128gb-v2', name:'Samsung Galaxy A16 5G (6GB RAM, 128GB) — Flipkart/Croma listing', cat:'Smartphones', img:'/img/phone-modern-1.jpg', mrp:19999, checked:'2026-12-10', stores:[['Flipkart',12795],['Croma',15999]] },
   { id:'poco-x8-5g-6gb-128gb', name:'POCO X8 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Amazon',27699],['Flipkart',27999]] },
-  { id:'poco-m6-plus-5g-6gb-128gb', name:'POCO M6 Plus 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', mrp:15999, checked:'2026-12-10', stores:[['Flipkart',13499]] },
-  { id:'vivo-t5x-5g-6gb-128gb', name:'vivo T5x 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Amazon',26815],['Flipkart',27999]] },
+  { id:'poco-m6-plus-5g-6gb-128gb', name:'POCO M6 Plus 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', mrp:15999, checked:'2026-12-10', stores:[['Flipkart',13499]] },
+  { id:'vivo-t5x-5g-6gb-128gb', name:'vivo T5x 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',26815],['Flipkart',27999]] },
   { id:'realme-14x-5g-6gb-128gb', name:'realme 14x 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', mrp:16999, checked:'2026-12-10', stores:[['Flipkart',14999]] },
-  { id:'realme-p4x-5g-6gb-128gb', name:'realme P4x 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',23965],['Flipkart',24999]] },
-  { id:'apple-iphone-16-128gb', name:'Apple iPhone 16 (128GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', mrp:89900, checked:'2026-12-10', stores:[['Flipkart',69900],['Reliance Digital',69900],['Amazon',76990]] },
+  { id:'realme-p4x-5g-6gb-128gb', name:'realme P4x 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',23965],['Flipkart',24999]] },
+  { id:'apple-iphone-16-128gb', name:'Apple iPhone 16 (128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', mrp:89900, checked:'2026-12-10', stores:[['Flipkart',69900],['Reliance Digital',69900],['Amazon',76990]] },
   { id:'iqoo-z10-5g-8gb-128gb', name:'iQOO Z10 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', mrp:25999, checked:'2026-12-10', stores:[['Flipkart',24999]] },
-  { id:'motorola-edge-60-fusion-5g', name:'Motorola Edge 60 Fusion 5G (12GB RAM, 256GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',25468]] },
-  { id:'nothing-phone-3a-8gb-128gb', name:'Nothing Phone (3a) (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', mrp:27999, checked:'2026-12-10', stores:[['Flipkart',24999]] },
+  { id:'motorola-edge-60-fusion-5g', name:'Motorola Edge 60 Fusion 5G (12GB RAM, 256GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',25468]] },
+  { id:'nothing-phone-3a-8gb-128gb', name:'Nothing Phone (3a) (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', mrp:27999, checked:'2026-12-10', stores:[['Flipkart',24999]] },
   { id:'oppo-k13-5g-8gb-128gb', name:'OPPO K13 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', mrp:22999, checked:'2026-12-10', stores:[['Amazon',21999],['Flipkart',21999]] },
-  { id:'vivo-v50-5g-8gb-128gb', name:'vivo V50 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', mrp:39999, checked:'2026-12-10', stores:[['Flipkart',32991]] },
-  { id:'samsung-galaxy-a17-5g-6gb-128gb', name:'Samsung Galaxy A17 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Flipkart',24670],['Amazon',24780],['Croma',26999]] },
+  { id:'vivo-v50-5g-8gb-128gb', name:'vivo V50 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', mrp:39999, checked:'2026-12-10', stores:[['Flipkart',32991]] },
+  { id:'samsung-galaxy-a17-5g-6gb-128gb', name:'Samsung Galaxy A17 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Flipkart',24670],['Amazon',24780],['Croma',26999]] },
   { id:'poco-x7-pro-5g-8gb-256gb', name:'POCO X7 Pro 5G (8GB RAM, 256GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', mrp:31999, checked:'2026-12-10', stores:[['Flipkart',23999]] },
-  { id:'samsung-galaxy-m17e', name:'Samsung Galaxy M17e', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',17999]] },
-  { id:'samsung-galaxy-f70e', name:'Samsung Galaxy F70e 5G (4GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Amazon',15816]] },
+  { id:'samsung-galaxy-m17e', name:'Samsung Galaxy M17e', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',17999]] },
+  { id:'samsung-galaxy-f70e', name:'Samsung Galaxy F70e 5G (4GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',15816]] },
   { id:'realme-c100x', name:'Realme C100x', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Amazon',17999]] },
-  { id:'moto-g86-power', name:'Motorola Moto G86 Power 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',17835]] },
-  { id:'vivo-t4x-5g', name:'vivo T4x 5G (6GB RAM)', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Flipkart',16999],['Amazon',16849]] },
+  { id:'moto-g86-power', name:'Motorola Moto G86 Power 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',17835]] },
+  { id:'vivo-t4x-5g', name:'vivo T4x 5G (6GB RAM)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Flipkart',16999],['Amazon',16849]] },
   { id:'poco-m8x-5g', name:'POCO M8x 5G (4GB RAM)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Amazon',18689],['Flipkart',19999]] },
-  { id:'lava-virat-v1-5g', name:'Lava Virat V1 5G', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',12799]] },
-  { id:'moto-g37-power-5g', name:'Moto G37 Power 5G', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Flipkart',14999]] },
+  { id:'lava-virat-v1-5g', name:'Lava Virat V1 5G', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',12799]] },
+  { id:'moto-g37-power-5g', name:'Moto G37 Power 5G', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Flipkart',14999]] },
   { id:'mivi-one-5g', name:'MIVI One 5G', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Flipkart',15499]] },
-  { id:'realme-p3-5g', name:'realme P3 5G', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Flipkart',15999]] },
-  { id:'hmd-vibe-2-pro-5g', name:'HMD Vibe 2 Pro 5G', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Flipkart',16999]] },
+  { id:'realme-p3-5g', name:'realme P3 5G', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Flipkart',15999]] },
+  { id:'hmd-vibe-2-pro-5g', name:'HMD Vibe 2 Pro 5G', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Flipkart',16999]] },
   { id:'realme-p3x-5g', name:'realme P3x 5G (8GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', mrp:17999, checked:'2026-12-10', stores:[['Flipkart',13999]] },
-  { id:'samsung-galaxy-f16-5g', name:'Samsung Galaxy F16 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', mrp:17499, checked:'2026-12-10', stores:[['Flipkart',13999]] },
-  { id:'poco-c75-5g', name:'POCO C75 5G (4GB RAM, 64GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Flipkart',10999]] },
+  { id:'samsung-galaxy-f16-5g', name:'Samsung Galaxy F16 5G (6GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', mrp:17499, checked:'2026-12-10', stores:[['Flipkart',13999]] },
+  { id:'poco-c75-5g', name:'POCO C75 5G (4GB RAM, 64GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Flipkart',10999]] },
   { id:'poco-c85-5g', name:'POCO C85 5G (4GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Flipkart',16449]] },
-  { id:'motorola-g45-5g', name:'Motorola G45 5G (4GB RAM, 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',12890]] },
+  { id:'motorola-g45-5g', name:'Motorola G45 5G (4GB RAM, 128GB)', cat:'Smartphones', img:'/img/phone-modern-1.jpg', checked:'2026-12-10', stores:[['Amazon',12890]] },
   { id:'boat-airdopes-800', name:'boAt Airdopes 800 True Wireless Earbuds', cat:'Headphones & Earbuds', img:'/img/prod-boat512.jpg', mrp:6490, checked:'2026-12-10', stores:[['Amazon',1092],['Flipkart',1599]] },
   { id:'boat-airdopes-800-hidef', name:'boAt Airdopes 800 HiDef True Wireless Earbuds', cat:'Headphones & Earbuds', img:'/img/prod-boat311.jpg', mrp:7490, checked:'2026-12-10', stores:[['Flipkart',1499],['Myntra',2299]] },
   { id:'boat-airdopes-131-gen2', name:'boAt Airdopes 131 Gen 2 True Wireless Earbuds', cat:'Headphones & Earbuds', img:'/img/prod-boat219.jpg', mrp:2990, checked:'2026-12-10', stores:[['Amazon',899],['Flipkart',999],['Myntra',1099]] },
@@ -206,18 +206,18 @@ const PRODUCTS = [
   { id:'food-charcoal-chicken-biryani-bowl', name:'Charcoal Chicken Biryani Bowl (Boneless) 430g', cat:'Food & Biryani', img:'/img/food-01.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet (Charcoal Eats, Chandivali, Mumbai)', stores:[['Zomato',439]] },
   { id:'food-bbk-chicken-hyderabadi-dum-half-kg', name:'Chicken Hyderabadi Dum Biryani (1/2 kg, Serves 1-2)', cat:'Food & Biryani', img:'/img/food-02.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet (Biryani By Kilo, Lower Parel, Mumbai)', stores:[['Zomato',425]] },
   { id:'food-halal-classic-chicken-hyderabadi-biryani', name:'Classic Chicken Hyderabadi Dum Biryani', cat:'Food & Biryani', img:'/img/food-03.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet (Halal Biryani, Chandivali, Mumbai)', stores:[['Zomato',230]] },
-  { id:'food-kebab-gunj-butter-chicken-roll', name:'Butter Chicken Roll', cat:'Food & Biryani', img:'/img/food-04.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet (Kebab Gunj, Colaba, Mumbai)', stores:[['Zomato',295]] },
+  { id:'food-kebab-gunj-butter-chicken-roll', name:'Butter Chicken Roll', cat:'Food & Biryani', img:'/img/food-burger.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet (Kebab Gunj, Colaba, Mumbai)', stores:[['Zomato',295]] },
   { id:'food-kebab-gunj-paneer-tikka-roll', name:'Paneer Tikka Roll', cat:'Food & Biryani', img:'/img/food-05.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet (Kebab Gunj, Colaba, Mumbai)', stores:[['Zomato',300]] },
   { id:'food-swiggy-biryani-high-chicken-dum', name:'Chicken Dum Biryani (Biryani High, Andheri West)', cat:'Food & Biryani', img:'/img/food-06.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['Swiggy',259]] },
   { id:'food-swiggy-murga-swaad-chicken-dum-biryani', name:'Chicken Dum Biryani (Murga Swaad, Mumbai)', cat:'Food & Biryani', img:'/img/food-07.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['Swiggy',199]] },
   { id:'food-pizzahut-margherita-personal-pan', name:'Pizza Hut Margherita Personal Pan', cat:'Food & Biryani', img:'/img/food-08.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet (pickup price checked)', stores:[['Pizza Hut',109]] },
   { id:'food-pizzahut-chicken-tikka-personal-pan', name:'Pizza Hut Chicken Tikka Personal Pan', cat:'Food & Biryani', img:'/img/food-09.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet (pickup price checked)', stores:[['Pizza Hut',359]] },
-  { id:'food-kfc-veg-zinger-burger', name:'KFC Veg Zinger Burger', cat:'Food & Biryani', img:'/img/food-10.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['KFC',200]] },
-  { id:'food-kfc-chicken-zinger-classic-cheese', name:'KFC Chicken Zinger Burger - Classic With Cheese', cat:'Food & Biryani', img:'/img/food-01.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['KFC',235]] },
-  { id:'food-kfc-chicken-popcorn-medium', name:'KFC Chicken Popcorn - Medium', cat:'Food & Biryani', img:'/img/food-02.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['KFC',200]] },
-  { id:'food-mcdonalds-mcchicken-burger', name:'McDonald\'s McChicken Burger', cat:'Food & Biryani', img:'/img/food-03.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['McDonald\'s',159]] },
-  { id:'food-mcdonalds-mcveggie-burger', name:'McDonald\'s McVeggie Burger', cat:'Food & Biryani', img:'/img/food-04.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['McDonald\'s',159]] },
-  { id:'food-mcdonalds-mcegg-burger', name:'McDonald\'s McEgg Burger', cat:'Food & Biryani', img:'/img/food-05.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['McDonald\'s',75]] },
+  { id:'food-kfc-veg-zinger-burger', name:'KFC Veg Zinger Burger', cat:'Food & Biryani', img:'/img/food-burger.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['KFC',200]] },
+  { id:'food-kfc-chicken-zinger-classic-cheese', name:'KFC Chicken Zinger Burger - Classic With Cheese', cat:'Food & Biryani', img:'/img/food-burger.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['KFC',235]] },
+  { id:'food-kfc-chicken-popcorn-medium', name:'KFC Chicken Popcorn - Medium', cat:'Food & Biryani', img:'/img/food-burger.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['KFC',200]] },
+  { id:'food-mcdonalds-mcchicken-burger', name:'McDonald\'s McChicken Burger', cat:'Food & Biryani', img:'/img/food-burger.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['McDonald\'s',159]] },
+  { id:'food-mcdonalds-mcveggie-burger', name:'McDonald\'s McVeggie Burger', cat:'Food & Biryani', img:'/img/food-burger.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['McDonald\'s',159]] },
+  { id:'food-mcdonalds-mcegg-burger', name:'McDonald\'s McEgg Burger', cat:'Food & Biryani', img:'/img/food-burger.jpg', checked:'2026-12-10', note:'Food price varies by area & outlet', stores:[['McDonald\'s',75]] },
   { id:'home-judge-prestige-instaair-4l', name:'Judge by Prestige InstaAir Digital Air Fryer 4L', cat:'Home & Kitchen', img:'/img/prod-fryer120.jpg', checked:'2026-12-10', stores:[['Amazon',3325]] },
   { id:'home-inalsa-tasty-fry-dw-42l', name:'Inalsa Tasty Fry DW Digital Air Fryer 4.2L', cat:'Home & Kitchen', img:'/img/prod-fryer231.jpg', mrp:10995, checked:'2026-12-10', stores:[['Amazon',3990]] },
   { id:'home-prestige-nutrifry-45l', name:'Prestige Nutrifry Digital Air Fryer 4.5L', cat:'Home & Kitchen', img:'/img/prod-induction.jpg', checked:'2026-12-10', stores:[['Flipkart',3428],['Croma',4549]] },
@@ -355,7 +355,7 @@ function listingCard(p,store,price){
   const usually=p.mrp&&p.mrp>price?`<div style="color:#5b5f7d;font-size:13px">Usually <s>${inr(p.mrp)}</s> · <b style="color:#0a8a5f">${Math.round((1-price/p.mrp)*100)}% less</b></div>`:'';
   return `<article class="dk-card" data-price="${price}" data-off="${p.mrp?Math.round((1-price/p.mrp)*100):0}" data-store="${store}" data-brand="${brandOf(p).replace(/"/g,'')}" data-rating="${RATINGS[p.id]?RATINGS[p.id].stars:0}" data-pop="${ratingCount(p)}" data-name="${p.name.replace(/"/g,'')}">
    <a href="/product/${p.id}" style="text-decoration:none;color:inherit">
-   <div style="position:relative"><img src="${p.img}" alt="${p.name}" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:12px;background:#f4f5fa">
+   <div style="position:relative"><img src="${p.img}" alt="${p.name}" loading="lazy" style="width:100%;height:150px;object-fit:contain;display:block;border-radius:12px;background:#fafaff">
    <span style="position:absolute;left:8px;bottom:8px">${storePill(store)}</span>
    <span title="Deal Score from checked MRP discount and store spread" style="position:absolute;right:8px;top:8px;background:#171238;color:#ffd23e;border-radius:99px;padding:4px 9px;font-size:12px;font-weight:900">◐ ${ds.score} Deal Score</span></div>
    <h3 style="font-size:15px;margin:10px 0 4px;line-height:1.35">${p.name}</h3></a>${starsHtml(p,true)}
@@ -804,6 +804,7 @@ app.get('/api/auth/google',(req,res)=>{
   u.searchParams.set('redirect_uri',redirect);
   u.searchParams.set('response_type','code');
   u.searchParams.set('scope','openid email profile');
+  u.searchParams.set('prompt','select_account');
   res.redirect(u.toString());
 });
 app.get('/api/auth/google/callback',async(req,res)=>{
@@ -913,7 +914,7 @@ footer{background:#171238;color:#ddd;padding:24px;margin-top:30px;font-size:14px
 <a href="/" style="background:#5146d8;color:#fff;border-radius:12px;padding:10px 16px;text-decoration:none;line-height:1.25"><small style="display:block;font-weight:600;opacity:.85">iPhone · free web app</small>Add via Share Menu</a></div>
 <small style="display:block;margin-top:9px">Honest note: there is no Play Store or App Store listing yet — install from the homepage, free.</small></div></div>
 <p style="max-width:860px;margin:14px auto 0">daamkitna by Sahil Khan · Free for everyone · Prices checked on the date shown — confirm final price on the store page.</p></footer>
-<script src="/i18n.js?v=20261210k" defer></script>
+<script src="/i18n.js?v=20261210l" defer></script>
 <script>var cId='341270';(function(d,t){var s=d.createElement(t);s.async=true;
 s.src='https://cdn0.cuelinks.com/js/cuelinksv2.js';
 d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</script>
@@ -922,7 +923,7 @@ d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</s
 for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
   app.get('/'+slug,(req,res)=>{
     let extra='';
-    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js?v=20261210k" defer></script>';
+    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js?v=20261210l" defer></script>';
     else if(slug==='gift-cards'){
       const GC=[['Amazon','ecom'],['Flipkart','ecom'],['Croma','ecom'],['Myntra','fashion'],['Ajio','fashion'],['Zomato','food'],['Swiggy','food'],['Blinkit','groceries'],['MakeMyTrip','travel'],['Goibibo','travel'],['Nykaa','health'],['Snapdeal','shopping'],['Meesho','shopping'],['Tata CLiQ','shopping']];
       const cats=[['all','All top brands'],['food','Food & dining'],['fashion','Fashion'],['travel','Travel'],['ecom','E-Commerce & Tech'],['groceries','Groceries'],['health','Health & Wellness'],['shopping','Shopping']];
@@ -936,7 +937,12 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
         show(new URLSearchParams(location.search).get('cat')||'all');})();</script>`;}
     else if(['compare-hotels','compare-grocery','compare-food','compare-cabs'].includes(slug)){
       const kind=slug.replace('compare-','');
-      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js?v=20261210k" defer></script>';
+      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js?v=20261210l" defer></script>';
+      if(slug==='compare-food'){
+        const items=PRODUCTS.filter(p=>p.cat==='Food & Biryani');
+        const listings=items.flatMap(p=>p.stores.map(([store,price])=>({p,store,price}))).sort((a,b)=>a.price-b.price);
+        extra+=CARD_CSS+`<h2>Checked food prices — lowest first</h2><p><b>${listings.length} food listings</b> from ${items.length} dishes. <b>Food prices vary by area, restaurant/outlet, size and offers; delivery and taxes may be extra.</b></p><div class="dk-grid">${listings.map(x=>listingCard(x.p,x.store,x.price)).join('')}</div>`;
+      }
     }
 
     const pCard=p=>`<div class="card" data-off="${offPct(p)??0}"><img src="${p.img}" alt="${p.name}" style="width:84px;height:84px;object-fit:contain;vertical-align:middle">
@@ -980,10 +986,10 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
         <div style="font-weight:900;margin-top:10px">${b}</div><small style="color:#5146d8;font-weight:800">Shop on ${b} →</small></a>`).join('')}</div>
       <p style="color:#5b5f7d">More brands join Lens as store approvals come in.</p>`;
     }
-    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js?v=20261210k" defer></script>';
-    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261210k" defer></script>';
-    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js?v=20261210k" defer></script>';
-    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js?v=20261210k" defer></script>';
+    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js?v=20261210l" defer></script>';
+    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261210l" defer></script>';
+    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js?v=20261210l" defer></script>';
+    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js?v=20261210l" defer></script>';
     else if(slug==='refer-and-win')extra=`
     <style>.rf-hero{background:linear-gradient(135deg,#5146d8,#7b5cff);color:#fff;border-radius:20px;padding:22px}
     .rf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
@@ -1137,8 +1143,20 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
     else if(slug==='privacy')extra=`<p>We store your email for Google login, your alerts, wishlist, referrals and support messages. We never ask for your OTP, password, card or bank details. You can ask us to delete your data through Support.</p>`;
     else if(slug==='about'||slug==='what-we-do')extra=`<p>daamkitna compares prices across shopping, food, grocery, flight and hotel apps so you can buy at the lowest price. Price tracking started on 9 Dec 2026 and grows with every check.</p>`;
     else if(slug==='how-we-earn')extra=`<p>daamkitna is free for everyone — no subscription. When you buy through a store link on daamkitna, the store may pay us a commission. It never changes the price you pay.</p>`;
-    else if(!extra)extra=PRODUCTS.map(p=>`<div class="card"><a href="/product/${p.id}">${p.name}</a>
-      — from <b>₹${lowest(p).toLocaleString('en-IN')}</b></div>`).join('');
+    else if(slug==='price-history')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261210l" defer></script><p>Tracking started 9 Dec 2026 — graphs grow with every daily check. We never invent old prices.</p>';
+    else if(slug==='verified-deals'){
+      const listings=PRODUCTS.flatMap(p=>p.stores.map(([store,price])=>({p,store,price}))).sort((a,b)=>dealScore(b.p).score-dealScore(a.p).score||a.price-b.price).slice(0,24);
+      extra=CARD_CSS+`<p>Top checked listings by Deal Score. <a href="/deals">See all checked listings →</a></p><div class="dk-grid">${listings.map(x=>listingCard(x.p,x.store,x.price)).join('')}</div>`;
+    }
+    else if(slug==='supported-stores'){
+      const stores=['Amazon','Flipkart','Myntra','Ajio','Meesho','Snapdeal','Nykaa','Croma','Reliance Digital','Tata CLiQ','Zomato','Swiggy',"Domino's",'Blinkit','Pizza Hut','MakeMyTrip','Goibibo'];
+      extra=CARD_CSS+`<div class="dk-grid">${stores.map(b=>`<a class="dk-card" href="${storeUrl(b,'best deals')}" target="_blank" rel="nofollow sponsored noopener" style="text-decoration:none;color:inherit;text-align:center;padding:22px 10px">${storeLogo(b,56)}<div style="font-weight:900;margin-top:10px">${b}</div><small style="color:#5146d8;font-weight:800">Shop on ${b} →</small></a>`).join('')}</div>`;
+    }
+    else if(slug==='advertise')extra='<p>daamkitna helps shoppers compare prices before they buy. For partnership or advertising, contact us through <a href="/contact">Support</a>.</p>';
+    else if(slug==='pricing-intelligence')extra='<p>Our price checks are recorded with the date shown on every card, and price history grows from real daily checks starting 9 Dec 2026. For business enquiries, contact us through <a href="/contact">Support</a>.</p>';
+    else if(slug==='amazon-quiz')extra='<p>Amazon quiz answers change daily and are confirmed inside the Amazon app. Open Amazon from <a href="/lens">Lens</a> to play today\'s quiz.</p>';
+    else if(slug==='goodies')extra='<p>Goodies and rewards launch with the Refer &amp; Win programme. <a href="/refer-and-win">Join the Refer Club →</a></p>';
+    else if(!extra)extra='<p><a href="/deals">See today\'s checked deals →</a></p>';
     seoPage(req,res,title,desc,slug==='contact'?extra:`<h1>${title}</h1><p>${desc}</p>${extra}`);
   });
 }

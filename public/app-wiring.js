@@ -43,18 +43,24 @@ window.dkLogin=async function(){const cfg=await dkCfg();
  open(`<div class="dk-avatar">👤</div><h2>Login to Continue</h2>
 <p class="dk-note">Choose your Google account — one tap, no password, no form. Sync rewards, price alerts, Onelist and history across devices.</p>
 <button class="dk-gbtn" id="dkGoogleBtn" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;font-size:17px">${G_LOGO} Continue with Google</button>
+<div id="dkGoogleBtnWrap" style="display:flex;justify-content:center;margin-top:12px"></div>
 <div id="dkGoogleNote">${cfg.google?'':'<p class="dk-note" style="background:#fff8e1;border:1px solid #ffe3ae;border-radius:12px;padding:10px 12px">Google login setup is pending — it will switch on as soon as the Google client is connected.</p>'}</div>
 <p class="dk-note">Free forever · No subscription · We never ask for your password or card.</p>`);
  const gb=$('dkGoogleBtn');if(gb)gb.onclick=dkGoogle;
  if(cfg.google&&cfg.client_id)dkInitGis(cfg.client_id);};
+let dkGisReady=false,dkGisLoading=null;
 function dkInitGis(clientId){
  const start=()=>{try{
-  google.accounts.id.initialize({client_id:clientId,callback:dkGoogleCredential,auto_select:false});
-  google.accounts.id.prompt(); // One Tap account chooser
+  if(!dkGisReady){google.accounts.id.initialize({client_id:clientId,callback:dkGoogleCredential,auto_select:false,cancel_on_tap_outside:false,ux_mode:'popup'});dkGisReady=true;}
+  const wrap=$('dkGoogleBtnWrap');
+  if(wrap&&!wrap.children.length)google.accounts.id.renderButton(wrap,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:320});
+  google.accounts.id.prompt(); // One Tap account chooser: tap an account to log in
  }catch(e){}};
  if(window.google&&google.accounts&&google.accounts.id)return start();
- const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';
- sc.async=true;sc.onload=start;document.head.appendChild(sc);}
+ if(dkGisLoading)return dkGisLoading.then(start).catch(()=>{});
+ dkGisLoading=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';
+  sc.async=true;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
+ return dkGisLoading.then(start).catch(()=>{});}
 window.dkGoogleCredential=async(resp)=>{try{
   const ref=new URLSearchParams(location.search).get('ref');
   await api('/api/auth/google/onetap',{method:'POST',
@@ -65,8 +71,14 @@ window.dkGoogle=async()=>{const cfg=await dkCfg();
  if(!cfg.google){const n=$('dkGoogleNote');
   if(n)n.innerHTML='<p class="dk-note" style="background:#fff8e1;border:1px solid #ffe3ae;border-radius:12px;padding:10px 12px">Google login setup is pending — it will switch on as soon as the Google client is connected.</p>';
   toast('Google login setup is pending');return;}
- if(window.google&&google.accounts&&google.accounts.id){
-  try{google.accounts.id.prompt();return;}catch(e){}}
+ // Click must always show the Google account list: One Tap chooser first,
+ // OAuth account chooser (prompt=select_account) if One Tap cannot display.
+ try{await dkInitGis(cfg.client_id);}catch(e){}
+ if(window.google&&google.accounts&&google.accounts.id&&dkGisReady){
+  try{let fell=false;const go=()=>{if(!fell){fell=true;location.href='/api/auth/google';}};
+   google.accounts.id.prompt(m=>{if(m&&(m.isNotDisplayed()||m.isSkippedMoment()))go();});
+   setTimeout(()=>{if(!document.querySelector('iframe[src*="accounts.google.com"]'))go();},2500);
+   return;}catch(e){}}
  location.href='/api/auth/google';};
 window.dkRefer=async()=>{let body='';
  const hero=`<div class="dk-coin">d</div><h2>Refer &amp; Win daamkitna Coins</h2>
@@ -164,13 +176,13 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('a,button');if(!t)return;
  const txt=(t.textContent||'').trim();
  if(t.id==='loginBtn'||txt==='Login'){e.preventDefault();e.stopPropagation();dkLogin();return;}
- if(/refer/i.test(txt)&&!t.closest('.drawer')){e.preventDefault();e.stopPropagation();dkRefer();return;}
- if(/support|contact us/i.test(txt)&&!(t.tagName==='A'&&t.getAttribute('href')==='/contact')){e.preventDefault();e.stopPropagation();dkSupport();return;}
- if(/^(alerts|onelist|price drop alerts)/i.test(txt)&&!t.closest('.drawer')){e.preventDefault();e.stopPropagation();dkDashboard();return;}
+ if(/refer/i.test(txt)&&t.tagName!=='A'&&!t.closest('.drawer')){e.preventDefault();e.stopPropagation();dkRefer();return;}
+ if(/support|contact us/i.test(txt)&&t.tagName!=='A'){e.preventDefault();e.stopPropagation();dkSupport();return;}
+ if(/^(alerts|onelist|price drop alerts)/i.test(txt)&&t.tagName!=='A'&&!t.closest('.drawer')){e.preventDefault();e.stopPropagation();dkDashboard();return;}
  const card=e.target.closest('[class*="card"],[class*="deal"],article,li');
  if(card&&catalogue.length){const ct=card.textContent||'';
   const hit=catalogue.find(p=>ct.includes(p.name.split(' (')[0]));
-  if(hit&&!e.target.closest('a[href^="http"]')){e.preventDefault();dkProduct(hit.id);}}
+  if(hit&&!e.target.closest('a[href]')){e.preventDefault();dkProduct(hit.id);}}
 },true);
 
 const qs=new URLSearchParams(location.search);

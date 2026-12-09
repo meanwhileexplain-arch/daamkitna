@@ -53,7 +53,7 @@ const style=document.createElement('style');style.textContent=`
 .dk-sr-body h2{font-size:1.45rem;margin:14px 0}
 .dk-sr-card{background:#fff;border-radius:20px;padding:14px;position:relative;box-shadow:0 2px 10px rgba(20,16,80,.05)}
 .dk-sr-photo{position:relative}
-.dk-sr-photo img{width:100%;height:190px;object-fit:cover;background:#fafaff;border-radius:16px;display:block}
+.dk-sr-photo>img{width:100%;height:190px;object-fit:contain;background:#fafaff;border-radius:16px;display:block}
 .dk-sr-badge{position:absolute;left:10px;bottom:-16px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#fff;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.18);overflow:hidden}.dk-sr-badge img{width:100%;height:100%;object-fit:contain}
 .dk-sr-name{margin:24px 0 6px;font-size:1rem;color:#171238;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
 .dk-sr-price{font-size:1.35rem;font-weight:900;color:#171238}
