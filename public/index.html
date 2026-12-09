@@ -161,7 +161,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
 .store-strip span:not(.slogo):not(.slogo-txt){border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.85rem;color:var(--ink2)}
 </style>
 
-<link rel="stylesheet" href="/polish.css?v=20261209h">
+<link rel="stylesheet" href="/polish.css?v=20261209i">
 </head>
 <body>
 
@@ -212,7 +212,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
       </div>
     </div>
     <div class="stage-dots" id="stageDots" aria-hidden="true"></div>
-    <p class="price-note">Sample comparison — prices change daily. Confirm the final price on the store’s page before you buy.</p>
+    <p class="price-note">Sample comparison — confirm the final price on the store’s page.</p>
     <div class="hero-center">
       <h1><span id="typedPrefix">Compare &amp; Find Best Prices for </span><span class="typed" id="typedWord">Products</span><span class="caret" aria-hidden="true"></span></h1>
       <p class="lead" id="typedSub">Check prices from top stores side by side &amp; buy at the lowest</p>
@@ -1558,7 +1558,7 @@ $("appModal").addEventListener("click",function(e){ if(e.target===this) closeMod
 
 /* Service worker — enables real home-screen install where the browser supports it */
 if("serviceWorker" in navigator){
-  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209h").catch(function(){}); };
+  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209i").catch(function(){}); };
   if(document.readyState==="complete"){ registerSW(); }
   else{ window.addEventListener("load",registerSW); }
 }
@@ -1694,51 +1694,59 @@ document.querySelectorAll(".gcard").forEach(function(card){
         document.getElementsByTagName('body')[0].appendChild(s);
       }());
 </script>
-<script src="/app-wiring.js?v=20261209h" defer></script>
-<script src="/sections.js?v=20261209h" defer></script>
+<script src="/app-wiring.js?v=20261209i" defer></script>
+<script src="/sections.js?v=20261209i" defer></script>
 
 <style id="hero-poster-carousel">
-/* BuyHatke ad-style: full-width poster slides sliding horizontally */
-.hero{padding-top:10px}
-.hero .stage{width:100%;height:auto;min-height:0;margin:8px auto 0;touch-action:pan-y}
+/* BuyHatke ad-style poster slides — compact so headline+buttons fit 390x844 */
+.hero{padding-top:8px!important;padding-bottom:16px!important}
+.hero .eyebrow{margin:0 0 6px!important}
+.hero .stage{width:100%;height:auto;min-height:0;margin:4px auto 0;touch-action:pan-y}
 .poster-viewport{overflow:hidden;border-radius:20px}
 .poster-track{display:flex;will-change:transform}
-.poster{flex:0 0 100%;min-width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 0 18px;min-height:396px}
-.poster-card{width:min(70%,300px);box-sizing:border-box;background:#fff;border:1px solid #e9e7fb;border-radius:18px;box-shadow:0 22px 48px rgba(46,38,130,.16);padding:14px 14px 11px;text-align:left}
-.poster .fc-head b{font-size:.98rem}
-.poster .fc-apps{gap:6px}
-.poster .fc-app{width:26px;height:26px;font-size:.72rem}
-.poster .fc-app i{width:8px;height:8px;border-width:1.5px}
-.poster .fc-search{margin-top:9px;padding:7px 12px;font-size:.8rem;gap:7px}
+.poster{flex:0 0 100%;min-width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 0;height:400px;min-height:400px}
+.poster-card{flex:none;width:min(78%,320px);box-sizing:border-box;background:#fff;border:1px solid #e9e7fb;border-radius:18px;box-shadow:0 18px 40px rgba(46,38,130,.16);padding:12px;text-align:left}
+.poster .fc-head{display:flex;align-items:center;gap:8px}
+.poster .fc-head b{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster .fc-apps{gap:5px;margin-left:auto;flex:none}
+.poster .fc-app{width:24px;height:24px;font-size:11px}
+.poster .fc-app i{width:7px;height:7px;border-width:1.5px}
+.poster .fc-search{margin-top:8px;height:36px;box-sizing:border-box;padding:0 12px;font-size:12.5px;gap:7px;display:flex;align-items:center}
 .poster .fc-search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.poster .fc-item{margin-top:9px;padding:8px;gap:9px;border-radius:13px}
-.poster .fc-item img{width:50px;height:44px;border-radius:9px}
-.poster-gift{width:50px;height:44px;border-radius:9px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#5146d8,#7b6ff0);color:#ffd23e}
-.poster .fc-iname{min-width:0}
-.poster .fc-item b{font-size:.84rem;line-height:1.2;display:block}
-.poster .fc-item small{font-size:.66rem;line-height:1.3}
-.poster .fc-from small{display:block;font-size:.62rem}
-.poster .fc-from b{font-size:.92rem}
-.poster .fc-coupon-head{font-size:.86rem;margin:10px 0 2px}
-.poster .fc-tile.best{margin-top:12px}
-.poster .fc-tile{display:flex;align-items:center;padding:6px 9px;margin-top:6px;gap:8px;border-radius:12px;min-height:42px;position:relative}
-.poster .fc-tile .fc-ic{width:24px;height:24px;font-size:.7rem;flex:none}
+.poster .fc-search .mic{margin-left:auto;flex:none;display:grid;place-items:center}
+.poster .fc-item{margin-top:7px;padding:6px 8px;gap:10px;border-radius:13px;display:flex;align-items:center}
+.poster .fc-item img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
+.poster-gift{width:56px;height:56px;border-radius:10px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#5146d8,#7b6ff0);color:#ffd23e}
+.poster .fc-iname{min-width:0;flex:1}
+.poster .fc-item .fc-iname b{font-size:15px;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.poster .fc-item small{font-size:11px;line-height:1.35;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster .fc-from{flex:none;text-align:right}
+.poster .fc-from small{display:block;font-size:10px}
+.poster .fc-from b{font-size:17px;white-space:nowrap}
+.poster .fc-coupon-head{font-size:13px;font-weight:800;margin:7px 0 0;line-height:1.3}
+.poster .fc-tile.best{margin-top:10px}
+.poster .fc-tile{display:flex;align-items:center;padding:4px 9px;margin-top:5px;gap:8px;border-radius:12px;min-height:44px;box-sizing:border-box;position:relative}
+.poster .fc-tile .fc-ic{width:26px;height:26px;font-size:12px;flex:none}
 .poster .fc-tname{min-width:0}
-.poster .fc-tile b{font-size:.82rem;line-height:1.15}
-.poster .fc-tile small{font-size:.66rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.poster .fc-tile .fc-price{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto;flex:none}
-.poster .fc-tile .fc-price b{font-size:.88rem;white-space:nowrap}
-.poster .fc-off{font-size:.62rem;padding:1px 6px;margin-top:0;white-space:nowrap}
-.poster .fc-sample{font-size:.6rem;margin-top:7px;line-height:1.35}
-.poster .fc-graph{max-height:46px;margin-top:2px}
-.poster-save{margin-top:14px;background:#008357;color:#fff;font-size:.82rem;font-weight:700;padding:9px 18px;border-radius:999px;box-shadow:0 12px 26px rgba(0,131,87,.32);white-space:nowrap}
-.poster-save b{font-size:.88rem}
-.stage-dots{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:12px;height:10px}
+.poster .fc-tile b{font-size:13px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster .fc-tile small{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster .fc-tile .fc-price{display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin-left:auto;flex:none}
+.poster .fc-tile .fc-price b{font-size:14px;white-space:nowrap}
+.poster .fc-off{font-size:10px;padding:1px 6px;margin-top:0;white-space:nowrap}
+.poster .fc-sample{font-size:10px;margin:6px 0 0;line-height:1.35;color:#6a7392;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster .fc-graph{max-height:34px;width:100%;margin-top:2px}
+.poster .fc-notif{margin-top:6px}
+.poster .fc-notif-in{padding:7px 10px!important}
+.poster .fc-notif p{font-size:11px!important;margin:1px 0 0!important;line-height:1.35}
+.poster-save{flex:none;position:relative;z-index:2;margin-top:-16px;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:4px;background:#008357;color:#fff;font-size:13px;font-weight:700;padding:0 18px;border-radius:999px;box-shadow:0 10px 22px rgba(0,131,87,.32);white-space:nowrap}
+.poster-save b{font-size:14px}
+.stage-dots{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:8px;height:10px}
 .stage-dots i{display:block;flex:0 0 auto;width:8px!important;height:8px!important;min-height:8px!important;max-height:8px!important;border-radius:99px;background:#d8dcf2;position:relative;overflow:hidden;cursor:pointer}
 .stage-dots i.on{width:22px!important;height:8px!important;background:#d8dcf2}
 .stage-dots i.on::after{content:"";position:absolute;inset:0;background:#5146d8;transform-origin:left;animation:dotprog 3.5s linear forwards}
-.price-note{margin-top:8px}
-@media(max-width:560px){.poster{min-height:396px;padding:20px 0 16px}.poster-card{width:72%}}
+.hero .price-note{margin-top:6px;font-size:11px}
+.hero h1{margin-top:10px!important}
+@media(max-width:560px){.poster{height:400px;min-height:400px;padding:12px 0}.poster-card{width:78%}}
 @media(prefers-reduced-motion:reduce){.poster-track{transition:none!important}}
 </style>
 </body>
