@@ -85,6 +85,20 @@ const PRODUCTS = [
   { id:'meesho-graphic-black-tee', name:'Men Graphic Print Cotton Black T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-meesho-graphic-black-tee.jpg', checked:'2026-12-10', stores:[['Ajio',270],['Meesho',363],['Myntra',451]] },
   { id:'meesho-stylish-cotton-tee', name:"Stylish Men's Cotton T-Shirt", cat:'Fashion & T-Shirts', img:'/img/tee-meesho-stylish-cotton-tee.jpg', checked:'2026-12-10', stores:[['Meesho',252],['Myntra',295],['Ajio',494]] },
   { id:'meesho-premium-polo-tee', name:"Men's Premium Cotton Polo T-Shirt", cat:'Fashion & T-Shirts', img:'/img/tee-meesho-premium-polo-tee.jpg', checked:'2026-12-10', stores:[['Meesho',407],['Myntra',595],['Flipkart',674]] },
+  // Phones checked via comparison listings, early Dec 2026 (confirm final price on store page)
+  { id:'samsung-galaxy-f70', name:'Samsung Galaxy F70 5G', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',20499]] },
+  { id:'poco-x8-5g', name:'Poco X8 5G', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Flipkart',27799]] },
+  { id:'vivo-t5x-5g', name:'Vivo T5x 5G', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Amazon',26845]] },
+  { id:'samsung-galaxy-a36-5g', name:'Samsung Galaxy A36 5G', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',27180]] },
+  { id:'realme-14x', name:'Realme 14x (8GB RAM + 128GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Amazon',15999]] },
+  { id:'samsung-galaxy-s25-fe', name:'Samsung Galaxy S25 FE', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',46295]] },
+  { id:'realme-p4x-5g', name:'Realme P4x 5G', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Flipkart',23965]] },
+  { id:'samsung-galaxy-a56-5g', name:'Samsung Galaxy A56 5G', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',34145]] },
+  { id:'apple-iphone-16', name:'Apple iPhone 16', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Amazon',76990]] },
+  { id:'oneplus-nord-4', name:'OnePlus Nord 4 5G (8GB RAM + 256GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg', checked:'2026-12-10', stores:[['Amazon',32999]] },
+  { id:'redmi-13c', name:'Xiaomi Redmi 13C (8GB RAM + 256GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Amazon',15877]] },
+  { id:'poco-m6-plus-5g', name:'Poco M6 Plus 5G (8GB RAM + 128GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg', checked:'2026-12-10', stores:[['Flipkart',18990]] },
+  { id:'samsung-galaxy-a16-5g', name:'Samsung Galaxy A16 5G (6GB RAM + 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg', checked:'2026-12-10', stores:[['Amazon',23999]] },
 ];
 const ALL_STORES=['Amazon','Flipkart','Myntra','Ajio','Meesho','Snapdeal','Nykaa','Croma','Reliance Digital','Tata CLiQ'];
 function storeUrl(store, name){
@@ -115,6 +129,52 @@ function displayStores(p){
   return [...priced,...check];
 }
 const offPct = p => p.mrp ? Math.round((1-lowest(p)/p.mrp)*100) : null;
+
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const STORE_BG={Amazon:'#131921',Flipkart:'#2874f0',Myntra:'#ff3f6c',Ajio:'#2c4152',Meesho:'#9f2089',Snapdeal:'#e40046',Nykaa:'#fc2779',Croma:'#00b9a3','Reliance Digital':'#e42529','Tata CLiQ':'#da1c5c',Zomato:'#e23744',Swiggy:'#fc8019',Blinkit:'#0c831f',MakeMyTrip:'#eb2026',Goibibo:'#ec5b24'};
+// Deal Score: honest, only from checked data (MRP discount + store spread).
+// Tracking is new, so score is capped and labelled early.
+function dealScore(p){
+  const lo=lowest(p), hi=Math.max(...p.stores.map(x=>x[1]));
+  const mrpPart=p.mrp?Math.min(50,Math.round((1-lo/p.mrp)*70)):15;
+  const spreadPart=hi>lo?Math.min(30,Math.round((hi-lo)/hi*100)):5;
+  const storesPart=Math.min(20,p.stores.length*6);
+  const score=Math.min(92,mrpPart+spreadPart+storesPart);
+  return {score,mrpPart,spreadPart,storesPart,
+    label:score>=75?'Great deal':score>=55?'Good deal':score>=40?'Fair deal':'Check first'};
+}
+function storePill(store){return `<span style="display:inline-flex;align-items:center;gap:6px;background:${STORE_BG[store]||'#5146d8'};color:#fff;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:800">${store}</span>`;}
+// One card per platform listing (same product, separate card per store)
+function listingCard(p,store,price){
+  const lo=lowest(p), ds=dealScore(p);
+  const usually=p.mrp&&p.mrp>price?`<div style="color:#5b5f7d;font-size:13px">Usually <s>${inr(p.mrp)}</s> · <b style="color:#0a8a5f">${Math.round((1-price/p.mrp)*100)}% less</b></div>`:'';
+  return `<article class="dk-card" data-price="${price}" data-off="${p.mrp?Math.round((1-price/p.mrp)*100):0}" data-store="${store}" data-name="${p.name.replace(/"/g,'')}">
+   <a href="/product/${p.id}" style="text-decoration:none;color:inherit">
+   <div style="position:relative"><img src="${p.img}" alt="${p.name}" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:12px;background:#f4f5fa">
+   <span style="position:absolute;left:8px;bottom:8px">${storePill(store)}</span>
+   <span title="Deal Score from checked MRP discount and store spread" style="position:absolute;right:8px;top:8px;background:#171238;color:#ffd23e;border-radius:99px;padding:4px 9px;font-size:12px;font-weight:900">◐ ${ds.score} Deal Score</span></div>
+   <h3 style="font-size:15px;margin:10px 0 4px;line-height:1.35">${p.name}</h3></a>
+   <div style="font-size:20px;font-weight:900">${inr(price)} ${price===lo?'<span style="color:#0a8a5f;font-size:12px">LOWEST</span>':''}</div>
+   ${usually}
+   <div style="color:#5b5f7d;font-size:12px;margin:4px 0">Checked ${p.checked||CHECKED} · confirm final price on store</div>
+   <a href="/go/${p.id}/${encodeURIComponent(store)}" rel="nofollow sponsored noopener" style="display:block;text-align:center;background:#f4f1ff;color:#5146d8;font-weight:900;border-radius:12px;padding:11px;text-decoration:none">Buy Now</a>
+  </article>`;
+}
+const CARD_CSS=`<style>.dk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.dk-card{border:1px solid #e7e4ff;border-radius:16px;padding:10px;background:#fff}.dk-tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.dk-tools select,.dk-tools input{border:1.5px solid #dfe3f2;border-radius:99px;padding:10px 14px;font:inherit;font-weight:700;background:#fff}details{border:1px solid #e7e4ff;border-radius:14px;padding:12px 16px;margin:8px 0}summary{font-weight:800;cursor:pointer}</style>`;
+const SORT_JS=`<script>
+function dkSort(){var v=document.getElementById('dkSort').value,g=document.getElementById('dkGrid');
+ var cards=[].slice.call(g.children);
+ cards.sort(function(a,b){return v==='low'?a.dataset.price-b.dataset.price:v==='high'?b.dataset.price-a.dataset.price:v==='off'?b.dataset.off-a.dataset.off:a.dataset.name.localeCompare(b.dataset.name);});
+ cards.forEach(function(c){g.appendChild(c);});}
+function dkFilter(){var st=document.getElementById('dkStore').value,q=(document.getElementById('dkQ')||{value:''}).value.toLowerCase();
+ document.querySelectorAll('#dkGrid .dk-card').forEach(function(c){
+  c.style.display=((st==='All'||c.dataset.store===st)&&c.dataset.name.toLowerCase().includes(q))?'':'none';});}
+</script>`;
+function sortBar(stores){return `<div class="dk-tools">
+ <input id="dkQ" placeholder="Search…" oninput="dkFilter()" aria-label="Search">
+ <select id="dkSort" onchange="dkSort()" aria-label="Sort by"><option value="low">Sort: Price low to high</option><option value="high">Price high to low</option><option value="off">Biggest % less</option><option value="name">Name A–Z</option></select>
+ <select id="dkStore" onchange="dkFilter()" aria-label="Filter by store"><option>All</option>${stores.map(x=>`<option>${x}</option>`).join('')}</select></div>`;}
+
 
 // ---------- Storage ----------
 let pool = null;
@@ -432,8 +492,18 @@ app.get('/api/refer',needAuth,async(req,res)=>{
   const u=req.user;let joined;
   if(pool)joined=(await q(`SELECT count(*)::int c FROM users WHERE upper(referred_by)=upper($1)`,[u.ref_code]))[0].c;
   else joined=mem.users.filter(x=>(x.referred_by||'').toUpperCase()===u.ref_code.toUpperCase()).length;
+  let daily=0,weekly=0,trend=[0,0,0,0,0,0,0];
+  try{
+    const rows=pool?await q(`SELECT created_at FROM users WHERE upper(referred_by)=upper($1)`,[u.ref_code])
+      :mem.users.filter(x=>(x.referred_by||'').toUpperCase()===u.ref_code.toUpperCase());
+    const now=Date.now();
+    for(const r of rows){const t=new Date(r.created_at).getTime(),d=Math.floor((now-t)/864e5);
+      if(d<1)daily++; if(d<7){weekly++;trend[6-d]++;}}
+  }catch(e){}
   res.json({code:u.ref_code,join_path:'/join/'+u.ref_code,friends_joined:joined,
     coins_confirmed:joined*100,coins_pending:0,pending_friends:joined,
+    coins_redeemable:0,coins_lifetime:joined*100,total_referrals:joined,
+    total_purchases:0,daily_referrals:daily,weekly_referrals:weekly,weekly_trend:trend,
     rules:['100 daamkitna Coins when your friend joins with email OTP.',
       'Bonus coins when your friend\'s first purchase through a daamkitna store link is confirmed by store commission.',
       'Coins will be redeemable for gift vouchers once the rewards programme launches and earnings allow. Coins have no cash value today.']});
@@ -509,6 +579,8 @@ const SEO_PAGES={
  'price-history-lens':['Price History Lens','Search a product or paste a store link to see its tracked price history before you buy.'],
  'set-price-alert':['Set a Price Drop Alert','Set your target price and get an email alert when our checked price drops.'],
  'onelist':['Onelist — Your Wishlist','Your saved products in one list, with the lowest checked price for each.'],
+ 'smartphones':['Smartphones — View All, Lowest Price First','Every checked smartphone listing, one card per store, lowest price first.'],
+ 'lens':['daamkitna Lens — Shop Top Brands','Open Amazon, Flipkart, Myntra, Ajio, Meesho and more top brands from one place.'],
  'smartphones-electronics':['Smartphones & Electronics — Best Prices','Compare smartphone and electronics prices across stores, lowest first.'],
 };
 app.get('/robots.txt',(req,res)=>{res.type('text/plain').send(
@@ -540,8 +612,15 @@ a{color:#5146d8;font-weight:700}.card{border:1px solid #eee;border-radius:14px;p
 footer{background:#171238;color:#ddd;padding:24px;margin-top:30px;font-size:14px}</style></head>
 <body><header><div class="logo">d</div><b style="font-size:22px">daamkitna</b>
 <span style="flex:1"></span><a href="/">Home</a></header><main>${body}</main>
-<footer>daamkitna by Sahil Khan · India (INR ₹) · English · Free for everyone.
-Prices checked on 9 Dec 2026 — confirm final price on the store page.</footer>
+<footer><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px;max-width:860px;margin:0 auto">
+<div><b style="color:#fff">Price History</b><br><a href="/price-history" style="color:#ddd">Amazon price history</a><br><a href="/price-history" style="color:#ddd">Flipkart price history</a><br><a href="/deals" style="color:#ddd">Biggest price drops</a></div>
+<div><b style="color:#fff">Compare Prices</b><br><a href="/smartphones" style="color:#ddd">Smartphones</a><br><a href="/compare-products" style="color:#ddd">All products</a><br><a href="/cheap-flights" style="color:#ddd">Flights</a><br><a href="/compare-food" style="color:#ddd">Food</a></div>
+<div><b style="color:#fff">Deals &amp; Tools</b><br><a href="/deals" style="color:#ddd">Today's deals</a><br><a href="/lens" style="color:#ddd">Lens — top brands</a><br><a href="/set-price-alert" style="color:#ddd">Price alerts</a><br><a href="/gift-cards" style="color:#ddd">Gift Cards</a></div>
+<div><b style="color:#fff">Company</b><br><a href="/about" style="color:#ddd">About</a><br><a href="/refer-and-win" style="color:#ddd">Refer &amp; Win</a><br><a href="/how-we-earn" style="color:#ddd">How We Earn</a><br><a href="/contact" style="color:#ddd">Contact Us</a></div>
+</div><div style="max-width:860px;margin:18px auto 0;display:flex;gap:8px;flex-wrap:wrap">
+<span style="border:1px solid #555;border-radius:99px;padding:6px 14px">India (INR ₹)</span>
+<span style="border:1px solid #555;border-radius:99px;padding:6px 14px">English</span></div>
+<p style="max-width:860px;margin:14px auto 0">daamkitna by Sahil Khan · Free for everyone · Prices checked on the date shown — confirm final price on the store page.</p></footer>
 <script>var cId='341270';(function(d,t){var s=d.createElement(t);s.async=true;
 s.src='https://cdn0.cuelinks.com/js/cuelinksv2.js';
 d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</script>
@@ -563,9 +642,13 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
       <a href="/product/${p.id}">${p.name}</a> — <b>₹${lowest(p).toLocaleString('en-IN')}</b>
       ${offPct(p)?`<span style="color:#0a8a5f;font-weight:800">${offPct(p)}% off MRP</span>`:''}
       <br><small>Lowest at ${p.stores.slice().sort((a,b)=>a[1]-b[1])[0][0]} · checked 9 Dec 2026 · confirm final price on store page</small></div>`;
-    if(slug==='deals')extra=`<div id="dkTool" data-tool="deals-filter"></div>`
-      +PRODUCTS.slice().sort((a,b)=>(offPct(b)??0)-(offPct(a)??0)).map(pCard).join('')
-      +'<script src="/tools.js?v=20261210a" defer></script>';
+    if(slug==='deals'){
+      const listings=PRODUCTS.flatMap(p=>p.stores.map(([store,price])=>({p,store,price})))
+        .sort((a,b)=>dealScore(b.p).score-dealScore(a.p).score||a.price-b.price);
+      extra=CARD_CSS+`<p>${listings.length} checked listings · one card per store · Deal Score from checked MRP discount + store spread (tracking is new, score gets sharper daily). No invented ratings — real ratings are on the store page.</p>`
+      +sortBar([...new Set(listings.map(x=>x.store))])
+      +`<div class="dk-grid" id="dkGrid">${listings.map(x=>listingCard(x.p,x.store,x.price)).join('')}</div>`+SORT_JS;
+    }
     else if(slug==='compare-products')extra=`<form action="/compare-products" method="get">
       <input name="q" placeholder="Search products, e.g. Tshirt" value="${(req.query.q||'').replace(/"/g,'&quot;')}"
        style="width:100%;box-sizing:border-box;border:1.5px solid #dfe3f2;border-radius:14px;padding:14px;font:inherit">
@@ -573,13 +656,98 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
       +PRODUCTS.filter(p=>!req.query.q||(p.name+' '+p.cat).toLowerCase().replace(/[^a-z0-9]/g,'').includes(String(req.query.q).toLowerCase().replace(/[^a-z0-9]/g,'')))
         .sort((a,b)=>lowest(a)-lowest(b)).map(pCard).join('')
       +'<p>Prices checked 9 Dec 2026, lowest first. Confirm the final price on the store page.</p>';
+    else if(slug==='smartphones'||slug==='smartphones-electronics'){
+      const phones=PRODUCTS.filter(p=>p.cat==='Smartphones');
+      const listings=phones.flatMap(p=>p.stores.map(([store,price])=>({p,store,price}))).sort((a,b)=>a.price-b.price);
+      extra=CARD_CSS+`<p><b>${listings.length} phone listings</b> from ${phones.length} phones — same phone appears as a separate card for every store where we checked its price, lowest first.</p>`
+      +sortBar([...new Set(listings.map(x=>x.store))])
+      +`<div class="dk-grid" id="dkGrid">${listings.map(x=>listingCard(x.p,x.store,x.price)).join('')}</div>`+SORT_JS;
+    }
+    else if(slug==='lens'){
+      const brands=[['Amazon','amazon.in'],['Flipkart','flipkart.com'],['Myntra','myntra.com'],['Ajio','ajio.com'],['Meesho','meesho.com'],['Snapdeal','snapdeal.com'],['Nykaa','nykaa.com'],['Croma','croma.com'],['Reliance Digital','reliancedigital.in'],['Tata CLiQ','tatacliq.com'],['Zomato','zomato.com'],['Swiggy','swiggy.com'],['Blinkit','blinkit.com'],['MakeMyTrip','makemytrip.com'],['Goibibo','goibibo.com']];
+      extra=CARD_CSS+`<p>Pick a brand — Lens opens the store. Buy through daamkitna links and the store may pay us a commission at no extra cost to you.</p>
+      <div class="dk-grid">${brands.map(([b])=>`<a class="dk-card" href="${storeUrl(b,'')==='#'?'https://www.google.com/search?q='+encodeURIComponent(b):storeUrl(b,'best deals')}" target="_blank" rel="nofollow sponsored noopener" style="text-decoration:none;color:inherit;text-align:center;padding:22px 10px">
+        <span style="display:inline-grid;place-items:center;width:56px;height:56px;border-radius:16px;background:${STORE_BG[b]||'#5146d8'};color:#fff;font-weight:900;font-size:24px">${b[0]}</span>
+        <div style="font-weight:900;margin-top:10px">${b}</div><small style="color:#5146d8;font-weight:800">Shop on ${b} →</small></a>`).join('')}</div>
+      <p style="color:#5b5f7d">More brands join Lens as store approvals come in.</p>`;
+    }
     else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js?v=20261210a" defer></script>';
     else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261210a" defer></script>';
     else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js?v=20261210a" defer></script>';
     else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js?v=20261210a" defer></script>';
-    else if(slug==='refer-and-win')extra=`<div class="card"><b>100 Coins</b> when your friend joins with email OTP.</div>
-      <div class="card"><b>Bonus Coins</b> when your friend's first purchase through a daamkitna store link is confirmed by store commission.</div>
-      <p>Coins will be redeemable for gift vouchers once the rewards programme launches and earnings allow. Coins have no cash value today. <a href="/">Login to get your invite link →</a></p>`;
+    else if(slug==='refer-and-win')extra=`
+    <style>.rf-hero{background:linear-gradient(135deg,#5146d8,#7b5cff);color:#fff;border-radius:20px;padding:22px}
+    .rf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+    .rf-stat{border:1px solid #e7e4ff;border-radius:16px;padding:16px;background:#fbfaff}.rf-stat b{font-size:26px;display:block}
+    .rf-btn{display:inline-block;background:#ffd23e;color:#171238;font-weight:900;border:0;border-radius:99px;padding:12px 22px;cursor:pointer;text-decoration:none}
+    .rf-in{width:100%;box-sizing:border-box;border:1.5px solid #dfe3f2;border-radius:12px;padding:13px;font:inherit;margin:10px 0}
+    details{border:1px solid #e7e4ff;border-radius:14px;padding:12px 16px;margin:8px 0}summary{font-weight:800;cursor:pointer}</style>
+    <div class="rf-hero"><h2 style="margin:0 0 6px">Join the daamkitna Refer Club</h2>
+    <p style="margin:0;opacity:.92">Share your link. Earn <b>100 Coins</b> when a friend joins, plus bonus Coins on their first confirmed purchase. Free forever — no subscription.</p>
+    <div id="rfBox" style="margin-top:14px"><p>Loading your dashboard…</p></div></div>
+    <h2>Your Coins</h2>
+    <div class="rf-grid">
+      <div class="rf-stat"><b id="rfRedeem">—</b>Redeemable Coins</div>
+      <div class="rf-stat"><b id="rfPending">—</b>Pending Coins</div>
+      <div class="rf-stat"><b id="rfLife">—</b>Lifetime Coins</div>
+      <div class="rf-stat"><button class="rf-btn" id="rfClaim">Claim</button><div style="margin-top:8px;color:#5b5f7d;font-size:13px" id="rfClaimNote">Redemption opens when the rewards programme launches and earnings allow. Coins have no cash value today.</div></div>
+    </div>
+    <h2>Your Referral Stats</h2>
+    <div class="rf-grid">
+      <div class="rf-stat"><b id="rfTotal">—</b>Total Referrals</div>
+      <div class="rf-stat"><b id="rfPurch">—</b>Total Purchases</div>
+      <div class="rf-stat"><b id="rfDaily">—</b>Daily Referrals</div>
+      <div class="rf-stat"><b id="rfWeekly">—</b>Weekly Referrals</div>
+      <div class="rf-stat"><b id="rfLifeRef">—</b>Lifetime Referrals</div>
+    </div>
+    <h3>Weekly trend</h3><div id="rfTrend" style="display:flex;gap:8px;align-items:flex-end;height:90px"></div>
+    <p style="color:#5b5f7d;font-size:13px">Friends who joined with your link, last 7 days. Real numbers from your account — nothing invented.</p>
+    <h2>How it Works</h2>
+    <div class="rf-grid">
+      <div class="rf-stat"><b>1</b>Share your invite link on WhatsApp or anywhere.</div>
+      <div class="rf-stat"><b>2</b>Your friend joins free with email OTP — you get 100 Coins.</div>
+      <div class="rf-stat"><b>3</b>Bonus Coins when their first purchase through a daamkitna store link is confirmed.</div>
+    </div>
+    <h2>Terms</h2>
+    <ul>
+      <li>Your referral link sets a <b>30-day cookie</b> — a friend who joins within 30 days counts as your referral.</li>
+      <li>Purchase bonus Coins stay <b>pending for at least 7 days</b> and confirm only after the store confirms commission (returns/cancellations do not count).</li>
+      <li><b>Self-referral is banned</b> — inviting your own second email, fake accounts or bots cancels all Coins.</li>
+      <li>Coins are not cash. They redeem for gift vouchers once the rewards programme launches and earnings allow.</li>
+      <li>daamkitna can change Coin values with notice on this page; already-confirmed Coins are honoured.</li>
+    </ul>
+    <h2>FAQ</h2>
+    <details><summary>How many Coins do I get per friend?</summary><p>100 Coins when your friend joins with email OTP, plus bonus Coins on their first confirmed purchase.</p></details>
+    <details><summary>When can I redeem Coins?</summary><p>When the rewards programme launches and earnings allow. Until then Coins are tracked honestly in your dashboard and have no cash value.</p></details>
+    <details><summary>Why are my Coins pending?</summary><p>Purchase Coins wait at least 7 days for the store to confirm the order and commission.</p></details>
+    <details><summary>Can I refer myself?</summary><p>No. Self-referral and fake accounts are banned and cancel all Coins.</p></details>
+    <script>
+    (async function(){
+      var box=document.getElementById('rfBox');
+      try{
+        var r=await fetch('/api/refer'); if(!r.ok)throw 0; var d=await r.json();
+        var link=location.origin+d.join_path;
+        var msg=encodeURIComponent('Join daamkitna free — compare prices across Amazon, Flipkart, Myntra and buy at the lowest: '+link);
+        box.innerHTML='<b>Your invite code: '+d.code+'</b><input class="rf-in" readonly value="'+link+'">'
+         +'<button class="rf-btn" onclick="navigator.clipboard.writeText(\\''+link+'\\');this.textContent=\\'Copied ✓\\'">Copy Link</button> '
+         +'<a class="rf-btn" style="background:#25d366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Share on WhatsApp</a>';
+        var set=function(id,v){document.getElementById(id).textContent=v;};
+        set('rfRedeem',d.coins_redeemable);set('rfPending',d.coins_pending);set('rfLife',d.coins_lifetime);
+        set('rfTotal',d.total_referrals);set('rfPurch',d.total_purchases);set('rfDaily',d.daily_referrals);
+        set('rfWeekly',d.weekly_referrals);set('rfLifeRef',d.total_referrals);
+        var mx=Math.max.apply(null,d.weekly_trend.concat([1]));
+        document.getElementById('rfTrend').innerHTML=d.weekly_trend.map(function(v,i){
+          return '<div style="flex:1;text-align:center"><div style="background:#5146d8;border-radius:8px 8px 0 0;height:'+Math.max(6,v/mx*64)+'px"></div><small>'+v+'</small></div>';}).join('');
+      }catch(e){
+        box.innerHTML='<a class="rf-btn" href="/?join=1">Login to get your invite link</a><p style="opacity:.92">Your dashboard, Coins and stats appear here after login.</p>';
+        ['rfRedeem','rfPending','rfLife','rfTotal','rfPurch','rfDaily','rfWeekly','rfLifeRef'].forEach(function(id){document.getElementById(id).textContent='0';});
+        document.getElementById('rfTrend').innerHTML='<p style="color:#5b5f7d">Login to see your weekly trend.</p>';
+      }
+      document.getElementById('rfClaim').onclick=function(){
+        document.getElementById('rfClaimNote').textContent='Nothing to claim yet — redemption opens when the rewards programme launches. Your Coins stay safe in your dashboard.';};
+    })();
+    </script>`;
+
     else if(slug==='contact')extra=`
       <style>
       .dk-sup-eyebrow{letter-spacing:.22em;font-weight:800;color:#5146d8;font-size:13px;margin:0}
@@ -703,7 +871,17 @@ app.get('/product/:id',async(req,res)=>{
   else if(cur<=tAvg*1.03){ verdict='Fair price — buy if you need it'; vColor='#b8860b'; needle=50; }
   else { verdict='Wait if you can — price is above average'; vColor='#e23744'; needle=15; }
   const ang=Math.PI*(1-needle/100), nx=110+78*Math.cos(ang), ny=105-78*Math.sin(ang);
-  const scanner=`<h2>Deal Scanner</h2>
+  const ds=dealScore(p);
+  const scanner=`<div style="display:flex;gap:8px;margin-top:18px" role="tablist">
+    <button onclick="dkTab('scan',this)" class="dkTabBtn" style="flex:1;background:#5146d8;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:900;cursor:pointer">Deal Scanner</button>
+    <button onclick="dkTab('drop',this)" class="dkTabBtn" style="flex:1;background:#f4f1ff;color:#5146d8;border:0;border-radius:12px;padding:12px;font-weight:900;cursor:pointer">Price Drop</button></div>
+    <div id="dkTabScan">
+    <div style="background:#fff;border:1.5px solid #e7e4ff;border-radius:20px;padding:16px;margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>Deal Score</b>
+      <span style="font-size:30px;font-weight:900;color:${ds.score>=55?'#0a8a5f':'#b8860b'}">${ds.score}<small style="font-size:14px;color:#5b5f7d">/100</small></span></div>
+      ${[['Discount vs MRP',ds.mrpPart,50],['Cheapest vs other stores',ds.spreadPart,30],['Stores compared',ds.storesPart,20]].map(([t,v,m])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>${t}</span><span>${v}/${m}</span></div><div style="background:#eee;border-radius:99px;height:9px"><div style="background:#5146d8;height:9px;border-radius:99px;width:${Math.round(v/m*100)}%"></div></div></div>`).join('')}
+      <p style="color:#5b5f7d;font-size:13px;margin:8px 0 0">Score uses only checked prices${p.mrp?' and MRP':''}. Price tracking started 9 Dec 2026, so the score gets sharper as history grows.</p>
+    </div>
     <div style="background:#fff;border:1.5px solid #e7e4ff;border-radius:20px;padding:16px;text-align:center">
       <div style="font-size:13px;letter-spacing:.1em;color:#5b5f7d;font-weight:800">SHOULD YOU BUY NOW?</div>
       <svg viewBox="0 0 220 120" style="width:240px;max-width:100%" role="img" aria-label="${verdict}">
@@ -720,7 +898,20 @@ app.get('/product/:id',async(req,res)=>{
         ${[['Highest',tHi,'#e23744'],['Average',tAvg,'#b8860b'],['Lowest',tLo,'#0a8a5f']].map(([t,v,c])=>`<div style="flex:1;background:#f7f6ff;border-radius:14px;padding:10px 4px"><div style="font-size:12px;color:#5b5f7d;font-weight:700">${t}</div><b style="color:${c};font-size:17px">₹${v.toLocaleString('en-IN')}</b></div>`).join('')}
       </div>
       <p style="color:#5b5f7d;font-size:13px;margin:12px 0 0">Price Stats from our own tracked prices (${points.length} check${points.length>1?'s':''} since 9 Dec 2026). The signal gets stronger as tracking grows — no invented history.</p>
-    </div>`;
+    </div></div>
+    <div id="dkTabDrop" hidden style="background:#fff;border:1.5px solid #e7e4ff;border-radius:20px;padding:16px;margin-top:12px">
+      <b>Set a price-drop alert</b>
+      <p style="color:#5b5f7d;font-size:14px">Tell us your target price. Login with email OTP and we email you when our checked price drops to it.</p>
+      <div style="display:flex;gap:8px"><input id="dkAlertPrice" type="number" min="1" value="${lowest(p)}" style="flex:1;border:1.5px solid #dfe3f2;border-radius:12px;padding:12px;font:inherit" aria-label="Target price">
+      <a id="dkAlertBtn" href="/set-price-alert?product=${p.id}" style="background:#5146d8;color:#fff;border-radius:12px;padding:13px 18px;font-weight:900;text-decoration:none">Set Alert</a></div>
+    </div>
+    <script>function dkTab(which,btn){
+      document.getElementById('dkTabScan').hidden=which!=='scan';
+      document.getElementById('dkTabDrop').hidden=which!=='drop';
+      document.querySelectorAll('.dkTabBtn').forEach(function(b){b.style.background='#f4f1ff';b.style.color='#5146d8';});
+      btn.style.background='#5146d8';btn.style.color='#fff';}
+    document.getElementById('dkAlertPrice').addEventListener('input',function(){
+      document.getElementById('dkAlertBtn').href='/set-price-alert?product=${p.id}&target='+this.value;});</script>`;
   const gallery=(p.cat.includes('T-Shirt')?[p.img,'/img/prod-tee-solid.jpg','/img/prod-tee-roadster-printed.jpg','/img/tee-meesho-graphic-black-tee.jpg']:[p.img]).filter((v,i,a)=>a.indexOf(v)===i);
   seoPage(req,res,`${p.name} Price in India`,
    `${p.name} lowest price ₹${lowest(p).toLocaleString('en-IN')}. All-platform prices, price chart and reviews before you buy.`,
@@ -728,25 +919,34 @@ app.get('/product/:id',async(req,res)=>{
     <h1>${p.name}</h1>
     <div id="dkGallery" style="text-align:center"><img id="dkMainImg" src="${p.img}" alt="${p.name}" style="max-width:100%;height:300px;width:100%;object-fit:cover;border-radius:16px;background:#f7f6ff">
     <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">${gallery.map(g=>`<img src="${g}" onclick="document.getElementById('dkMainImg').src='${g}'" style="width:56px;height:56px;object-fit:cover;border:2px solid #e7e4ff;border-radius:12px;cursor:pointer;background:#fff" alt="preview">`).join('')}</div></div>
-    <p style="font-size:20px">Lowest checked price: <b style="color:#0a8a5f">₹${lowest(p).toLocaleString('en-IN')}</b> at ${checkedRows[0][0]} <small>(checked ${p.checked||CHECKED})</small></p>
+    <p>${storePill(checkedRows[0][0])} <span style="background:#171238;color:#ffd23e;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:900">◐ ${dealScore(p).score} Deal Score · ${dealScore(p).label}</span></p>
+    <p style="font-size:26px;margin:6px 0"><b>₹${lowest(p).toLocaleString('en-IN')}</b>
+    ${p.mrp?`<s style="color:#5b5f7d;font-size:18px">₹${p.mrp.toLocaleString('en-IN')}</s> <span style="color:#0a8a5f;font-weight:900;font-size:16px">↓ ${offPct(p)}% OFF MRP</span>`:''}
+    <br><small style="color:#5b5f7d">Lowest checked price at ${checkedRows[0][0]} · checked ${p.checked||CHECKED} · confirm final price on store</small></p>
+    <p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-weight:800">Share on</span>
+    <a href="https://wa.me/?text=${encodeURIComponent(p.name+' — lowest price ₹'+lowest(p).toLocaleString('en-IN')+' on daamkitna: ')}" id="dkWaShare" target="_blank" rel="noopener" style="background:#25d366;color:#fff;border-radius:99px;padding:9px 18px;font-weight:900;text-decoration:none">WhatsApp</a>
+    <button onclick="navigator.clipboard.writeText(location.href);this.textContent='Link copied ✓'" style="background:#f4f1ff;color:#5146d8;border:0;border-radius:99px;padding:10px 18px;font-weight:900;cursor:pointer">Copy link</button></p>
+    <p><a href="/go/${p.id}/${encodeURIComponent(checkedRows[0][0])}" rel="nofollow sponsored noopener" style="display:block;text-align:center;background:#ff7a00;color:#fff;font-weight:900;font-size:18px;border-radius:14px;padding:16px;text-decoration:none">Buy on ${checkedRows[0][0]}</a></p>
+    <script>document.getElementById('dkWaShare').href='https://wa.me/?text='+encodeURIComponent(document.title.split('|')[0]+' — '+location.href);</script>
     <h2>Compare ${priced.length} Available Prices</h2>
     <p style="color:#5b5f7d;margin:4px 0 8px">Tap a store to buy there · Cheaper than the highest price · Higher than the lowest</p>
     <div>${table}</div>
     <p style="background:#f7f6ff;border-radius:12px;padding:12px"><b>Total cost note:</b> delivery, platform fee and coupon conditions are added by the store at checkout — the final total is confirmed on the store page before you pay. Prices checked ${p.checked||CHECKED}; prices change daily. On some stores the price is for a similar style from the same brand — confirm the exact item on the store page.</p>
     ${scanner}
-    <h2>Price Chart</h2>
+    <h2>Price History</h2>
     <div style="background:#0f0d24;border-radius:20px;padding:16px;color:#fff">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
         <div><div style="font-size:12px;letter-spacing:.12em;color:#9aa0c7">CURRENT LOWEST PRICE</div>
         <div style="font-size:34px;font-weight:900;line-height:1.1">₹${lowest(p).toLocaleString('en-IN')}</div>
         <div id="dkChange" style="font-size:13px;font-weight:700;color:#9aa0c7">${points.length>1?'vs yesterday':'Tracking just started — change shows from tomorrow'}</div></div>
-        <div style="display:flex;gap:6px">${[7,30,90].map(d=>`<button class="dkRange" data-d="${d}" style="border:1.5px solid #5146d8;background:${d===30?'#5146d8':'transparent'};color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;cursor:pointer">${d}D</button>`).join('')}</div>
+        <div style="display:flex;gap:6px">${[[30,'1 Month'],[90,'3 Month'],[3650,'Max']].map(([d,t])=>`<button class="dkRange" data-d="${d}" style="border:1.5px solid #5146d8;background:${d===30?'#5146d8':'transparent'};color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;cursor:pointer">${t}</button>`).join('')}</div>
       </div>
       <div id="dkCandles" style="margin-top:10px"></div>
       <div id="dkChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
     </div>
     <p id="dkCandleNote" style="color:#5b5f7d"></p>
     <p>Today: <b>₹${lowest(p).toLocaleString('en-IN')}</b> · Yesterday: <b>${points.length>1?'₹'+points[points.length-2].price.toLocaleString('en-IN'):'tracking just started'}</b> · 30 days ago: <b>${points.length>30?'₹'+points[points.length-31].price.toLocaleString('en-IN'):'not tracked yet'}</b></p>
+    <h2>Related Products</h2>${CARD_CSS}<div class="dk-grid">${PRODUCTS.filter(x=>x.id!==p.id&&(x.cat===p.cat)).slice(0,4).map(x=>listingCard(x,x.stores.slice().sort((a,b)=>a[1]-b[1])[0][0],lowest(x))).join('')||PRODUCTS.filter(x=>x.id!==p.id).slice(0,4).map(x=>listingCard(x,x.stores.slice().sort((a,b)=>a[1]-b[1])[0][0],lowest(x))).join('')}</div>
     <h2>Rating &amp; Reviews</h2><p>Real ratings and reviews are on the store page — tap a store above to read them before you pay. We do not invent ratings.</p>
     <p><a href="/set-price-alert?product=${p.id}">🔔 Set a price-drop alert</a> · <a href="/onelist">♥ Add to Onelist</a></p>
     <script>

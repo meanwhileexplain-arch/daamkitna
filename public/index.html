@@ -161,7 +161,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
 .store-strip span:not(.slogo):not(.slogo-txt){border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.85rem;color:var(--ink2)}
 </style>
 
-<link rel="stylesheet" href="/polish.css?v=20261210e">
+<link rel="stylesheet" href="/polish.css?v=20261210f">
 </head>
 <body>
 
@@ -488,7 +488,7 @@ footer .fbrand .mark{width:28px;height:28px}
       <span class="cb-badge">Up to 19% off</span>
       <h2>Latest Smartphones</h2>
       <div class="cb-line3"><span class="cb-it"><svg class="cb-sh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l7.6 2.8v6.1c0 4.9-3.2 8.3-7.6 10.3C7.6 19.6 4.4 16.2 4.4 11.3V5.2L12 2.4z" fill="#0a8a5f"/><text x="12" y="15.8" font-family="Manrope,Arial,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff" text-anchor="middle">d</text></svg>Top Brands</span><em>–––</em><span class="cb-it"><svg class="cb-sh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l7.6 2.8v6.1c0 4.9-3.2 8.3-7.6 10.3C7.6 19.6 4.4 16.2 4.4 11.3V5.2L12 2.4z" fill="#0a8a5f"/><text x="12" y="15.8" font-family="Manrope,Arial,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff" text-anchor="middle">d</text></svg>Latest Trends</span><em>–––</em><span class="cb-it"><svg class="cb-sh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l7.6 2.8v6.1c0 4.9-3.2 8.3-7.6 10.3C7.6 19.6 4.4 16.2 4.4 11.3V5.2L12 2.4z" fill="#0a8a5f"/><text x="12" y="15.8" font-family="Manrope,Arial,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff" text-anchor="middle">d</text></svg>Best Prices</span></div>
-      <div class="cb-top"><a href="#deals">View all</a></div>
+      <div class="cb-top"><a href="/smartphones">View all</a></div>
       <div class="cb-grid" id="cbGrid"></div>
       <p class="price-note">Prices change daily — confirm the final price on the store’s page before you buy.</p>
     </div>
@@ -612,7 +612,7 @@ footer .fbrand .mark{width:28px;height:28px}
       <div><h4>Compare prices</h4><a href="#everything">Flight price compare</a><a href="#everything">Hotel price compare</a><a href="#everything">Grocery price compare</a><a href="#everything">Food price compare</a><a href="#everything">Cab price compare</a></div>
       <div><h4>Gift Cards</h4><a href="#giftcards">Fashion gift cards</a><a href="#giftcards">Food gift cards</a><a href="#giftcards">Travel gift cards</a><a href="#giftcards">Electronics gift cards</a><a href="#giftcards">Entertainment gift cards</a><a href="#giftcards">All gift cards</a></div>
       <div><h4>Deals</h4><a href="#deals">Min 40% off</a><a href="#deals">Min 50% off</a><a href="#deals">Min 60% off</a><a href="#deals">Min 70% off</a><a href="#deals">Today’s top deals</a><a href="#deals">Biggest price drops</a></div>
-      <div><h4>Tools</h4><a href="/price-history-lens">Product lens</a><a href="/spend-lens">Spend lens</a><a href="/compare-products">Wishlist</a><a href="/compare-products">Alerts</a></div>
+      <div><h4>Tools</h4><a href="/lens">Lens — top brands</a><a href="/spend-lens">Spend lens</a><a href="/compare-products">Wishlist</a><a href="/compare-products">Alerts</a></div>
     </div>
     <hr class="mf-hr">
     <div class="mf-brandrow">
@@ -634,7 +634,7 @@ footer .fbrand .mark{width:28px;height:28px}
     </div>
     <hr class="mf-hr">
     <div class="mf-cols2">
-      <div><h4>Products</h4><a href="#deals">Hot Deals</a><a href="/compare-products">Price Drop alerts</a><a href="#giftcards">Gift Cards</a><a href="#deals">Referrals</a><a href="#deals">Goodies</a></div>
+      <div><h4>Products</h4><a href="#deals">Hot Deals</a><a href="/compare-products">Price Drop alerts</a><a href="#giftcards">Gift Cards</a><a href="/refer-and-win">Refer &amp; Win</a><a href="#deals">Goodies</a></div>
       <div><h4>Price History Tracker</h4><a href="/compare-products">Amazon Price History Tracker</a><a href="/compare-products">Flipkart Price History Tracker</a><a href="/compare-products">Price History Graph</a></div>
       <div><h4>Company</h4><a href="/about">About</a><a href="/contact">Contact Us</a><a href="/what-we-do">What We Do</a><a href="/how-we-earn">How We Earn</a></div>
       <div><h4>Other</h4><a href="#everything">Supported Stores</a><a href="#how">Advertise With Us</a><a href="/pricing-intelligence">Pricing Intelligence</a></div>
@@ -1571,7 +1571,7 @@ $("appModal").addEventListener("click",function(e){ if(e.target===this) closeMod
 
 /* Service worker — enables real home-screen install where the browser supports it */
 if("serviceWorker" in navigator){
-  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261210e").catch(function(){}); };
+  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261210f").catch(function(){}); };
   if(document.readyState==="complete"){ registerSW(); }
   else{ window.addEventListener("load",registerSW); }
 }
@@ -1707,8 +1707,8 @@ document.querySelectorAll(".gcard").forEach(function(card){
         document.getElementsByTagName('body')[0].appendChild(s);
       }());
 </script>
-<script src="/app-wiring.js?v=20261210e" defer></script>
-<script src="/sections.js?v=20261210e" defer></script>
+<script src="/app-wiring.js?v=20261210f" defer></script>
+<script src="/sections.js?v=20261210f" defer></script>
 
 <style id="hero-poster-carousel">
 /* BuyHatke live-checked hero: crossfade/rebuild in place, NOT a slide track.
