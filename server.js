@@ -38,53 +38,53 @@ const PRODUCTS = [
   { id:'realme-p4-lite', name:'realme P4 Lite (4GB + 64GB)', cat:'Smartphones', img:'/img/inline-16e3842f83.webp',
     stores:[['Amazon',11999],['Flipkart',12999]] },
   { id:'realme-p4-lite-5g', name:'realme P4 Lite 5G (4GB + 64GB)', cat:'Smartphones', img:'/img/prod-realme5g.jpg',
-    stores:[['Amazon',15399],['Flipkart',15999]] },
+    stores:[['Amazon',15399],['Flipkart',15999],['Reliance Digital',16999]] },
   { id:'boat-airdopes-prime-512', name:'boAt Airdopes Prime 512', cat:'Headphones & Earbuds', img:'/img/prod-boat512.jpg',
     stores:[['Amazon',1299],['Flipkart',1599]] },
   { id:'boat-airdopes-plus-311', name:'boAt Airdopes Plus 311', cat:'Headphones & Earbuds', img:'/img/prod-boat311.jpg',
-    stores:[['Amazon',799]] },
+    stores:[['Amazon',799],['Flipkart',799],['Myntra',1099]] },
   { id:'boat-airdopes-219', name:'boAt Airdopes 219', cat:'Headphones & Earbuds', img:'/img/prod-boat219.jpg',
-    stores:[['Amazon',899]] },
+    stores:[['Amazon',899],['Flipkart',899],['Myntra',1099]] },
   { id:'noise-colorfit-pro-5', name:'Noise ColorFit Pro 5 Smartwatch', cat:'Smartwatches', img:'/img/prod-noise-watch.jpg', mrp:8999,
-    stores:[['Flipkart',2999]] },
+    stores:[['Flipkart',2999],['Amazon',2999],['Croma',3999]] },
   { id:'boat-airdopes-141', name:'boAt Airdopes 141 TWS Earbuds', cat:'Headphones & Earbuds', img:'/img/prod-boat141.jpg',
-    stores:[['Amazon',939]] },
+    stores:[['Myntra',879],['Amazon',939],['Flipkart',959]] },
   { id:'boat-airdopes-141-gen2', name:'boAt Airdopes 141 Gen 2', cat:'Headphones & Earbuds', img:'/img/prod-boat141g2.jpg',
-    stores:[['Flipkart',799]] },
+    stores:[['Flipkart',799],['Myntra',1099]] },
   { id:'samsung-galaxy-m35-5g', name:'Samsung Galaxy M35 5G (6GB + 128GB)', cat:'Smartphones', img:'/img/prod-samsung.jpg',
-    stores:[['Flipkart',14540]] },
+    stores:[['Flipkart',14540],['Amazon',14999]] },
   { id:'redmi-note-14-pro', name:'Redmi Note 14 Pro (8GB + 256GB)', cat:'Smartphones', img:'/img/prod-redmi.jpg',
-    stores:[['Amazon',28990]] },
+    stores:[['Reliance Digital',25999],['Amazon',28990],['Flipkart',28999]] },
   { id:'puma-essentials-no1-tee', name:'Puma Essentials No. 1 Logo Men T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-puma-essentials-no1-tee.jpg', mrp:1199, checked:'2026-12-10',
-    stores:[['Myntra',455],['Ajio',749]] },
+    stores:[['Amazon',427],['Flipkart',449],['Myntra',455],['Ajio',749]] },
   { id:'puma-house-of-graphics-tee', name:'Puma House of Graphics Men Cotton Tee', cat:'Fashion & T-Shirts', img:'/img/tee-puma-house-of-graphics-tee.jpg', mrp:1999,
-    stores:[['Myntra',664]] },
+    stores:[['Flipkart',559],['Myntra',664],['Ajio',1061]] },
   { id:'roadster-men-printed-tee', name:'Roadster Men Printed T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-roadster-printed.jpg', mrp:899, checked:'2026-12-10',
     stores:[['Flipkart',273],['Myntra',287]] },
   { id:'roadster-men-polo-tee', name:'Roadster Men Polo Collar T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-roadster-polo.jpg', mrp:1999,
-    stores:[['Myntra',404]] },
+    stores:[['Myntra',404],['Flipkart',476]] },
   { id:'philips-air-fryer-na120', name:'Philips NA120/00 Air Fryer 4.2L', cat:'Home & Kitchen', img:'/img/prod-fryer120.jpg', mrp:5995,
-    stores:[['Amazon',4439],['Flipkart',4529]] },
+    stores:[['Amazon',4439],['Flipkart',4529],['Croma',5199],['Reliance Digital',5399]] },
   { id:'philips-air-fryer-na231', name:'Philips NA231/00 Air Fryer 6.2L', cat:'Home & Kitchen', img:'/img/prod-fryer231.jpg', mrp:12995,
-    stores:[['Flipkart',8775],['Amazon',9200]] },
+    stores:[['Flipkart',8775],['Amazon',9200],['Croma',9999],['Reliance Digital',10499]] },
   { id:'pigeon-cruise-induction', name:'Pigeon Cruise 1800W Induction Cooktop', cat:'Home & Kitchen', img:'/img/prod-induction.jpg',
-    stores:[['Amazon',1529]] },
+    stores:[['Amazon',1529],['Flipkart',1657]] },
   // T-shirts checked via store/deal listings on 10 Dec 2026 (confirm final price on store page)
-  { id:'hrx-printed-tee-flipkart', name:'HRX Men Printed Round Neck T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-hrx-printed-tee-flipkart.jpg', mrp:599, checked:'2026-12-10', stores:[['Flipkart',330]] },
-  { id:'mast-harbour-printed-tee', name:'Mast & Harbour Men Printed T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-mast-harbour-printed-tee.jpg', mrp:799, checked:'2026-12-10', stores:[['Flipkart',313]] },
-  { id:'roadster-typography-tee', name:'Roadster Men Typography T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-roadster-typography-tee.jpg', mrp:999, checked:'2026-12-10', stores:[['Flipkart',355]] },
-  { id:'roadster-solid-green-tee', name:'Roadster Men Solid Round Neck T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-solid.jpg', mrp:699, checked:'2026-12-10', stores:[['Flipkart',264]] },
-  { id:'adidas-fitted-tee-amazon', name:'adidas Men Polyester Fitted T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-adidas.jpg', mrp:1199, checked:'2026-12-10', stores:[['Amazon',678]] },
-  { id:'van-heusen-polo-amazon', name:'Van Heusen Men Polo T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-van-heusen-polo-amazon.jpg', mrp:1099, checked:'2026-12-10', stores:[['Amazon',422]] },
-  { id:'pepe-jeans-tee-amazon', name:'Pepe Jeans Men Cotton T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-pepe-jeans-tee-amazon.jpg', mrp:1049, checked:'2026-12-10', stores:[['Amazon',346]] },
-  { id:'lee-cooper-tee-ajio', name:'Lee Cooper Men Crew-Neck T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-lee.jpg', mrp:799, checked:'2026-12-10', stores:[['Ajio',407]] },
-  { id:'levis-typographic-tee-ajio', name:"Levi's Men Typographic Print T-Shirt", cat:'Fashion & T-Shirts', img:'/img/tee-levis-typographic-tee-ajio.jpg', mrp:1099, checked:'2026-12-10', stores:[['Ajio',560]] },
-  { id:'bewakoof-boxy-tee-myntra', name:'Bewakoof Men Boxy T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-bewakoof.jpg', checked:'2026-12-10', stores:[['Myntra',409]] },
-  { id:'indian-garage-boxy-tee', name:'The Indian Garage Co Boxy T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-indian.jpg', checked:'2026-12-10', stores:[['Myntra',359]] },
-  { id:'meesho-collar-pocket-tee', name:'Men Cotton Collar T-Shirt with Pocket', cat:'Fashion & T-Shirts', img:'/img/tee-meesho-collar-pocket-tee.jpg', checked:'2026-12-10', stores:[['Meesho',258]] },
-  { id:'meesho-graphic-black-tee', name:'Men Graphic Print Cotton Black T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-meesho-graphic-black-tee.jpg', checked:'2026-12-10', stores:[['Meesho',363]] },
-  { id:'meesho-stylish-cotton-tee', name:"Stylish Men's Cotton T-Shirt", cat:'Fashion & T-Shirts', img:'/img/tee-meesho-stylish-cotton-tee.jpg', checked:'2026-12-10', stores:[['Meesho',252]] },
-  { id:'meesho-premium-polo-tee', name:"Men's Premium Cotton Polo T-Shirt", cat:'Fashion & T-Shirts', img:'/img/tee-meesho-premium-polo-tee.jpg', checked:'2026-12-10', stores:[['Meesho',407]] },
+  { id:'hrx-printed-tee-flipkart', name:'HRX Men Printed Round Neck T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-hrx-printed-tee-flipkart.jpg', mrp:599, checked:'2026-12-10', stores:[['Flipkart',330],['Myntra',334]] },
+  { id:'mast-harbour-printed-tee', name:'Mast & Harbour Men Printed T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-mast-harbour-printed-tee.jpg', mrp:799, checked:'2026-12-10', stores:[['Flipkart',313],['Myntra',336]] },
+  { id:'roadster-typography-tee', name:'Roadster Men Typography T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-roadster-typography-tee.jpg', mrp:999, checked:'2026-12-10', stores:[['Myntra',251],['Flipkart',355]] },
+  { id:'roadster-solid-green-tee', name:'Roadster Men Solid Round Neck T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-solid.jpg', mrp:699, checked:'2026-12-10', stores:[['Myntra',218],['Flipkart',264]] },
+  { id:'adidas-fitted-tee-amazon', name:'adidas Men Polyester Fitted T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-adidas.jpg', mrp:1199, checked:'2026-12-10', stores:[['Flipkart',629],['Myntra',647],['Amazon',678]] },
+  { id:'van-heusen-polo-amazon', name:'Van Heusen Men Polo T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-van-heusen-polo-amazon.jpg', mrp:1099, checked:'2026-12-10', stores:[['Amazon',422],['Myntra',428],['Flipkart',479]] },
+  { id:'pepe-jeans-tee-amazon', name:'Pepe Jeans Men Cotton T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-pepe-jeans-tee-amazon.jpg', mrp:1049, checked:'2026-12-10', stores:[['Amazon',346],['Flipkart',561],['Myntra',679]] },
+  { id:'lee-cooper-tee-ajio', name:'Lee Cooper Men Crew-Neck T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-lee.jpg', mrp:799, checked:'2026-12-10', stores:[['Ajio',407],['Flipkart',555]] },
+  { id:'levis-typographic-tee-ajio', name:"Levi's Men Typographic Print T-Shirt", cat:'Fashion & T-Shirts', img:'/img/tee-levis-typographic-tee-ajio.jpg', mrp:1099, checked:'2026-12-10', stores:[['Flipkart',479],['Ajio',560],['Tata CLiQ',674]] },
+  { id:'bewakoof-boxy-tee-myntra', name:'Bewakoof Men Boxy T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-bewakoof.jpg', checked:'2026-12-10', stores:[['Myntra',409],['Ajio',839],['Flipkart',1249]] },
+  { id:'indian-garage-boxy-tee', name:'The Indian Garage Co Boxy T-Shirt', cat:'Fashion & T-Shirts', img:'/img/prod-tee-indian.jpg', checked:'2026-12-10', stores:[['Myntra',359],['Ajio',399],['Flipkart',422]] },
+  { id:'meesho-collar-pocket-tee', name:'Men Cotton Collar T-Shirt with Pocket', cat:'Fashion & T-Shirts', img:'/img/tee-meesho-collar-pocket-tee.jpg', checked:'2026-12-10', stores:[['Amazon',199],['Meesho',258],['Myntra',418]] },
+  { id:'meesho-graphic-black-tee', name:'Men Graphic Print Cotton Black T-Shirt', cat:'Fashion & T-Shirts', img:'/img/tee-meesho-graphic-black-tee.jpg', checked:'2026-12-10', stores:[['Ajio',270],['Meesho',363],['Myntra',451]] },
+  { id:'meesho-stylish-cotton-tee', name:"Stylish Men's Cotton T-Shirt", cat:'Fashion & T-Shirts', img:'/img/tee-meesho-stylish-cotton-tee.jpg', checked:'2026-12-10', stores:[['Meesho',252],['Myntra',295],['Ajio',494]] },
+  { id:'meesho-premium-polo-tee', name:"Men's Premium Cotton Polo T-Shirt", cat:'Fashion & T-Shirts', img:'/img/tee-meesho-premium-polo-tee.jpg', checked:'2026-12-10', stores:[['Meesho',407],['Myntra',595],['Flipkart',674]] },
 ];
 const ALL_STORES=['Amazon','Flipkart','Myntra','Ajio','Meesho','Snapdeal','Nykaa','Croma','Reliance Digital','Tata CLiQ'];
 function storeUrl(store, name){
@@ -102,6 +102,18 @@ function storeUrl(store, name){
   return '#';
 }
 const lowest = p => Math.min(...p.stores.map(s=>s[1]));
+// Product table: priced rows lowest-first + at most 2 relevant "Check price"
+// rows. No dash rows for stores we have no checked price for.
+function displayStores(p){
+  const priced=p.stores.map(([store,price])=>({store,price,checked:true}))
+    .sort((a,b)=>a.price-b.price);
+  const fashion=/T-Shirt|Fashion/.test(p.cat);
+  const relevant=fashion?['Amazon','Flipkart','Myntra','Ajio','Meesho','Snapdeal']
+    :['Amazon','Flipkart','Croma','Reliance Digital','Tata CLiQ','Meesho'];
+  const check=relevant.filter(s=>!priced.some(r=>r.store===s)).slice(0,2)
+    .map(store=>({store,price:null,checked:false,label:'Check price'}));
+  return [...priced,...check];
+}
 const offPct = p => p.mrp ? Math.round((1-lowest(p)/p.mrp)*100) : null;
 
 // ---------- Storage ----------
@@ -226,10 +238,7 @@ app.get('/api/products/:id',async(req,res)=>{
     return {date:pt.date,open:prev,close:pt.price,high:Math.max(prev,pt.price),low:Math.min(prev,pt.price)};});
   const yday=new Date(Date.now()-864e5).toISOString().slice(0,10);
   res.json({...p,lowest:now,off_pct:offPct(p),checked_on:p.checked||CHECKED,
-    all_stores:ALL_STORES.map(store=>{const f=p.stores.find(x=>x[0]===store);
-      return f?{store,price:f[1],checked:true,go:`/go/${p.id}/${encodeURIComponent(store)}`}
-        :{store,price:null,checked:false,go:`/go/${p.id}/${encodeURIComponent(store)}`,label:'Check price'};})
-      .sort((a,b)=>(a.price??1e18)-(b.price??1e18)),
+    all_stores:displayStores(p).map(r=>({...r,go:`/go/${p.id}/${encodeURIComponent(r.store)}`})),
     candles,price_yesterday:(points.find(x=>x.date===yday)||{}).price??null,
     stores:p.stores.map(([store,price])=>({store,price,
       go:`/go/${p.id}/${encodeURIComponent(store)}`})).sort((a,b)=>a.price-b.price),
@@ -666,8 +675,7 @@ app.get('/product/:id',async(req,res)=>{
   const candles=points.map((pt,i)=>{const prev=i?points[i-1].price:pt.price;
     return {date:pt.date,open:prev,close:pt.price,high:Math.max(prev,pt.price),low:Math.min(prev,pt.price)};});
   const checkedRows=p.stores.slice().sort((a,b)=>a[1]-b[1]);
-  const table=ALL_STORES.map(store=>{const f=p.stores.find(x=>x[0]===store);
-    return {store,price:f?f[1]:null};}).sort((a,b)=>(a.price??1e18)-(b.price??1e18))
+  const table=displayStores(p)
     .map((r,i)=>`<tr style="border-top:1px solid #eee">
       <td style="padding:12px 8px"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:${{Amazon:'#131921',Flipkart:'#2874f0',Myntra:'#ff3f6c',Ajio:'#2c4152',Meesho:'#9f2089',Snapdeal:'#e40046',Nykaa:'#fc2779',Croma:'#00b9a3','Reliance Digital':'#e42529','Tata CLiQ':'#da1c5c'}[r.store]||'#5146d8'};color:#fff;font-weight:800">${r.store[0]}</span> <b>${r.store}</b>${i===0&&r.price?' <span style="background:#0a8a5f;color:#fff;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800">LOWEST</span>':''}</td>
       <td style="padding:12px 8px;font-weight:800">${r.price?'₹'+r.price.toLocaleString('en-IN'):'—'}</td>
@@ -682,7 +690,7 @@ app.get('/product/:id',async(req,res)=>{
     <p style="font-size:20px">Lowest checked price: <b style="color:#0a8a5f">₹${lowest(p).toLocaleString('en-IN')}</b> at ${checkedRows[0][0]} <small>(checked ${p.checked||CHECKED})</small></p>
     <h2>All-platform prices — lowest first</h2>
     <table style="width:100%;border-collapse:collapse">${table}</table>
-    <p style="background:#f7f6ff;border-radius:12px;padding:12px"><b>Total cost note:</b> delivery, platform fee and coupon conditions are added by the store at checkout — the final total is confirmed on the store page before you pay. Prices checked ${p.checked||CHECKED}; prices change daily.</p>
+    <p style="background:#f7f6ff;border-radius:12px;padding:12px"><b>Total cost note:</b> delivery, platform fee and coupon conditions are added by the store at checkout — the final total is confirmed on the store page before you pay. Prices checked ${p.checked||CHECKED}; prices change daily. On some stores the price is for a similar style from the same brand — confirm the exact item on the store page.</p>
     <h2>Price Chart</h2>
     <div style="background:#0f0d24;border-radius:20px;padding:16px;color:#fff">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
