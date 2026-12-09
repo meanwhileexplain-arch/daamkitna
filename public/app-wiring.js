@@ -122,9 +122,9 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('a,button');if(!t)return;
  const txt=(t.textContent||'').trim();
  if(t.id==='loginBtn'||txt==='Login'){e.preventDefault();e.stopPropagation();dkLogin();return;}
- if(/refer/i.test(txt)){e.preventDefault();e.stopPropagation();dkRefer();return;}
+ if(/refer/i.test(txt)&&!t.closest('.drawer')){e.preventDefault();e.stopPropagation();dkRefer();return;}
  if(/support|contact us/i.test(txt)&&!(t.tagName==='A'&&t.getAttribute('href')==='/contact')){e.preventDefault();e.stopPropagation();dkSupport();return;}
- if(/^(alerts|onelist|price drop alerts)/i.test(txt)){e.preventDefault();e.stopPropagation();dkDashboard();return;}
+ if(/^(alerts|onelist|price drop alerts)/i.test(txt)&&!t.closest('.drawer')){e.preventDefault();e.stopPropagation();dkDashboard();return;}
  const card=e.target.closest('[class*="card"],[class*="deal"],article,li');
  if(card&&catalogue.length){const ct=card.textContent||'';
   const hit=catalogue.find(p=>ct.includes(p.name.split(' (')[0]));

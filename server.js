@@ -175,8 +175,9 @@ app.get('/api/health',async(req,res)=>res.json({ok:true,db:pool?'postgres':'memo
   email:process.env.RESEND_API_KEY?'resend':(process.env.GMAIL_REFRESH_TOKEN?'gmail':'not_configured')}));
 
 app.get('/api/products',(req,res)=>{
-  const s=(req.query.q||'').toLowerCase();
-  const list=PRODUCTS.filter(p=>!s||p.name.toLowerCase().includes(s)||p.cat.toLowerCase().includes(s))
+  const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');
+  const s=norm(req.query.q||'');
+  const list=PRODUCTS.filter(p=>!s||norm(p.name).includes(s)||norm(p.cat).includes(s))
     .sort((a,b)=>lowest(a)-lowest(b))
     .map(p=>({...p,lowest:lowest(p),off_pct:offPct(p),checked_on:CHECKED,
       stores:p.stores.map(([store,price])=>({store,price})).sort((a,b)=>a.price-b.price)}));
@@ -457,6 +458,12 @@ const SEO_PAGES={
  'privacy':['Privacy & Policies','How daamkitna handles your data.'],
  'amazon-quiz':['Amazon Quiz Answers','Daily quiz answers will be posted here once the programme starts.'],
  'goodies':['Goodies','Rewards and goodies for daamkitna users.'],
+ 'deals':['Deals — Checked Prices, Lowest First','Hand-checked deals with prices verified on 9 Dec 2026. Filter by discount and buy at the lowest price.'],
+ 'compare-products':['Compare Products — Lowest Price First','Compare product prices across Amazon, Flipkart and Myntra, lowest price first.'],
+ 'spend-lens':['Spend Lens — See Where Your Money Goes','Track your purchases category by category and spot overspending. Free, saved on your phone.'],
+ 'price-history-lens':['Price History Lens','Search a product or paste a store link to see its tracked price history before you buy.'],
+ 'set-price-alert':['Set a Price Drop Alert','Set your target price and get an email alert when our checked price drops.'],
+ 'onelist':['Onelist — Your Wishlist','Your saved products in one list, with the lowest checked price for each.'],
  'smartphones-electronics':['Smartphones & Electronics — Best Prices','Compare smartphone and electronics prices across stores, lowest first.'],
 };
 app.get('/robots.txt',(req,res)=>{res.type('text/plain').send(
@@ -498,21 +505,33 @@ d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</s
 for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
   app.get('/'+slug,(req,res)=>{
     let extra='';
-    if(slug==='cheap-flights')extra=`<p>Flight fare comparison is coming soon on daamkitna.
-      Until then, compare fares on booking sites and check the final price before you pay.</p>
-      <div class="card"><a href="https://www.makemytrip.com/flights/" rel="nofollow sponsored noopener">Search flights on MakeMyTrip →</a></div>
-      <div class="card"><a href="https://www.goibibo.com/flights/" rel="nofollow sponsored noopener">Search flights on Goibibo →</a></div>`;
-    else if(slug==='gift-cards')extra=['Amazon','Flipkart','Myntra'].map(s=>
+    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js" defer></script>';
+    else if(slug==='gift-cards')extra=['Amazon','Flipkart','Myntra','Meesho','Zomato','Swiggy','Blinkit','MakeMyTrip'].map(s=>
       `<div class="card"><b>${s} Gift Card</b> — <a href="${storeUrl(s,'gift card')}" rel="nofollow sponsored noopener">Check on ${s} →</a></div>`).join('')
       +'<p>Any discount or cashback is confirmed on the store page. We do not list unverified offers.</p>';
     else if(['compare-hotels','compare-grocery','compare-food','compare-cabs'].includes(slug)){
-      const links={'compare-hotels':[['MakeMyTrip Hotels','https://www.makemytrip.com/hotels/'],['Goibibo Hotels','https://www.goibibo.com/hotels/']],
-       'compare-grocery':[['BigBasket','https://www.bigbasket.com/'],['Blinkit','https://blinkit.com/']],
-       'compare-food':[['Zomato','https://www.zomato.com/'],['Swiggy','https://www.swiggy.com/']],
-       'compare-cabs':[['Uber','https://www.uber.com/in/en/'],['Ola','https://www.olacabs.com/']]}[slug];
-      extra='<p>Live comparison for this category is coming soon. Until then, check the final price on the store before you pay — we do not list unverified fares or prices.</p>'
-        +links.map(([n,u])=>`<div class="card"><a href="${u}" rel="nofollow sponsored noopener">${n} →</a></div>`).join('');
+      const kind=slug.replace('compare-','');
+      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js" defer></script>';
     }
+
+    const pCard=p=>`<div class="card" data-off="${offPct(p)??0}"><img src="${p.img}" alt="${p.name}" style="width:84px;height:84px;object-fit:contain;vertical-align:middle">
+      <a href="/product/${p.id}">${p.name}</a> — <b>₹${lowest(p).toLocaleString('en-IN')}</b>
+      ${offPct(p)?`<span style="color:#0a8a5f;font-weight:800">${offPct(p)}% off MRP</span>`:''}
+      <br><small>Lowest at ${p.stores.slice().sort((a,b)=>a[1]-b[1])[0][0]} · checked 9 Dec 2026 · confirm final price on store page</small></div>`;
+    if(slug==='deals')extra=`<div id="dkTool" data-tool="deals-filter"></div>`
+      +PRODUCTS.slice().sort((a,b)=>(offPct(b)??0)-(offPct(a)??0)).map(pCard).join('')
+      +'<script src="/tools.js" defer></script>';
+    else if(slug==='compare-products')extra=`<form action="/compare-products" method="get">
+      <input name="q" placeholder="Search products, e.g. Tshirt" value="${(req.query.q||'').replace(/"/g,'&quot;')}"
+       style="width:100%;box-sizing:border-box;border:1.5px solid #dfe3f2;border-radius:14px;padding:14px;font:inherit">
+      <button style="background:#5146d8;color:#fff;border:0;border-radius:999px;padding:13px 24px;font-weight:800;margin-top:10px;cursor:pointer">Compare Prices</button></form>`
+      +PRODUCTS.filter(p=>!req.query.q||(p.name+' '+p.cat).toLowerCase().replace(/[^a-z0-9]/g,'').includes(String(req.query.q).toLowerCase().replace(/[^a-z0-9]/g,'')))
+        .sort((a,b)=>lowest(a)-lowest(b)).map(pCard).join('')
+      +'<p>Prices checked 9 Dec 2026, lowest first. Confirm the final price on the store page.</p>';
+    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js" defer></script>';
+    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js" defer></script>';
+    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js" defer></script>';
+    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js" defer></script>';
     else if(slug==='refer-and-win')extra=`<div class="card"><b>100 Coins</b> when your friend joins with email OTP.</div>
       <div class="card"><b>Bonus Coins</b> when your friend's first purchase through a daamkitna store link is confirmed by store commission.</div>
       <p>Coins will be redeemable for gift vouchers once the rewards programme launches and earnings allow. Coins have no cash value today. <a href="/">Login to get your invite link →</a></p>`;
