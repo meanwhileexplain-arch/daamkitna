@@ -4,6 +4,9 @@
 <meta name="description" content="Compare prices across Amazon, Flipkart and more. Check price history and buy at the lowest price. Free for everyone.">
 <meta name="cuelinks-verification" content="VERIFY-CL-ELRD1M">
 <meta name="cuelinks-verification" content="VERIFY-CL-ALOQNK">
+<meta property="og:title" content="daamkitna — Compare Prices, Buy at the Lowest">
+<meta property="og:description" content="Compare prices across Amazon, Flipkart and more. Price history, alerts, lowest price first. Free.">
+<meta property="og:type" content="website">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <style>
@@ -51,6 +54,17 @@ footer h4{color:#fff;margin:14px 0 8px}.social{display:flex;gap:10px;flex-wrap:w
 .stat b{font-size:26px;display:block}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#171238;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:99;max-width:92vw;text-align:center}
 canvas{width:100%;height:180px}
+
+.sheetwrap{position:fixed;inset:0;background:#0009;display:none;z-index:60;align-items:flex-end;justify-content:center}
+.sheetwrap.open{display:flex}
+.loginsheet{background:#fff;width:min(480px,100vw);border-radius:26px 26px 0 0;padding:26px 22px 34px;position:relative;text-align:center;animation:up .25s}
+@keyframes up{from{transform:translateY(60px);opacity:.4}}
+.avatar{width:74px;height:74px;border-radius:50%;background:#efeaff;display:grid;place-items:center;margin:0 auto 14px;font-size:34px;color:#5146d8}
+.gbtn{width:100%;background:#fff;border:1.5px solid #ddd;border-radius:999px;padding:14px;font-size:16px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center}
+.pill{border-radius:999px!important;padding:16px!important;font-size:17px}
+.xclose{position:absolute;top:14px;right:14px;background:#f3f3f6;border-radius:50%;width:36px;height:36px;font-size:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.cols a{display:block;color:#ccc;margin:6px 0;font-weight:500}
 </style></head><body>
 <div class="top">Find the best price before you buy — free for everyone</div>
 <header><div class="logo">d</div><div class="brand">daamkitna<small>Before You Buy</small></div>
@@ -66,7 +80,10 @@ canvas{width:100%;height:180px}
 <button class="link" onclick="goHome()">Compare</button>
 <button class="link" onclick="show('dashboard');drawer(false)">Onelist ♥</button>
 <button class="link" onclick="show('dashboard');drawer(false)">Alerts</button>
-<button class="link" onclick="show('dashboard');drawer(false)">Refer &amp; Earn</button>
+<button class="link" onclick="location.href='/cheap-flights'">Compare Flights</button>
+<button class="link" onclick="location.href='/gift-cards'">Gift Card</button>
+<button class="link" onclick="lensSearch()">Lens</button>
+<button class="link" onclick="show('dashboard');drawer(false)">Refer &amp; Win</button>
 <button class="link" onclick="show('support');drawer(false)">Support</button>
 <button class="link" id="adminLink" style="display:none" onclick="show('admin');drawer(false)">Owner Dashboard</button>
 <button class="link" id="logoutBtn" style="display:none" onclick="logout()">Logout</button>
@@ -100,13 +117,7 @@ canvas{width:100%;height:180px}
 
 <main id="view-product" class="view"><div class="sheet" id="productSheet"></div></main>
 
-<main id="view-login" class="view"><div class="sheet">
-<h2>Login with email</h2><p class="note">We email you a 6-digit code. No password needed.</p>
-<input id="email" type="email" placeholder="Your email">
-<button class="btn" style="width:100%" onclick="requestOtp()">Send code</button>
-<div id="otpBox" style="display:none"><input id="code" inputmode="numeric" placeholder="6-digit code">
-<button class="btn" style="width:100%" onclick="verifyOtp()">Verify &amp; Login</button></div>
-</div></main>
+<main id="view-login" class="view"></main>
 
 <main id="view-dashboard" class="view"><div class="sheet" id="dashSheet"></div></main>
 <main id="view-admin" class="view"><div class="sheet" id="adminSheet"></div></main>
@@ -125,11 +136,32 @@ canvas{width:100%;height:180px}
 <a href="#" title="Coming soon">YouTube</a><a href="#" title="Coming soon">LinkedIn</a>
 <a href="#" title="Coming soon">Twitter / X</a></div>
 <p class="note" style="color:#999;margin:8px 0">Social accounts coming soon.</p>
-<h4>Products</h4><p>Hot Deals · Price Drop Alerts · Gift Cards · Refer &amp; Earn · Onelist</p>
-<h4>Company</h4><p>About · Contact Us · How We Earn</p>
+<p style="margin-top:18px">daamkitna is a price history and tracker for Indian online shoppers. Before you buy, check the lowest price across stores, see how the price moved last month vs now, set a price-drop alert, and buy at the right time. Free for everyone — we earn only from store affiliate commission.</p>
+<div class="cols">
+<div><h4>Price History</h4><a href="/price-history">Amazon Price History</a><a href="/price-history">Flipkart Price History</a><a href="/price-history">Price Tracker</a></div>
+<div><h4>Compare Prices</h4><a href="/cheap-flights">Cheap Flights</a><a href="/smartphones-electronics">Smartphones &amp; Electronics</a><a href="/verified-deals">Verified Deals</a></div>
+<div><h4>Gift Cards</h4><a href="/gift-cards">All Gift Cards</a><a href="/gift-cards">Amazon Gift Card</a><a href="/gift-cards">Flipkart Gift Card</a></div>
+<div><h4>Tools</h4><a href="#" onclick="show('dashboard');return false">Onelist</a><a href="#" onclick="show('dashboard');return false">Price Alerts</a><a href="#" onclick="show('dashboard');return false">Refer &amp; Win</a><a href="#" onclick="show('support');return false">Support</a></div>
+<div><h4>Company</h4><a href="#" onclick="show('support');return false">Contact Us</a><a href="/verified-deals">How We Earn</a></div>
+</div>
 <p style="margin-top:14px">🇮🇳 India (INR ₹) · English</p>
 <p style="margin-top:10px">© daamkitna by Sahil Khan. Free for everyone — we earn only from store affiliate commission.</p>
 </footer>
+
+<div class="sheetwrap" id="loginSheet"><div class="loginsheet">
+<button class="xclose" onclick="loginSheet(false)">✕</button>
+<div class="avatar">👤</div>
+<h2>Login to Continue</h2>
+<p class="note">Sync your rewards, price alerts, Onelist and history across devices.</p>
+<button class="gbtn" onclick="googleLogin()"><span style="font-weight:900"><span style="color:#4285F4">G</span></span> Continue with Google</button>
+<p style="margin:16px;color:#888">— Or —</p>
+<p style="font-weight:700;margin-bottom:6px">Continue via OTP Verification</p>
+<input id="email" type="email" placeholder="Enter Email" style="border-radius:999px;text-align:center">
+<button class="btn pill" style="width:100%" onclick="requestOtp()">Send OTP</button>
+<div id="otpBox" style="display:none;margin-top:12px">
+<input id="code" inputmode="numeric" placeholder="6-digit code" style="border-radius:999px;text-align:center">
+<button class="btn pill" style="width:100%" onclick="verifyOtp()">Verify &amp; Login</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -139,7 +171,9 @@ let ME=null,PRODUCTS=[];
 function toast(m){$('toast').textContent=m;$('toast').style.display='block';
  setTimeout(()=>$('toast').style.display='none',3500);}
 function drawer(o){$('drawer').classList.toggle('open',o);}
-function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+function loginSheet(o){$('loginSheet').classList.toggle('open',o);}
+async function googleLogin(){const r=await fetch('/api/auth/google');if(r.status===501){const d=await r.json();toast(d.error);}else location.href='/api/auth/google';}
+function show(v){if(v==='login'){loginSheet(true);return;}document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
  $('view-'+v).classList.add('on');window.scrollTo(0,0);
  if(v==='dashboard')loadDash(); if(v==='admin')loadAdmin();}
 function goHome(){show('home');drawer(false);}
@@ -209,7 +243,7 @@ async function verifyOtp(){try{
  const ref=new URLSearchParams(location.search).get('ref');
  const d=await api('/api/auth/verify-otp',{method:'POST',
   body:JSON.stringify({email:$('email').value,code:$('code').value,ref})});
- toast('Welcome to daamkitna!');await refreshMe();show('dashboard');
+ toast('Welcome to daamkitna!');loginSheet(false);await refreshMe();show('dashboard');
  }catch(e){toast(e.message);}}
 async function logout(){await api('/api/auth/logout',{method:'POST',body:'{}'});
  ME=null;refreshMe();goHome();toast('Logged out');}
@@ -258,7 +292,10 @@ let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 $('installBtn').onclick=async()=>{if(deferred){deferred.prompt();}
  else toast('Chrome menu ⋮ → Add to Home screen / Install app');};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+function lensSearch(){drawer(false);const q=prompt('Paste a product name or link — we search our checked catalogue:');if(q){$('q').value=q.replace(/https?:\/\/\S+/g,'').trim()||q;search();toast('Showing catalogue matches, lowest price first');}}
 loadProducts();refreshMe();
+if(new URLSearchParams(location.search).get('login')==='google'){toast('Welcome to daamkitna!');refreshMe();}
+if(new URLSearchParams(location.search).get('login')==='failed')toast('Google login failed — use email OTP');
 </script>
 <script type="text/javascript">
 var cId = '341270';

@@ -309,6 +309,118 @@ app.get('/api/admin/stats',needAuth,async(req,res)=>{
   res.json(out);
 });
 
+
+// ---------- Google login (env-gated; needs OAuth web client) ----------
+app.get('/api/auth/google',(req,res)=>{
+  if(!process.env.GOOGLE_CLIENT_ID)
+    return res.status(501).json({error:'Google login is being set up. Use email OTP for now.'});
+  const redirect=process.env.GOOGLE_REDIRECT_URI||`${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+  const u=new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  u.searchParams.set('client_id',process.env.GOOGLE_CLIENT_ID);
+  u.searchParams.set('redirect_uri',redirect);
+  u.searchParams.set('response_type','code');
+  u.searchParams.set('scope','openid email profile');
+  res.redirect(u.toString());
+});
+app.get('/api/auth/google/callback',async(req,res)=>{
+  try{
+    const redirect=process.env.GOOGLE_REDIRECT_URI||`${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+    const t=await fetch('https://oauth2.googleapis.com/token',{method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({code:req.query.code,client_id:process.env.GOOGLE_CLIENT_ID,
+        client_secret:process.env.GOOGLE_CLIENT_SECRET||'',redirect_uri:redirect,
+        grant_type:'authorization_code'})});
+    const td=await t.json(); if(!td.id_token) throw new Error('no id_token');
+    const payload=JSON.parse(Buffer.from(td.id_token.split('.')[1],'base64url').toString());
+    const email=(payload.email||'').toLowerCase(); if(!validEmail(email)) throw new Error('no email');
+    let user;
+    if(pool){const r=await q(`SELECT * FROM users WHERE email=$1`,[email]);user=r[0];
+      if(!user)user=(await q(`INSERT INTO users(email,ref_code) VALUES($1,$2) RETURNING *`,
+        [email,crypto.randomBytes(4).toString('hex')]))[0];}
+    else{user=mem.users.find(u=>u.email===email);
+      if(!user){user={id:crypto.randomUUID(),email,ref_code:crypto.randomBytes(4).toString('hex'),created_at:new Date()};mem.users.push(user);}}
+    const tok=crypto.randomBytes(32).toString('hex');const exp=new Date(Date.now()+30*864e5);
+    if(pool)await q(`INSERT INTO sessions VALUES($1,$2,$3)`,[sha(tok),user.id,exp]);
+    else mem.sessions[sha(tok)]={user_id:user.id,expires:exp.getTime()};
+    res.setHeader('Set-Cookie',`dk_session=${tok}; HttpOnly; Path=/; Max-Age=${30*86400}; SameSite=Lax${process.env.NODE_ENV==='production'?'; Secure':''}`);
+    res.redirect('/?login=google');
+  }catch(e){console.error('[google]',e.message);res.redirect('/?login=failed');}
+});
+
+// ---------- SEO: sitemap, robots, indexable pages ----------
+const SEO_PAGES={
+ 'cheap-flights':['Cheap Flights — Compare Flight Prices','Compare flight fares across booking sites and find the lowest price before you book.'],
+ 'gift-cards':['Gift Cards — Top Brands in One Place','Buy gift cards for top Indian brands. Final offers are confirmed on the store page.'],
+ 'price-history':['Price History Tracker','Track price history for products on Amazon and Flipkart. See last month price vs now and set price-drop alerts.'],
+ 'verified-deals':['Verified Deals — Checked Prices','Hand-checked deals with prices verified on 9 Dec 2026. Lowest price first.'],
+ 'smartphones-electronics':['Smartphones & Electronics — Best Prices','Compare smartphone and electronics prices across stores, lowest first.'],
+};
+app.get('/robots.txt',(req,res)=>{res.type('text/plain').send(
+ `User-agent: *\nAllow: /\nSitemap: ${req.protocol}://${req.get('host')}/sitemap.xml\n`);});
+app.get('/sitemap.xml',(req,res)=>{
+  const base=`${req.protocol}://${req.get('host')}`;
+  const urls=['/',...Object.keys(SEO_PAGES).map(k=>'/'+k),
+    ...PRODUCTS.map(p=>'/product/'+p.id)];
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u=>`<url><loc>${base}${u}</loc></url>`).join('\n')}
+</urlset>`);});
+function seoPage(req,res,title,desc,body){
+  const url=`${req.protocol}://${req.get('host')}${req.path}`;
+  res.type('html').send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} | daamkitna</title><meta name="description" content="${desc}">
+<meta property="og:title" content="${title} | daamkitna">
+<meta property="og:description" content="${desc}">
+<meta property="og:type" content="website"><meta property="og:url" content="${url}">
+<meta name="cuelinks-verification" content="VERIFY-CL-ELRD1M">
+<meta name="cuelinks-verification" content="VERIFY-CL-ALOQNK">
+<link rel="icon" href="/icon-192.png">
+<style>body{font-family:system-ui;margin:0;background:#f7f6ff;color:#171238}
+header{background:#fff;padding:14px 18px;display:flex;gap:10px;align-items:center}
+.logo{width:40px;height:40px;background:#5146d8;border-radius:11px;color:#fff;font-weight:800;font-size:26px;display:grid;place-items:center}
+main{max-width:860px;margin:20px auto;background:#fff;border-radius:20px;padding:24px}
+a{color:#5146d8;font-weight:700}.card{border:1px solid #eee;border-radius:14px;padding:14px;margin:10px 0}
+footer{background:#171238;color:#ddd;padding:24px;margin-top:30px;font-size:14px}</style></head>
+<body><header><div class="logo">d</div><b style="font-size:22px">daamkitna</b>
+<span style="flex:1"></span><a href="/">Home</a></header><main>${body}</main>
+<footer>daamkitna by Sahil Khan · India (INR ₹) · English · Free for everyone.
+Prices checked on 9 Dec 2026 — confirm final price on the store page.</footer>
+<script>var cId='341270';(function(d,t){var s=d.createElement(t);s.async=true;
+s.src='https://cdn0.cuelinks.com/js/cuelinksv2.js';
+d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</script>
+</body></html>`);
+}
+for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
+  app.get('/'+slug,(req,res)=>{
+    let extra='';
+    if(slug==='cheap-flights')extra=`<p>Flight fare comparison is coming soon on daamkitna.
+      Until then, compare fares on booking sites and check the final price before you pay.</p>
+      <div class="card"><a href="https://www.makemytrip.com/flights/" rel="nofollow sponsored noopener">Search flights on MakeMyTrip →</a></div>
+      <div class="card"><a href="https://www.goibibo.com/flights/" rel="nofollow sponsored noopener">Search flights on Goibibo →</a></div>`;
+    else if(slug==='gift-cards')extra=['Amazon','Flipkart','Myntra'].map(s=>
+      `<div class="card"><b>${s} Gift Card</b> — <a href="${storeUrl(s,'gift card')}" rel="nofollow sponsored noopener">Check on ${s} →</a></div>`).join('')
+      +'<p>Any discount or cashback is confirmed on the store page. We do not list unverified offers.</p>';
+    else extra=PRODUCTS.map(p=>`<div class="card"><a href="/product/${p.id}">${p.name}</a>
+      — from <b>₹${lowest(p).toLocaleString('en-IN')}</b></div>`).join('');
+    seoPage(req,res,title,desc,`<h1>${title}</h1><p>${desc}</p>${extra}`);
+  });
+}
+app.get('/product/:id',(req,res)=>{
+  const p=PRODUCTS.find(x=>x.id===req.params.id);
+  if(!p)return res.status(404).send('Not found');
+  const rows=p.stores.slice().sort((a,b)=>a[1]-b[1]).map(([store,price])=>
+    `<div class="card"><b>${store}</b> — ₹${price.toLocaleString('en-IN')}
+     <a href="/go/${p.id}/${encodeURIComponent(store)}" rel="nofollow sponsored noopener">Buy Now →</a></div>`).join('');
+  seoPage(req,res,`${p.name} Price in India`,
+   `${p.name} lowest price ₹${lowest(p).toLocaleString('en-IN')}. Compare store prices, price history and reviews before you buy.`,
+   `<h1>${p.name}</h1><img src="${p.img}" alt="${p.name}" style="max-width:320px">
+    <p>Lowest checked price: <b>₹${lowest(p).toLocaleString('en-IN')}</b> (checked 9 Dec 2026)</p>${rows}
+    <h2>Rating &amp; Reviews</h2><p>Real ratings and reviews are on the store page — tap Buy to read them.</p>
+    <h2>Price History</h2><p>Tracking started 9 Dec 2026 at ₹${lowest(p).toLocaleString('en-IN')}.
+    Last month vs now will show here as monthly checks are added.</p>`);
+});
+
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 initDb().then(()=>app.listen(PORT,()=>console.log('daamkitna on',PORT)))
   .catch(e=>{console.error(e);process.exit(1);});
