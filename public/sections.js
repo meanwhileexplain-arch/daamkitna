@@ -266,7 +266,7 @@ fetch('/api/me').then(r=>r.ok?r.json():null).then(j=>{
 // ---- Search results page ----
 const sp=document.createElement('div');sp.className='dk-searchpage';document.body.appendChild(sp);
 let results=[],sortMode='low',storeFilter='All';
-const storeColors={Amazon:'#131921',Flipkart:'#2874f0',Myntra:'#ff3f6c',Meesho:'#9f2089',Zomato:'#e23744',Swiggy:'#fc8019'};
+const storeColors={Amazon:'#131921',Flipkart:'#2874f0',Myntra:'#ff3f6c',Ajio:'#2c4152',Meesho:'#9f2089',Snapdeal:'#e40046',Nykaa:'#fc2779',Croma:'#00b9a3','Reliance Digital':'#e42529','Tata CLiQ':'#da1c5c',Zomato:'#e23744',Swiggy:'#fc8019'};
 function renderSearch(q){
  let list=results.filter(p=>storeFilter==='All'||p.stores.some(s=>(s.store||s[0])===storeFilter));
  list=list.slice().sort((a,b)=>sortMode==='low'?a.lowest-b.lowest:b.lowest-a.lowest);
@@ -282,12 +282,12 @@ function renderSearch(q){
   <button type="button" class="mic" id="dkSrMic" aria-label="Voice search" style="background:none;border:0;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
  </form>
  <div class="dk-sr-body">
- <h2>Search Results for "${esc(q)}"</h2>
+ <h2>Search Results for "${esc(q)}"</h2><p style="color:#5b5f7d;margin:4px 0 14px">${list.length} products · lowest price first · tap a card for all-platform prices &amp; price graph</p>
  ${list.length?`<div class="dk-grid">${list.map(p=>{const best=p.stores.slice().sort((a,b)=>(a.price??a[1])-(b.price??b[1]))[0];const bestStore=best.store||best[0];
-  return `<div class="dk-sr-card"><div class="dk-sr-photo"><img loading="lazy" src="${p.img}" alt="${esc(p.name)}">
+  return `<div class="dk-sr-card" onclick="location.href='/product/${p.id}'" style="cursor:pointer"><div class="dk-sr-photo"><img loading="lazy" src="${p.img}" alt="${esc(p.name)}">
    <span class="dk-sr-badge" title="${esc(bestStore)}" style="background:${storeColors[bestStore]||'#5146d8'}">${esc(bestStore[0])}</span></div>
    <h4 class="dk-sr-name">${esc(p.name)}</h4><div class="dk-sr-price">₹${p.lowest.toLocaleString('en-IN')}</div>
-   <div class="dk-sr-note">Lowest at ${esc(bestStore)} · checked 9 Dec 2026</div>
+   <div class="dk-sr-note">Lowest at ${esc(bestStore)} · checked ${p.checked_on||'2026-12-09'}</div>
    <a class="dk-sr-buy" href="/go/${p.id}/${encodeURIComponent(bestStore)}" rel="nofollow sponsored noopener">Buy Now</a></div>`;}).join('')}</div>`
  :`<p>No checked prices for "${esc(q)}" yet. Try: Tshirt, realme, boAt, air fryer.</p>`}
  <div style="background:#eceafd;border-radius:18px;padding:20px;margin-top:22px;text-align:center">
@@ -305,7 +305,7 @@ function renderSearch(q){
  $('#dkSrMenu').onclick=()=>{sp.classList.remove('open');const m=document.getElementById('menuBtn');if(m)m.click();};
  $('#dkSrForm').onsubmit=e=>{e.preventDefault();doSearch($('#dkSrInput').value.trim());};
  $('#dkSort').onclick=()=>{sortMode=sortMode==='low'?'high':'low';renderSearch(q);};
- $('#dkFilter').onclick=()=>{const stores=['All','Amazon','Flipkart','Myntra'];
+ $('#dkFilter').onclick=()=>{const stores=['All','Amazon','Flipkart','Myntra','Ajio','Meesho','Snapdeal'];
   storeFilter=stores[(stores.indexOf(storeFilter)+1)%stores.length];renderSearch(q);};}
 async function doSearch(q){if(!q)return;
  if(location.pathname!=='/search'||new URLSearchParams(location.search).get('q')!==q)

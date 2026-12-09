@@ -221,17 +221,17 @@ if(tool==='onelist'){
 if(tool==='compare-search'){
  const kind=box.dataset.kind||'products';
  const stores={
-  flights:[['MakeMyTrip','https://www.makemytrip.com/flights/'],['Goibibo','https://www.goibibo.com/flights/'],['Cleartrip','https://www.cleartrip.com/flights'],['EaseMyTrip','https://www.easemytrip.com/flights.html']],
-  hotels:[['MakeMyTrip Hotels','https://www.makemytrip.com/hotels/'],['Goibibo Hotels','https://www.goibibo.com/hotels/'],['Booking.com','https://www.booking.com/'],['Agoda','https://www.agoda.com/']],
-  grocery:[['Blinkit','https://blinkit.com/'],['BigBasket','https://www.bigbasket.com/'],['Zepto','https://www.zeptonow.com/'],['Swiggy Instamart','https://www.swiggy.com/instamart']],
-  food:[['Zomato','https://www.zomato.com/'],['Swiggy','https://www.swiggy.com/'],['magicpin','https://magicpin.in/']],
+  flights:[['MakeMyTrip','https://www.makemytrip.com/flights/'],['Goibibo','https://www.goibibo.com/flights/'],['Cleartrip','https://www.cleartrip.com/flights'],['EaseMyTrip','https://www.easemytrip.com/flights.html'],['Ixigo','https://www.ixigo.com/flights'],['Yatra','https://www.yatra.com/flights']],
+  hotels:[['MakeMyTrip Hotels','https://www.makemytrip.com/hotels/'],['Goibibo Hotels','https://www.goibibo.com/hotels/'],['Booking.com','https://www.booking.com/'],['Agoda','https://www.agoda.com/'],['OYO','https://www.oyorooms.com/'],['Yatra Hotels','https://www.yatra.com/hotels']],
+  grocery:[['Blinkit','https://blinkit.com/'],['BigBasket','https://www.bigbasket.com/'],['Zepto','https://www.zeptonow.com/'],['Swiggy Instamart','https://www.swiggy.com/instamart'],['JioMart','https://www.jiomart.com/'],['Amazon Fresh','https://www.amazon.in/alm/storefront']],
+  food:[['Zomato','https://www.zomato.com/'],['Swiggy','https://www.swiggy.com/'],['magicpin','https://magicpin.in/'],['Eatsure','https://www.eatsure.com/']],
   cabs:[['Uber','https://www.uber.com/in/en/'],['Ola','https://www.olacabs.com/'],['Rapido','https://www.rapido.bike/']],
  }[kind]||[];
  const ph={flights:'From city → To city, e.g. Mumbai to Delhi',hotels:'City or hotel name, e.g. Goa',
   grocery:'Grocery item, e.g. atta 5kg',food:'Dish or restaurant, e.g. paneer burger',
   cabs:'From → To, e.g. Andheri to Bandra'}[kind]||'Search';
  box.innerHTML=`<h2>Compare ${esc(kind)}</h2>
- <p class="muted">Live ${esc(kind)} price comparison is coming soon on daamkitna. Until then, search below and open each app to compare the final price before you pay — we do not list unverified fares or prices. Any sample shown on the homepage is labelled sample.</p>
+ <p class="muted">Platforms below open lowest-first once live prices connect. Until then, search and open each app to compare the final price before you pay — we do not list unverified fares or prices. Any sample shown on the homepage is labelled sample.</p>
  <input id="dkCmpQ" placeholder="${ph}">
  <div id="dkCmpLinks">${stores.map(([n,u])=>`<div class="card"><a href="${u}" target="_blank" rel="nofollow sponsored noopener">Search on ${n} →</a></div>`).join('')}</div>`;
  const inp=box.querySelector('#dkCmpQ');

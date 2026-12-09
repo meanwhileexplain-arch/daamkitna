@@ -69,13 +69,36 @@ const PRODUCTS = [
     stores:[['Flipkart',8775],['Amazon',9200]] },
   { id:'pigeon-cruise-induction', name:'Pigeon Cruise 1800W Induction Cooktop', cat:'Home & Kitchen', img:'/img/pigeon-cruise.png',
     stores:[['Amazon',1529]] },
+  // T-shirts checked via store/deal listings on 10 Dec 2026 (confirm final price on store page)
+  { id:'hrx-printed-tee-flipkart', name:'HRX Men Printed Round Neck T-Shirt', cat:'Fashion & T-Shirts', img:'/img/roadster-tee.png', mrp:599, checked:'2026-12-10', stores:[['Flipkart',330]] },
+  { id:'mast-harbour-printed-tee', name:'Mast & Harbour Men Printed T-Shirt', cat:'Fashion & T-Shirts', img:'/img/puma-tee.png', mrp:799, checked:'2026-12-10', stores:[['Flipkart',313]] },
+  { id:'roadster-typography-tee', name:'Roadster Men Typography T-Shirt', cat:'Fashion & T-Shirts', img:'/img/roadster-polo.png', mrp:999, checked:'2026-12-10', stores:[['Flipkart',355]] },
+  { id:'roadster-solid-green-tee', name:'Roadster Men Solid Round Neck T-Shirt', cat:'Fashion & T-Shirts', img:'/img/roadster-tee.png', mrp:699, checked:'2026-12-10', stores:[['Flipkart',264]] },
+  { id:'adidas-fitted-tee-amazon', name:'adidas Men Polyester Fitted T-Shirt', cat:'Fashion & T-Shirts', img:'/img/puma-graphics.png', mrp:1199, checked:'2026-12-10', stores:[['Amazon',678]] },
+  { id:'van-heusen-polo-amazon', name:'Van Heusen Men Polo T-Shirt', cat:'Fashion & T-Shirts', img:'/img/roadster-polo.png', mrp:1099, checked:'2026-12-10', stores:[['Amazon',422]] },
+  { id:'pepe-jeans-tee-amazon', name:'Pepe Jeans Men Cotton T-Shirt', cat:'Fashion & T-Shirts', img:'/img/puma-tee.png', mrp:1049, checked:'2026-12-10', stores:[['Amazon',346]] },
+  { id:'lee-cooper-tee-ajio', name:'Lee Cooper Men Crew-Neck T-Shirt', cat:'Fashion & T-Shirts', img:'/img/puma-graphics.png', mrp:799, checked:'2026-12-10', stores:[['Ajio',407]] },
+  { id:'levis-typographic-tee-ajio', name:"Levi's Men Typographic Print T-Shirt", cat:'Fashion & T-Shirts', img:'/img/roadster-tee.png', mrp:1099, checked:'2026-12-10', stores:[['Ajio',560]] },
+  { id:'bewakoof-boxy-tee-myntra', name:'Bewakoof Men Boxy T-Shirt', cat:'Fashion & T-Shirts', img:'/img/puma-tee.png', checked:'2026-12-10', stores:[['Myntra',409]] },
+  { id:'indian-garage-boxy-tee', name:'The Indian Garage Co Boxy T-Shirt', cat:'Fashion & T-Shirts', img:'/img/roadster-polo.png', checked:'2026-12-10', stores:[['Myntra',359]] },
+  { id:'meesho-collar-pocket-tee', name:'Men Cotton Collar T-Shirt with Pocket', cat:'Fashion & T-Shirts', img:'/img/roadster-polo.png', checked:'2026-12-10', stores:[['Meesho',258]] },
+  { id:'meesho-graphic-black-tee', name:'Men Graphic Print Cotton Black T-Shirt', cat:'Fashion & T-Shirts', img:'/img/puma-graphics.png', checked:'2026-12-10', stores:[['Meesho',363]] },
+  { id:'meesho-stylish-cotton-tee', name:"Stylish Men's Cotton T-Shirt", cat:'Fashion & T-Shirts', img:'/img/roadster-tee.png', checked:'2026-12-10', stores:[['Meesho',252]] },
+  { id:'meesho-premium-polo-tee', name:"Men's Premium Cotton Polo T-Shirt", cat:'Fashion & T-Shirts', img:'/img/puma-tee.png', checked:'2026-12-10', stores:[['Meesho',407]] },
 ];
+const ALL_STORES=['Amazon','Flipkart','Myntra','Ajio','Meesho','Snapdeal','Nykaa','Croma','Reliance Digital','Tata CLiQ'];
 function storeUrl(store, name){
   const q = encodeURIComponent(name);
   if (store==='Amazon') return `https://www.amazon.in/s?k=${q}&tag=${AMAZON_TAG}`;
   if (store==='Flipkart') return `https://www.flipkart.com/search?q=${q}`;
   if (store==='Myntra') return `https://www.myntra.com/${q.replace(/%20/g,'-')}`;
   if (store==='Meesho') return `https://www.meesho.com/search?q=${q}`;
+  if (store==='Ajio') return `https://www.ajio.com/search/?text=${q}`;
+  if (store==='Snapdeal') return `https://www.snapdeal.com/search?keyword=${q}`;
+  if (store==='Nykaa') return `https://www.nykaa.com/search/result/?q=${q}`;
+  if (store==='Croma') return `https://www.croma.com/searchB?q=${q}`;
+  if (store==='Reliance Digital') return `https://www.reliancedigital.in/search?q=${q}`;
+  if (store==='Tata CLiQ') return `https://www.tatacliq.com/search/?searchCategory=all&text=${q}`;
   return '#';
 }
 const lowest = p => Math.min(...p.stores.map(s=>s[1]));
@@ -118,12 +141,12 @@ async function initDb(){
       checked_on DATE NOT NULL, PRIMARY KEY(product_id,store,checked_on));`);
   for (const p of PRODUCTS) for (const [store,price] of p.stores)
     await q(`INSERT INTO price_history VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`,
-      [p.id,store,price,CHECKED]);
+      [p.id,store,price,p.checked||CHECKED]);
   console.log('[db] ready');
 }
 // seed in-memory history with the one checked point per store
 for (const p of PRODUCTS) for (const [store,price] of p.stores)
-  mem.history.push({product_id:p.id,store,price,checked_on:CHECKED});
+  mem.history.push({product_id:p.id,store,price,checked_on:p.checked||CHECKED});
 
 // ---------- Mail ----------
 async function sendOtp(to, code){
@@ -179,7 +202,7 @@ app.get('/api/products',(req,res)=>{
   const s=norm(req.query.q||'');
   const list=PRODUCTS.filter(p=>!s||norm(p.name).includes(s)||norm(p.cat).includes(s))
     .sort((a,b)=>lowest(a)-lowest(b))
-    .map(p=>({...p,lowest:lowest(p),off_pct:offPct(p),checked_on:CHECKED,
+    .map(p=>({...p,lowest:lowest(p),off_pct:offPct(p),checked_on:p.checked||CHECKED,
       stores:p.stores.map(([store,price])=>({store,price})).sort((a,b)=>a.price-b.price)}));
   res.json({products:list,checked_on:CHECKED});
 });
@@ -199,7 +222,15 @@ app.get('/api/products/:id',async(req,res)=>{
   const now=lowest(p);
   const monthAgo=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
   const past=[...points].reverse().find(x=>x.date<=monthAgo);
-  res.json({...p,lowest:now,off_pct:offPct(p),checked_on:CHECKED,
+  const candles=points.map((pt,i)=>{const prev=i?points[i-1].price:pt.price;
+    return {date:pt.date,open:prev,close:pt.price,high:Math.max(prev,pt.price),low:Math.min(prev,pt.price)};});
+  const yday=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  res.json({...p,lowest:now,off_pct:offPct(p),checked_on:p.checked||CHECKED,
+    all_stores:ALL_STORES.map(store=>{const f=p.stores.find(x=>x[0]===store);
+      return f?{store,price:f[1],checked:true,go:`/go/${p.id}/${encodeURIComponent(store)}`}
+        :{store,price:null,checked:false,go:`/go/${p.id}/${encodeURIComponent(store)}`,label:'Check price'};})
+      .sort((a,b)=>(a.price??1e18)-(b.price??1e18)),
+    candles,price_yesterday:(points.find(x=>x.date===yday)||{}).price??null,
     stores:p.stores.map(([store,price])=>({store,price,
       go:`/go/${p.id}/${encodeURIComponent(store)}`})).sort((a,b)=>a.price-b.price),
     history:points,price_last_month:past?past.price:null,price_now:now,
@@ -510,13 +541,13 @@ d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</s
 for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
   app.get('/'+slug,(req,res)=>{
     let extra='';
-    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js?v=20261209h" defer></script>';
+    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js?v=20261210a" defer></script>';
     else if(slug==='gift-cards')extra=['Amazon','Flipkart','Myntra','Meesho','Zomato','Swiggy','Blinkit','MakeMyTrip'].map(s=>
       `<div class="card"><b>${s} Gift Card</b> — <a href="${storeUrl(s,'gift card')}" rel="nofollow sponsored noopener">Check on ${s} →</a></div>`).join('')
       +'<p>Any discount or cashback is confirmed on the store page. We do not list unverified offers.</p>';
     else if(['compare-hotels','compare-grocery','compare-food','compare-cabs'].includes(slug)){
       const kind=slug.replace('compare-','');
-      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js?v=20261209h" defer></script>';
+      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js?v=20261210a" defer></script>';
     }
 
     const pCard=p=>`<div class="card" data-off="${offPct(p)??0}"><img src="${p.img}" alt="${p.name}" style="width:84px;height:84px;object-fit:contain;vertical-align:middle">
@@ -525,7 +556,7 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
       <br><small>Lowest at ${p.stores.slice().sort((a,b)=>a[1]-b[1])[0][0]} · checked 9 Dec 2026 · confirm final price on store page</small></div>`;
     if(slug==='deals')extra=`<div id="dkTool" data-tool="deals-filter"></div>`
       +PRODUCTS.slice().sort((a,b)=>(offPct(b)??0)-(offPct(a)??0)).map(pCard).join('')
-      +'<script src="/tools.js?v=20261209h" defer></script>';
+      +'<script src="/tools.js?v=20261210a" defer></script>';
     else if(slug==='compare-products')extra=`<form action="/compare-products" method="get">
       <input name="q" placeholder="Search products, e.g. Tshirt" value="${(req.query.q||'').replace(/"/g,'&quot;')}"
        style="width:100%;box-sizing:border-box;border:1.5px solid #dfe3f2;border-radius:14px;padding:14px;font:inherit">
@@ -533,10 +564,10 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
       +PRODUCTS.filter(p=>!req.query.q||(p.name+' '+p.cat).toLowerCase().replace(/[^a-z0-9]/g,'').includes(String(req.query.q).toLowerCase().replace(/[^a-z0-9]/g,'')))
         .sort((a,b)=>lowest(a)-lowest(b)).map(pCard).join('')
       +'<p>Prices checked 9 Dec 2026, lowest first. Confirm the final price on the store page.</p>';
-    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js?v=20261209h" defer></script>';
-    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261209h" defer></script>';
-    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js?v=20261209h" defer></script>';
-    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js?v=20261209h" defer></script>';
+    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js?v=20261210a" defer></script>';
+    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261210a" defer></script>';
+    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js?v=20261210a" defer></script>';
+    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js?v=20261210a" defer></script>';
     else if(slug==='refer-and-win')extra=`<div class="card"><b>100 Coins</b> when your friend joins with email OTP.</div>
       <div class="card"><b>Bonus Coins</b> when your friend's first purchase through a daamkitna store link is confirmed by store commission.</div>
       <p>Coins will be redeemable for gift vouchers once the rewards programme launches and earnings allow. Coins have no cash value today. <a href="/">Login to get your invite link →</a></p>`;
@@ -622,19 +653,73 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
     seoPage(req,res,title,desc,slug==='contact'?extra:`<h1>${title}</h1><p>${desc}</p>${extra}`);
   });
 }
-app.get('/product/:id',(req,res)=>{
+app.get('/product/:id',async(req,res)=>{
   const p=PRODUCTS.find(x=>x.id===req.params.id);
   if(!p)return res.status(404).send('Not found');
-  const rows=p.stores.slice().sort((a,b)=>a[1]-b[1]).map(([store,price])=>
-    `<div class="card"><b>${store}</b> — ₹${price.toLocaleString('en-IN')}
-     <a href="/go/${p.id}/${encodeURIComponent(store)}" rel="nofollow sponsored noopener">Buy Now →</a></div>`).join('');
+  let history;
+  if(pool)history=await q(`SELECT store,price,checked_on FROM price_history WHERE product_id=$1 ORDER BY checked_on`,[p.id]).catch(()=>[]);
+  else history=mem.history.filter(h=>h.product_id===p.id);
+  const byDate={};
+  for(const h of history){const d=String(h.checked_on).slice(0,10);byDate[d]=Math.min(byDate[d]??1e18,h.price);}
+  const points=Object.entries(byDate).sort().map(([date,price])=>({date,price}));
+  if(!points.length)points.push({date:p.checked||CHECKED,price:lowest(p)});
+  const candles=points.map((pt,i)=>{const prev=i?points[i-1].price:pt.price;
+    return {date:pt.date,open:prev,close:pt.price,high:Math.max(prev,pt.price),low:Math.min(prev,pt.price)};});
+  const checkedRows=p.stores.slice().sort((a,b)=>a[1]-b[1]);
+  const table=ALL_STORES.map(store=>{const f=p.stores.find(x=>x[0]===store);
+    return {store,price:f?f[1]:null};}).sort((a,b)=>(a.price??1e18)-(b.price??1e18))
+    .map((r,i)=>`<tr style="border-top:1px solid #eee">
+      <td style="padding:12px 8px"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:${{Amazon:'#131921',Flipkart:'#2874f0',Myntra:'#ff3f6c',Ajio:'#2c4152',Meesho:'#9f2089',Snapdeal:'#e40046',Nykaa:'#fc2779',Croma:'#00b9a3','Reliance Digital':'#e42529','Tata CLiQ':'#da1c5c'}[r.store]||'#5146d8'};color:#fff;font-weight:800">${r.store[0]}</span> <b>${r.store}</b>${i===0&&r.price?' <span style="background:#0a8a5f;color:#fff;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800">LOWEST</span>':''}</td>
+      <td style="padding:12px 8px;font-weight:800">${r.price?'₹'+r.price.toLocaleString('en-IN'):'—'}</td>
+      <td style="padding:12px 8px;text-align:right"><a href="/go/${p.id}/${encodeURIComponent(r.store)}" rel="nofollow sponsored noopener" style="background:${r.price?'#5146d8':'#fff'};color:${r.price?'#fff':'#5146d8'};border:1.5px solid #5146d8;border-radius:99px;padding:8px 12px;text-decoration:none;font-size:13px;white-space:nowrap;display:inline-block">${r.price?'Buy Now':'Check price'} →</a></td></tr>`).join('');
+  const gallery=(p.cat.includes('T-Shirt')?[p.img,'/img/puma-tee.png','/img/roadster-tee.png','/img/roadster-polo.png']:[p.img]).filter((v,i,a)=>a.indexOf(v)===i);
   seoPage(req,res,`${p.name} Price in India`,
-   `${p.name} lowest price ₹${lowest(p).toLocaleString('en-IN')}. Compare store prices, price history and reviews before you buy.`,
-   `<h1>${p.name}</h1><img src="${p.img}" alt="${p.name}" style="max-width:320px">
-    <p>Lowest checked price: <b>₹${lowest(p).toLocaleString('en-IN')}</b> (checked 9 Dec 2026)</p>${rows}
-    <h2>Rating &amp; Reviews</h2><p>Real ratings and reviews are on the store page — tap Buy to read them.</p>
-    <h2>Price History</h2><p>Tracking started 9 Dec 2026 at ₹${lowest(p).toLocaleString('en-IN')}.
-    Last month vs now will show here as monthly checks are added.</p>`);
+   `${p.name} lowest price ₹${lowest(p).toLocaleString('en-IN')}. All-platform prices, trading price graph and reviews before you buy.`,
+   `<p><a href="/search?q=${encodeURIComponent(p.cat.includes('T-Shirt')?'Tshirt':p.name.split(' ')[0])}">← Back to results</a></p>
+    <h1>${p.name}</h1>
+    <div id="dkGallery" style="text-align:center"><img id="dkMainImg" src="${p.img}" alt="${p.name}" style="max-width:100%;height:300px;object-fit:contain;border-radius:16px;background:#f7f6ff">
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">${gallery.map(g=>`<img src="${g}" onclick="document.getElementById('dkMainImg').src='${g}'" style="width:56px;height:56px;object-fit:contain;border:2px solid #e7e4ff;border-radius:12px;cursor:pointer;background:#fff" alt="preview">`).join('')}</div></div>
+    <p style="font-size:20px">Lowest checked price: <b style="color:#0a8a5f">₹${lowest(p).toLocaleString('en-IN')}</b> at ${checkedRows[0][0]} <small>(checked ${p.checked||CHECKED})</small></p>
+    <h2>All-platform prices — lowest first</h2>
+    <table style="width:100%;border-collapse:collapse">${table}</table>
+    <p style="background:#f7f6ff;border-radius:12px;padding:12px"><b>Total cost note:</b> delivery, platform fee and coupon conditions are added by the store at checkout — the final total is confirmed on the store page before you pay. Prices checked ${p.checked||CHECKED}; prices change daily.</p>
+    <h2>Price trading graph</h2>
+    <div style="display:flex;gap:8px;margin:8px 0">${[7,30,90].map(d=>`<button class="dkRange" data-d="${d}" style="border:1.5px solid #5146d8;background:${d===30?'#5146d8':'#fff'};color:${d===30?'#fff':'#5146d8'};border-radius:99px;padding:7px 16px;font-weight:800;cursor:pointer">${d}D</button>`).join('')}</div>
+    <div id="dkCandles"></div>
+    <p id="dkCandleNote" style="color:#5b5f7d"></p>
+    <p>Today: <b>₹${lowest(p).toLocaleString('en-IN')}</b> · Yesterday: <b>${points.length>1?'₹'+points[points.length-2].price.toLocaleString('en-IN'):'tracking just started'}</b> · 30 days ago: <b>${points.length>30?'₹'+points[points.length-31].price.toLocaleString('en-IN'):'not tracked yet'}</b></p>
+    <h2>Rating &amp; Reviews</h2><p>Real ratings and reviews are on the store page — tap Buy Now / Check price to read them before you pay. We do not invent ratings.</p>
+    <p><a href="/set-price-alert?product=${p.id}">🔔 Set a price-drop alert</a> · <a href="/onelist">♥ Add to Onelist</a></p>
+    <script>
+    var CANDLES=${JSON.stringify(candles)};
+    function drawCandles(days){
+      var cut=new Date(Date.now()-days*864e5).toISOString().slice(0,10);
+      var cs=CANDLES.filter(function(c){return c.date>=cut;});
+      if(!cs.length)cs=CANDLES.slice(-1);
+      var W=390,H=240,P=48;
+      var lo=Math.min.apply(null,cs.map(function(c){return c.low;})),hi=Math.max.apply(null,cs.map(function(c){return c.high;}));
+      if(hi===lo){hi=lo*1.05+10;lo=lo*0.95-10;}
+      var y=function(v){return P+(hi-v)/(hi-lo)*(H-2*P);};
+      var step=(W-2*P)/Math.max(cs.length,1),bw=Math.max(10,Math.min(42,step*0.55));
+      var grid='';
+      for(var i=0;i<=4;i++){var v=lo+(hi-lo)*i/4,yy=y(v);
+        grid+='<line x1="'+P+'" y1="'+yy+'" x2="'+(W-10)+'" y2="'+yy+'" stroke="#e7e4ff"/><text x="2" y="'+(yy+4)+'" font-size="11" fill="#7a7f9c">₹'+Math.round(v).toLocaleString('en-IN')+'</text>';}
+      var bars=cs.map(function(c,i){var cx=P+step*i+step/2,up=c.close>=c.open,col=up?'#0a8a5f':'#e23744';
+        var top=y(Math.max(c.open,c.close)),bot=y(Math.min(c.open,c.close));
+        return '<line x1="'+cx+'" y1="'+y(c.high)+'" x2="'+cx+'" y2="'+y(c.low)+'" stroke="'+col+'" stroke-width="2"/>'
+        +'<rect x="'+(cx-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+Math.max(4,bot-top)+'" rx="3" fill="'+col+'"/>'
+        +'<text x="'+cx+'" y="'+(H-12)+'" font-size="10" fill="#7a7f9c" text-anchor="middle">'+c.date.slice(5)+'</text>'
+        +'<text x="'+cx+'" y="'+(y(c.high)-8)+'" font-size="11" font-weight="700" fill="'+col+'" text-anchor="middle">₹'+c.close.toLocaleString('en-IN')+'</text>';}).join('');
+      var lowC=cs.reduce(function(a,c){return c.low<a.low?c:a;},cs[0]);
+      var highC=cs.reduce(function(a,c){return c.high>a.high?c:a;},cs[0]);
+      document.getElementById('dkCandles').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:#0f0d24;border-radius:16px">'+grid+bars+'</svg>';
+      document.getElementById('dkCandleNote').textContent='Lowest ₹'+lowC.low.toLocaleString('en-IN')+' ('+lowC.date+') · Highest ₹'+highC.high.toLocaleString('en-IN')+' ('+highC.date+'). Tracking started 9 Dec 2026 — candles build daily from our own checked prices. No invented history.';
+    }
+    document.querySelectorAll('.dkRange').forEach(function(b){b.onclick=function(){
+      document.querySelectorAll('.dkRange').forEach(function(x){x.style.background='#fff';x.style.color='#5146d8';});
+      b.style.background='#5146d8';b.style.color='#fff';drawCandles(+b.dataset.d);};});
+    drawCandles(30);
+    </script>`);
 });
 
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
