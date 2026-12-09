@@ -161,7 +161,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
 .store-strip span:not(.slogo):not(.slogo-txt){border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.85rem;color:var(--ink2)}
 </style>
 
-<link rel="stylesheet" href="/polish.css?v=20261209e">
+<link rel="stylesheet" href="/polish.css?v=20261209f">
 </head>
 <body>
 
@@ -206,11 +206,10 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
 <header class="hero" id="top">
   <div class="wrap">
     <p class="eyebrow" style="text-align:center">Price History &amp; Tracker</p>
-    <div class="stage" id="stage" aria-label="Comparison example">
-      <span class="demo-badge">Demo &middot; Sample Prices</span>
-      <div class="base-card stage-fade" id="baseCard"></div>
-      <div class="compare-card stage-fade" id="compareCard"></div>
-      <div class="save-pill stage-fade" id="savePill"></div>
+    <div class="stage" id="stage" aria-label="Comparison examples">
+      <div class="poster-viewport" id="posterViewport">
+        <div class="poster-track" id="posterTrack"></div>
+      </div>
     </div>
     <div class="stage-dots" id="stageDots" aria-hidden="true"></div>
     <p class="price-note">Sample comparison — prices change daily. Confirm the final price on the store’s page before you buy.</p>
@@ -1184,10 +1183,10 @@ function buyUrl(store,product){
 
 /* ---------- Hero 9-slide carousel (BuyHatke-style auto ads) ---------- */
 var SLIDES=[
- {w:"Products",sub:"Check prices across top stores & buy at the lowest",title:"Product Compare",q:"realme P4 Lite",img:"/img/realme.jpg",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"4GB + 64GB · Same phone, every store",from:11999,head:"Compare prices",
+ {w:"Products",sub:"Check prices across top stores & buy at the lowest",title:"Product Compare",q:"realme P4 Lite",img:"/img/inline-16e3842f83.webp",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"4GB + 64GB · Same phone, every store",from:11999,head:"Compare prices",
   tiles:[["Amazon","#ff9900","Checked price",11999,12999,true],["Flipkart","#2874f0","Checked price",12999,12999,false]],
   note:"Prices checked 9 Dec 2026 — confirm the final price on the store's page.",save:"You save <b>₹1,000</b>"},
- {w:"Food",sub:"Compare prices across food delivery apps before you order",title:"Food Compare",q:"Paneer burger",img:"/img/inline-7d7b0328c6.webp",alt:"Paneer burger",item:"Paneer Burger",meta:"520 kcal · Serves 1",veg:true,from:339,head:"Price after best coupon",
+ {w:"Food",sub:"Compare prices across food delivery apps before you order",title:"Food Compare",q:"Paneer burger",img:"",burger:true,alt:"Paneer burger",item:"Paneer Burger",meta:"520 kcal · Serves 1",veg:true,from:339,head:"Price after best coupon",
   tiles:[["Zomato","#e23744","28 min delivery",339,449,true],["Swiggy","#fc8019","32 min delivery",369,449,false],["magicpin","#3d348b","35 min delivery",389,449,false]],
   note:"Sample prices for demo — final price & coupon confirmed on the app.",save:"You save <b>₹110</b> on this order"},
  {w:"Flights",sub:"Compare fares across booking sites in one search",title:"Flight Compare",q:"Mumbai to Delhi",img:"/img/inline-2cee334033.webp",alt:"View from an airplane window",item:"Mumbai → Delhi",meta:"One way · Economy · Non-stop options",from:4599,head:"Compare fares",
@@ -1202,13 +1201,13 @@ var SLIDES=[
  {w:"Fashion",sub:"Compare fashion prices across stores & buy at the lowest",title:"Fashion Compare",q:"Puma t-shirt",img:"/img/puma-tee.png",alt:"Puma t-shirt",item:"Puma Essentials Tee",meta:"Same tee, every store compared",from:455,head:"Compare prices",
   tiles:[["Myntra","#ff3f6c","Checked price",455,999,true],["Ajio","#2c4152","Sample price",499,999,false],["Amazon","#ff9900","Sample price",549,999,false]],
   note:"Myntra price checked 9 Dec 2026; other tiles are sample prices.",save:"Lowest at <b>Myntra</b>"},
- {w:"Electronics",sub:"Compare electronics prices across stores & buy at the lowest",title:"Electronics Compare",q:"boAt Airdopes Prime 512",img:"/img/boat512.jpg",alt:"boAt Airdopes Prime 512 earbuds",item:"boAt Airdopes Prime 512",meta:"Same earbuds, every store compared",from:1299,head:"Compare prices",
+ {w:"Electronics",sub:"Compare electronics prices across stores & buy at the lowest",title:"Electronics Compare",q:"boAt Airdopes Prime 512",img:"/img/inline-3bff86c292.jpg",alt:"boAt Airdopes Prime 512 earbuds",item:"boAt Airdopes Prime 512",meta:"Same earbuds, every store compared",from:1299,head:"Compare prices",
   tiles:[["Amazon","#ff9900","Checked price",1299,1599,true],["Flipkart","#2874f0","Checked price",1599,1599,false]],
   note:"Prices checked 9 Dec 2026 — confirm the final price on the store's page.",save:"You save <b>₹300</b>"},
  {w:"Gift Cards",sub:"Gift cards from top brands, all in one place",title:"Gift Card Compare",q:"Gift cards",img:"",alt:"",item:"Gift Cards · Top Brands",meta:"Food, fashion, travel, shopping & more",from:500,head:"Popular gift cards",
   tiles:[["Amazon","#ff9900","Gift card from",500,500,true],["Flipkart","#2874f0","Gift card from",500,500,false],["Myntra","#ff3f6c","Gift card from",500,500,false]],
   note:"Sample denominations — offers confirmed on the brand's page.",save:"All gift cards, <b>one place</b>"},
- {w:"Price History",sub:"See how a price moved & buy at the right time",title:"Price History",q:"realme P4 Lite price history",img:"/img/realme.jpg",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"Lowest checked price clearly marked",from:11999,head:"Price graph",graph:true,
+ {w:"Price History",sub:"See how a price moved & buy at the right time",title:"Price History",q:"realme P4 Lite price history",img:"/img/inline-16e3842f83.webp",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"Lowest checked price clearly marked",from:11999,head:"Price graph",graph:true,
   tiles:[["Amazon","#ff9900","Lowest checked",11999,12999,true],["Flipkart","#2874f0","Checked price",12999,12999,false]],
   note:"Sample graph — tracked history starts 9 Dec 2026 and grows with every check.",save:"Lowest checked <b>₹11,999</b>"}
 ];
@@ -1216,60 +1215,79 @@ var wi=0, typedEl=$("typedWord"), subEl=$("typedSub"), dotsBox=$("stageDots");
 var heroPaused=false, heroTimer=null, typeTimer=null;
 SLIDES.forEach(function(_,i){ var d=document.createElement("i"); d.setAttribute("role","button"); d.setAttribute("aria-label","Show slide "+(i+1)); d.addEventListener("click",function(){ goSlide(i); }); dotsBox.appendChild(d); });
 function appIc(n,c){return '<span class="fc-app" style="background:'+c+'" title="'+esc(n)+'">'+esc(n[0])+'<i></i></span>';}
-function renderScene(idx){
-  var sc=SLIDES[idx];
+var POSTER_BG=["linear-gradient(160deg,#efefff,#fbfbff)","linear-gradient(160deg,#fff1e8,#fffaf6)","linear-gradient(160deg,#e8f2ff,#f8fbff)","linear-gradient(160deg,#eef7ee,#fbfffa)","linear-gradient(160deg,#fff8e1,#fffdf4)","linear-gradient(160deg,#ffeef4,#fff9fb)","linear-gradient(160deg,#ece9ff,#fbfbff)","linear-gradient(160deg,#fff3d6,#fffcf2)","linear-gradient(160deg,#e6f7f1,#f8fffc)"];
+function slideHTML(sc,idx){
   var apps=sc.tiles.map(function(t){return appIc(t[0],t[1]);}).join("");
-  var thumb=sc.img?'<img loading="lazy" decoding="async" src="'+sc.img+'" alt="'+esc(sc.alt)+'">'
-    :'<span style="width:86px;height:72px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#5146d8,#7b6ff0);color:#ffd23e"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg></span>';
-  $("baseCard").innerHTML=
-    '<div class="fc-head"><b>'+esc(sc.title)+'</b><span class="fc-apps">'+apps+'</span></div>'
-    +'<div class="fc-search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'+esc(sc.q)
-    +'<span class="mic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span></div>'
-    +'<div class="fc-item">'+thumb
-    +'<div><b>'+(sc.veg?'<span class="fc-veg"><i></i></span>':'')+esc(sc.item)+'</b><small>'+esc(sc.meta)+'</small></div>'
-    +'<div class="fc-from"><small>from</small><br><b>'+money(sc.from)+'</b></div></div>';
+  var thumb=sc.img?'<img loading="'+(idx<2?'eager':'lazy')+'" decoding="async" src="'+sc.img+'" alt="'+esc(sc.alt)+'">'
+    :sc.burger?'<span class="poster-gift" style="background:linear-gradient(135deg,#fff3d6,#ffe3ae);color:#b45309"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10a8 5.5 0 0116 0z" fill="#f5b84c"/><path d="M3.5 13.5c2 1.6 4-1.6 6 0s4-1.6 6 0 3.5 1.2 5 0" stroke="#0a8a5f"/><path d="M4 17.5h16a8 3.5 0 01-16 0z" fill="#f5b84c"/></svg></span>'
+    :'<span class="poster-gift"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg></span>';
   var tiles=sc.tiles.map(function(t){
-    var off=t[4]>t[3]?'<br><span class="fc-off">'+money(t[4]-t[3])+' off</span>':'';
-    var strike=t[4]>t[3]?' <s>'+money(t[4])+'</s>':'';
+    var off=t[4]>t[3]?'<span class="fc-off">'+money(t[4]-t[3])+' off</span>':'';
     return '<div class="fc-tile'+(t[5]?' best':'')+'">'+(t[5]?'<span class="fc-best-tag">BEST DEAL</span>':'')
       +'<span class="fc-ic" style="background:'+t[1]+'">'+esc(t[0][0])+'</span>'
-      +'<span><b>'+esc(t[0])+'</b><small>'+esc(t[2])+'</small></span>'
-      +'<span class="fc-price"><b>'+money(t[3])+'</b>'+strike+off+'</span></div>';
+      +'<span class="fc-tname"><b>'+esc(t[0])+'</b><small>'+esc(t[2])+'</small></span>'
+      +'<span class="fc-price"><b>'+money(t[3])+'</b>'+off+'</span></div>';
   }).join("");
-  var graph=sc.graph?'<svg class="fc-graph" viewBox="0 0 300 110" role="img" aria-label="Sample price history graph"><polyline points="10,18 55,34 95,28 135,52 175,62 215,74 255,86 290,94" fill="none" stroke="#5146d8" stroke-width="4" stroke-linecap="round"/><circle cx="290" cy="94" r="7" fill="none" stroke="#0a8a5f" stroke-width="4"/><text x="196" y="108" font-size="13" font-weight="800" fill="#0a8a5f">LOWEST ₹11,999</text></svg>':'';
-  $("compareCard").innerHTML='<div class="fc-coupon-head">'+esc(sc.head)+'</div>'+graph+tiles
-    +'<p class="fc-sample">'+esc(sc.note)+'</p>';
-  $("savePill").innerHTML=sc.save;
-  Array.prototype.forEach.call(dotsBox.children,function(d,i){ d.className=i===idx?"on":""; });
+  var graph=sc.graph?'<svg class="fc-graph" viewBox="0 0 300 110" role="img" aria-label="Sample price history graph"><polyline points="10,18 55,34 95,28 135,52 175,62 215,74 255,86 290,94" fill="none" stroke="#5146d8" stroke-width="5" stroke-linecap="round"/><circle cx="290" cy="94" r="8" fill="none" stroke="#0a8a5f" stroke-width="5"/><text x="190" y="108" font-size="15" font-weight="800" fill="#0a8a5f">LOWEST ₹11,999</text></svg>':'';
+  return '<div class="poster" style="background:'+POSTER_BG[idx%POSTER_BG.length]+'" aria-hidden="'+(idx===0?'false':'true')+'">'
+    +'<div class="poster-card">'
+    +'<div class="fc-head"><b>'+esc(sc.title)+'</b><span class="fc-apps">'+apps+'</span></div>'
+    +'<div class="fc-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>'+esc(sc.q)+'</span>'
+    +'<span class="mic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span></div>'
+    +'<div class="fc-item">'+thumb
+    +'<div class="fc-iname"><b>'+(sc.veg?'<span class="fc-veg"><i></i></span>':'')+esc(sc.item)+'</b><small>'+esc(sc.meta)+'</small></div>'
+    +'<div class="fc-from"><small>from</small><b>'+money(sc.from)+'</b></div></div>'
+    +'<div class="fc-coupon-head">'+esc(sc.head)+'</div>'+graph+tiles
+    +'<p class="fc-sample">'+esc(sc.note)+'</p>'
+    +'</div>'
+    +'<div class="poster-save">'+sc.save+'</div>'
+    +'</div>';
 }
+var track=$("posterTrack");
+track.innerHTML=SLIDES.map(slideHTML).join("")+slideHTML(SLIDES[0],0); /* clone of first = seamless loop */
+var pos=0, resetting=false;
+function setDots(idx){ Array.prototype.forEach.call(dotsBox.children,function(d,i){ d.className=i===idx?"on":""; }); }
+function moveTrack(animate){
+  track.style.transition=(animate&&!reduced)?"transform .65s cubic-bezier(.22,.61,.36,1)":"none";
+  track.style.transform="translateX("+(-pos*100)+"%)";
+}
+function loopReset(){
+  if(pos!==SLIDES.length||resetting) return;
+  resetting=true; pos=0; moveTrack(false);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){ resetting=false; });});
+}
+track.addEventListener("transitionend",function(e){ if(e.propertyName==="transform") loopReset(); });
 function typeWord(word){
   clearTimeout(typeTimer);
   if(reduced){ typedEl.textContent=word; return; }
-  var pos=0;
+  var n=0;
   (function tick(){
     if(heroPaused||document.hidden||window.__heroVisible===false){ typeTimer=setTimeout(tick,300); return; }
-    pos++; typedEl.textContent=word.slice(0,pos);
-    if(pos<word.length) typeTimer=setTimeout(tick,60);
+    n++; typedEl.textContent=word.slice(0,n);
+    if(n<word.length) typeTimer=setTimeout(tick,60);
   })();
 }
 function scheduleNext(){
   clearTimeout(heroTimer);
   heroTimer=setTimeout(function(){
     if(heroPaused||document.hidden||window.__heroVisible===false){ scheduleNext(); return; }
-    goSlide((wi+1)%SLIDES.length);
+    nextSlide();
   },3500);
 }
-function goSlide(idx){
-  wi=idx;
-  var els=["baseCard","compareCard","savePill"];
-  els.forEach(function(id){var el=$(id); if(el) el.classList.add("out");});
-  setTimeout(function(){
-    renderScene(idx);
-    els.forEach(function(id){var el=$(id); if(el) el.classList.remove("out");});
-  },reduced?0:280);
+function showLogical(idx){
+  wi=idx; setDots(idx);
   subEl.textContent=SLIDES[idx].sub;
   typeWord(SLIDES[idx].w);
   scheduleNext();
+}
+function nextSlide(){
+  pos++; moveTrack(true);
+  showLogical(pos%SLIDES.length);
+  if(pos===SLIDES.length) setTimeout(loopReset,720); /* fallback if transitionend missed */
+}
+function goSlide(idx){
+  pos=idx; moveTrack(true);
+  showLogical(idx);
 }
 var stageEl=$("stage");
 function setPaused(v){ heroPaused=v; dotsBox.classList.toggle("paused",v); }
@@ -1284,7 +1302,7 @@ stageEl.addEventListener("pointerup",function(e){
   var dx=e.clientX-swipeX; swipeX=null;
   if(Math.abs(dx)>42) goSlide((wi+(dx<0?1:SLIDES.length-1))%SLIDES.length);
 });
-renderScene(0); subEl.textContent=SLIDES[0].sub; typeWord(SLIDES[0].w); scheduleNext();
+moveTrack(false); setDots(0); subEl.textContent=SLIDES[0].sub; typeWord(SLIDES[0].w); scheduleNext();
 
 
 /* ---------- Compare Everything tabs ---------- */
@@ -1525,7 +1543,7 @@ $("appModal").addEventListener("click",function(e){ if(e.target===this) closeMod
 
 /* Service worker — enables real home-screen install where the browser supports it */
 if("serviceWorker" in navigator){
-  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209e").catch(function(){}); };
+  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209f").catch(function(){}); };
   if(document.readyState==="complete"){ registerSW(); }
   else{ window.addEventListener("load",registerSW); }
 }
@@ -1661,42 +1679,52 @@ document.querySelectorAll(".gcard").forEach(function(card){
         document.getElementsByTagName('body')[0].appendChild(s);
       }());
 </script>
-<script src="/app-wiring.js?v=20261209e" defer></script>
-<script src="/sections.js?v=20261209e" defer></script>
+<script src="/app-wiring.js?v=20261209f" defer></script>
+<script src="/sections.js?v=20261209f" defer></script>
 
-<style id="hero-compact-fix">
-/* BuyHatke floating poster proportions: small overlapping cards, white space */
+<style id="hero-poster-carousel">
+/* BuyHatke ad-style: full-width poster slides sliding horizontally */
 .hero{padding-top:10px}
-.hero .stage{width:min(360px,100%);height:340px;min-height:340px;margin:10px auto 0}
-.base-card{left:4%;top:0;width:260px;max-width:72%;padding:11px;border-radius:15px;animation:none}
-.compare-card{right:4%;top:118px;width:280px;max-width:78%;padding:11px;border-radius:15px;animation:none}
-.fc-head b{font-size:.95rem}.fc-app{width:26px;height:26px;font-size:.75rem}
-.fc-search{margin-top:8px;padding:7px 12px;font-size:.82rem}
-.fc-item{margin-top:8px;padding:8px;gap:9px;border-radius:13px}
-.fc-item img{width:48px;height:42px;border-radius:9px}
-.fc-item b{font-size:.85rem}.fc-item small{font-size:.68rem}
-.fc-from b{font-size:.95rem}
-.fc-coupon-head{font-size:.88rem;margin-bottom:6px}
-.fc-tile{display:flex;align-items:center;padding:6px 9px;margin-top:6px;gap:8px;border-radius:12px;font-size:.82rem;min-height:44px;position:relative}
-.fc-tile .fc-ic{width:24px;height:24px;font-size:.72rem;flex:none}
-.fc-tile b{font-size:.85rem;line-height:1.15}.fc-tile small{font-size:.68rem}
-.fc-tile .fc-price{display:flex;flex-direction:row;align-items:center;gap:5px;margin-left:auto}
-.fc-tile .fc-price b{font-size:.9rem;white-space:nowrap}.fc-tile .fc-price s{display:none}
-.fc-off{font-size:.65rem;padding:1px 6px;margin-top:0;white-space:nowrap}
-.fc-sample{font-size:.62rem;margin-top:6px;line-height:1.3}
-.fc-graph{max-height:56px}
-.save-pill{right:6%;bottom:0;font-size:.8rem;padding:8px 15px;animation:none}
-.save-pill b{font-size:.85rem}
-.stage-dots{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:10px;height:10px}
+.hero .stage{width:100%;height:auto;min-height:0;margin:8px auto 0;touch-action:pan-y}
+.poster-viewport{overflow:hidden;border-radius:20px}
+.poster-track{display:flex;will-change:transform}
+.poster{flex:0 0 100%;min-width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 0 18px;min-height:396px}
+.poster-card{width:min(70%,300px);box-sizing:border-box;background:#fff;border:1px solid #e9e7fb;border-radius:18px;box-shadow:0 22px 48px rgba(46,38,130,.16);padding:14px 14px 11px;text-align:left}
+.poster .fc-head b{font-size:.98rem}
+.poster .fc-apps{gap:6px}
+.poster .fc-app{width:26px;height:26px;font-size:.72rem}
+.poster .fc-app i{width:8px;height:8px;border-width:1.5px}
+.poster .fc-search{margin-top:9px;padding:7px 12px;font-size:.8rem;gap:7px}
+.poster .fc-search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster .fc-item{margin-top:9px;padding:8px;gap:9px;border-radius:13px}
+.poster .fc-item img{width:50px;height:44px;border-radius:9px}
+.poster-gift{width:50px;height:44px;border-radius:9px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#5146d8,#7b6ff0);color:#ffd23e}
+.poster .fc-iname{min-width:0}
+.poster .fc-item b{font-size:.84rem;line-height:1.2;display:block}
+.poster .fc-item small{font-size:.66rem;line-height:1.3}
+.poster .fc-from small{display:block;font-size:.62rem}
+.poster .fc-from b{font-size:.92rem}
+.poster .fc-coupon-head{font-size:.86rem;margin:10px 0 2px}
+.poster .fc-tile.best{margin-top:12px}
+.poster .fc-tile{display:flex;align-items:center;padding:6px 9px;margin-top:6px;gap:8px;border-radius:12px;min-height:42px;position:relative}
+.poster .fc-tile .fc-ic{width:24px;height:24px;font-size:.7rem;flex:none}
+.poster .fc-tname{min-width:0}
+.poster .fc-tile b{font-size:.82rem;line-height:1.15}
+.poster .fc-tile small{font-size:.66rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster .fc-tile .fc-price{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto;flex:none}
+.poster .fc-tile .fc-price b{font-size:.88rem;white-space:nowrap}
+.poster .fc-off{font-size:.62rem;padding:1px 6px;margin-top:0;white-space:nowrap}
+.poster .fc-sample{font-size:.6rem;margin-top:7px;line-height:1.35}
+.poster .fc-graph{max-height:46px;margin-top:2px}
+.poster-save{margin-top:14px;background:#008357;color:#fff;font-size:.82rem;font-weight:700;padding:9px 18px;border-radius:999px;box-shadow:0 12px 26px rgba(0,131,87,.32);white-space:nowrap}
+.poster-save b{font-size:.88rem}
+.stage-dots{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:12px;height:10px}
 .stage-dots i{display:block;flex:0 0 auto;width:8px!important;height:8px!important;min-height:8px!important;max-height:8px!important;border-radius:99px;background:#d8dcf2;position:relative;overflow:hidden;cursor:pointer}
 .stage-dots i.on{width:22px!important;height:8px!important;background:#d8dcf2}
 .stage-dots i.on::after{content:"";position:absolute;inset:0;background:#5146d8;transform-origin:left;animation:dotprog 3.5s linear forwards}
 .price-note{margin-top:8px}
-@media(max-width:560px){
- .hero .stage{height:340px;min-height:340px}
- .base-card{left:2%;width:252px}
- .compare-card{right:2%;top:116px;width:272px}
-}
+@media(max-width:560px){.poster{min-height:396px;padding:20px 0 16px}.poster-card{width:72%}}
+@media(prefers-reduced-motion:reduce){.poster-track{transition:none!important}}
 </style>
 </body>
 </html>
