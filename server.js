@@ -298,6 +298,9 @@ function displayStores(p){
   return [...priced,...check];
 }
 const offPct = p => p.mrp ? Math.round((1-lowest(p)/p.mrp)*100) : null;
+const BRANDS=['realme','boAt','Noise','Samsung','Redmi','Xiaomi','Puma','Roadster','Philips','Pigeon','HRX','Mast & Harbour','adidas','Van Heusen','Pepe Jeans','Lee Cooper','Bewakoof','The Indian Garage Co','Poco','POCO','Vivo','vivo','Apple','OnePlus','Jack & Jones','Flying Machine','REND','STUDIO NEXX','SAND DUNES','Paradise','iQOO','Motorola','Nothing','Dyson','Sony','Nike'];
+const brandOf=p=>BRANDS.find(b=>p.name.toLowerCase().startsWith(b.toLowerCase()))||p.name.split(' ')[0]||'Other';
+const ratingCount=p=>{const r=RATINGS[p.id];if(!r)return 0;const m=String(r.count).replace(/,/g,'').match(/([\d.]+)\s*([KkMm])?/);return m?parseFloat(m[1])*({k:1e3,m:1e6}[(m[2]||'').toLowerCase()]||1):0;};
 
 const inr=n=>'₹'+n.toLocaleString('en-IN');
 const STORE_BG={Amazon:'#131921',Flipkart:'#2874f0',Myntra:'#ff3f6c',Ajio:'#2c4152',Meesho:'#9f2089',Snapdeal:'#e40046',Nykaa:'#fc2779',Croma:'#00b9a3','Reliance Digital':'#e42529','Tata CLiQ':'#da1c5c',Zomato:'#e23744',Swiggy:'#fc8019',Blinkit:'#0c831f',MakeMyTrip:'#eb2026',Goibibo:'#ec5b24'};
@@ -350,7 +353,7 @@ function starsHtml(p,small){const r=RATINGS[p.id];if(!r)return '';
 function listingCard(p,store,price){
   const lo=lowest(p), ds=dealScore(p);
   const usually=p.mrp&&p.mrp>price?`<div style="color:#5b5f7d;font-size:13px">Usually <s>${inr(p.mrp)}</s> · <b style="color:#0a8a5f">${Math.round((1-price/p.mrp)*100)}% less</b></div>`:'';
-  return `<article class="dk-card" data-price="${price}" data-off="${p.mrp?Math.round((1-price/p.mrp)*100):0}" data-store="${store}" data-name="${p.name.replace(/"/g,'')}">
+  return `<article class="dk-card" data-price="${price}" data-off="${p.mrp?Math.round((1-price/p.mrp)*100):0}" data-store="${store}" data-brand="${brandOf(p).replace(/"/g,'')}" data-rating="${RATINGS[p.id]?RATINGS[p.id].stars:0}" data-pop="${ratingCount(p)}" data-name="${p.name.replace(/"/g,'')}">
    <a href="/product/${p.id}" style="text-decoration:none;color:inherit">
    <div style="position:relative"><img src="${p.img}" alt="${p.name}" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:12px;background:#f4f5fa">
    <span style="position:absolute;left:8px;bottom:8px">${storePill(store)}</span>
@@ -367,8 +370,13 @@ const SORT_JS=`<script>
 var dkShown=12,dkPage=12;
 function dkCards(){return [].slice.call(document.querySelectorAll('#dkGrid .dk-card'));}
 function dkVisible(){var st=(document.getElementById('dkStore')||{}).value||'All';
+ var br=(document.getElementById('dkBrand')||{}).value||'All';
+ var rt=parseFloat((document.getElementById('dkRating')||{}).value||'0');
+ var minOff=parseInt(new URLSearchParams(location.search).get('min')||'0',10)||0;
  var q=((document.getElementById('dkQ')||{value:''}).value||'').toLowerCase();
- return dkCards().filter(function(c){return (st==='All'||c.dataset.store===st)&&c.dataset.name.toLowerCase().includes(q);});}
+ return dkCards().filter(function(c){return (st==='All'||c.dataset.store===st)
+  &&(br==='All'||c.dataset.brand===br)&&(+c.dataset.rating>=rt)&&(+c.dataset.off>=minOff)
+  &&c.dataset.name.toLowerCase().includes(q);});}
 function dkRender(){var vis=dkVisible(),all=dkCards();
  all.forEach(function(c){c.style.display='none';});
  vis.slice(0,dkShown).forEach(function(c){c.style.display='';});
@@ -380,7 +388,7 @@ function dkRender(){var vis=dkVisible(),all=dkCards();
  if(end)end.style.display=(vis.length&&vis.length<=dkShown)?'block':'none';}
 function dkSort(){var v=document.getElementById('dkSort').value,g=document.getElementById('dkGrid');
  var cards=dkCards();
- cards.sort(function(a,b){return v==='low'?a.dataset.price-b.dataset.price:v==='high'?b.dataset.price-a.dataset.price:v==='off'?b.dataset.off-a.dataset.off:a.dataset.name.localeCompare(b.dataset.name);});
+ cards.sort(function(a,b){return v==='low'?a.dataset.price-b.dataset.price:v==='high'?b.dataset.price-a.dataset.price:v==='off'?b.dataset.off-a.dataset.off:v==='popular'?(b.dataset.pop-a.dataset.pop)||(a.dataset.price-b.dataset.price):v==='rating'?(b.dataset.rating-a.dataset.rating)||(a.dataset.price-b.dataset.price):a.dataset.name.localeCompare(b.dataset.name);});
  cards.forEach(function(c){g.appendChild(c);});dkShown=dkPage;dkRender();}
 function dkFilter(){dkShown=dkPage;dkRender();}
 (function(){var g=document.getElementById('dkGrid');if(!g)return;
@@ -396,10 +404,16 @@ function dkFilter(){dkShown=dkPage;dkRender();}
   io.observe(document.getElementById('dkLoadMore'));}
  dkRender();})();
 </script>`;
-function sortBar(stores){return `<div class="dk-tools">
+function sortBar(listings){
+ const stores=[...new Set(listings.map(x=>x.store))];
+ const brands=[...new Set(listings.map(x=>brandOf(x.p)))].sort((a,b)=>a.localeCompare(b));
+ return `<div class="dk-tools">
  <input id="dkQ" placeholder="Search…" oninput="dkFilter()" aria-label="Search">
- <select id="dkSort" onchange="dkSort()" aria-label="Sort by"><option value="low">Sort: Price low to high</option><option value="high">Price high to low</option><option value="off">Biggest % less</option><option value="name">Name A–Z</option></select>
- <select id="dkStore" onchange="dkFilter()" aria-label="Filter by store"><option>All</option>${stores.map(x=>`<option>${x}</option>`).join('')}</select></div>`;}
+ <select id="dkSort" onchange="dkSort()" aria-label="Sort by"><option value="low">Sort: Price low to high</option><option value="popular">Popularity (checked ratings)</option><option value="rating">Rating high to low</option><option value="high">Price high to low</option><option value="off">Biggest % less</option><option value="name">Name A–Z</option></select>
+ <select id="dkStore" onchange="dkFilter()" aria-label="Filter by platform"><option value="All">All platforms</option>${stores.map(x=>`<option>${x}</option>`).join('')}</select>
+ <select id="dkBrand" onchange="dkFilter()" aria-label="Filter by brand"><option value="All">All brands</option>${brands.map(x=>`<option>${x}</option>`).join('')}</select>
+ <select id="dkRating" onchange="dkFilter()" aria-label="Filter by rating"><option value="0">Any rating</option><option value="3.5">3.5★ &amp; above</option><option value="4">4★ &amp; above</option><option value="4.3">4.3★ &amp; above</option></select></div>
+ <p style="color:#5b5f7d;font-size:13px;margin:0 0 10px">Popularity and rating use only checked ratings shown on cards — unrated products come last, never invented.</p>`;}
 
 
 // ---------- Storage ----------
@@ -889,10 +903,17 @@ footer{background:#171238;color:#ddd;padding:24px;margin-top:30px;font-size:14px
 <div><b style="color:#fff">Deals &amp; Tools</b><br><a href="/deals" style="color:#ddd">Today's deals</a><br><a href="/lens" style="color:#ddd">Lens — top brands</a><br><a href="/set-price-alert" style="color:#ddd">Price alerts</a><br><a href="/gift-cards" style="color:#ddd">Gift Cards</a></div>
 <div><b style="color:#fff">Company</b><br><a href="/about" style="color:#ddd">About</a><br><a href="/refer-and-win" style="color:#ddd">Refer &amp; Win</a><br><a href="/how-we-earn" style="color:#ddd">How We Earn</a><br><a href="/contact" style="color:#ddd">Contact Us</a></div>
 </div><div style="max-width:860px;margin:18px auto 0;display:flex;gap:8px;flex-wrap:wrap">
-<span style="border:1px solid #555;border-radius:99px;padding:6px 14px">India (INR ₹)</span>
-<span style="border:1px solid #555;border-radius:99px;padding:6px 14px">English</span><a href="https://www.instagram.com/daamkitna" style="border:1px solid #555;border-radius:99px;padding:6px 14px;color:#ddd;text-decoration:none">Instagram</a><a href="https://youtube.com/@daamkitna" style="border:1px solid #555;border-radius:99px;padding:6px 14px;color:#ddd;text-decoration:none">YouTube</a><a href="https://wa.me/916913229920" style="border:1px solid #555;border-radius:99px;padding:6px 14px;color:#ddd;text-decoration:none">WhatsApp</a></div>
+<span class="mf-pill" style="border:1px solid #555;border-radius:99px;padding:6px 14px">🇮🇳 India (INR ₹)</span>
+<span class="mf-pill" style="border:1px solid #555;border-radius:99px;padding:6px 14px">🇮🇳 English</span><a href="https://www.instagram.com/daamkitna" style="border:1px solid #555;border-radius:99px;padding:6px 14px;color:#ddd;text-decoration:none">Instagram</a><a href="https://youtube.com/@daamkitna" style="border:1px solid #555;border-radius:99px;padding:6px 14px;color:#ddd;text-decoration:none">YouTube</a><a href="https://wa.me/916913229920" style="border:1px solid #555;border-radius:99px;padding:6px 14px;color:#ddd;text-decoration:none">WhatsApp</a></div>
+<div style="max-width:860px;margin:20px auto 0;display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:#221a52;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px">
+<img src="/img/inline-72e1848198.png" alt="QR code to open daamkitna on your phone" width="104" height="104" loading="lazy" style="border-radius:10px;background:#fff">
+<div><b style="color:#fff">Install the daamkitna app — free web app (PWA)</b>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<a href="/" style="background:#5146d8;color:#fff;border-radius:12px;padding:10px 16px;text-decoration:none;line-height:1.25"><small style="display:block;font-weight:600;opacity:.85">Android · free web app</small>Install on Home Screen</a>
+<a href="/" style="background:#5146d8;color:#fff;border-radius:12px;padding:10px 16px;text-decoration:none;line-height:1.25"><small style="display:block;font-weight:600;opacity:.85">iPhone · free web app</small>Add via Share Menu</a></div>
+<small style="display:block;margin-top:9px">Honest note: there is no Play Store or App Store listing yet — install from the homepage, free.</small></div></div>
 <p style="max-width:860px;margin:14px auto 0">daamkitna by Sahil Khan · Free for everyone · Prices checked on the date shown — confirm final price on the store page.</p></footer>
-<script src="/i18n.js?v=20261210j" defer></script>
+<script src="/i18n.js?v=20261210k" defer></script>
 <script>var cId='341270';(function(d,t){var s=d.createElement(t);s.async=true;
 s.src='https://cdn0.cuelinks.com/js/cuelinksv2.js';
 d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</script>
@@ -901,13 +922,21 @@ d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</s
 for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
   app.get('/'+slug,(req,res)=>{
     let extra='';
-    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js?v=20261210j" defer></script>';
-    else if(slug==='gift-cards')extra=['Amazon','Flipkart','Myntra','Meesho','Zomato','Swiggy','Blinkit','MakeMyTrip'].map(s=>
-      `<div class="card">${storeLogo(s,34)} <b>${s} Gift Card</b> — <a href="${storeUrl(s,'gift card')}" rel="nofollow sponsored noopener">Check on ${s} →</a></div>`).join('')
-      +'<p>Any discount or cashback is confirmed on the store page. We do not list unverified offers.</p>';
+    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js?v=20261210k" defer></script>';
+    else if(slug==='gift-cards'){
+      const GC=[['Amazon','ecom'],['Flipkart','ecom'],['Croma','ecom'],['Myntra','fashion'],['Ajio','fashion'],['Zomato','food'],['Swiggy','food'],['Blinkit','groceries'],['MakeMyTrip','travel'],['Goibibo','travel'],['Nykaa','health'],['Snapdeal','shopping'],['Meesho','shopping'],['Tata CLiQ','shopping']];
+      const cats=[['all','All top brands'],['food','Food & dining'],['fashion','Fashion'],['travel','Travel'],['ecom','E-Commerce & Tech'],['groceries','Groceries'],['health','Health & Wellness'],['shopping','Shopping']];
+      extra='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0">'+cats.map(([v,t])=>
+        `<button type="button" class="dk-gcat" data-gcat="${v}" style="border:1.5px solid #dfe3f2;background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer">${t}</button>`).join('')+'</div>'
+       +GC.map(([b,cat])=>`<div class="card dk-gcard" data-cat="${cat}">${storeLogo(b,34)} <b>${b} Gift Card</b> — <span style="color:#0a8a5f;font-weight:800">Check live offer</span> · <a href="${storeUrl(b,'gift card')}" rel="nofollow sponsored noopener">Check on ${b} →</a></div>`).join('')
+       +'<p>We do not list a discount % or cashback we have not checked. Any live offer, denomination and terms are confirmed on the brand page before you buy.</p>'
+       +`<script>(function(){function show(cat){document.querySelectorAll('.dk-gcard').forEach(function(c){c.style.display=(cat==='all'||c.dataset.cat===cat)?'':'none';});
+         document.querySelectorAll('.dk-gcat').forEach(function(b){var on=b.dataset.gcat===cat;b.style.background=on?'#5146d8':'#fff';b.style.color=on?'#fff':'#171238';b.style.borderColor=on?'#5146d8':'#dfe3f2';});}
+        document.querySelectorAll('.dk-gcat').forEach(function(b){b.onclick=function(){show(b.dataset.gcat);};});
+        show(new URLSearchParams(location.search).get('cat')||'all');})();</script>`;}
     else if(['compare-hotels','compare-grocery','compare-food','compare-cabs'].includes(slug)){
       const kind=slug.replace('compare-','');
-      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js?v=20261210j" defer></script>';
+      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js?v=20261210k" defer></script>';
     }
 
     const pCard=p=>`<div class="card" data-off="${offPct(p)??0}"><img src="${p.img}" alt="${p.name}" style="width:84px;height:84px;object-fit:contain;vertical-align:middle">
@@ -918,7 +947,7 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
       const listings=PRODUCTS.flatMap(p=>p.stores.map(([store,price])=>({p,store,price})))
         .sort((a,b)=>dealScore(b.p).score-dealScore(a.p).score||a.price-b.price);
       extra=CARD_CSS+`<p>${listings.length} checked listings · one card per store · Deal Score from checked MRP discount + store spread (tracking is new, score gets sharper daily). No invented ratings — real ratings are on the store page.</p>`
-      +sortBar([...new Set(listings.map(x=>x.store))])
+      +sortBar(listings)
       +`<div class="dk-grid" id="dkGrid">${listings.map(x=>listingCard(x.p,x.store,x.price)).join('')}</div>`+SORT_JS;
     }
     else if(slug==='compare-products')extra=`<form action="/compare-products" method="get">
@@ -932,7 +961,7 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
       const phones=PRODUCTS.filter(p=>p.cat==='Smartphones');
       const listings=phones.flatMap(p=>p.stores.map(([store,price])=>({p,store,price}))).sort((a,b)=>a.price-b.price);
       extra=CARD_CSS+`<p><b>${listings.length} phone listings</b> from ${phones.length} phones — same phone appears as a separate card for every store where we checked its price, lowest first.</p>`
-      +sortBar([...new Set(listings.map(x=>x.store))])
+      +sortBar(listings)
       +`<div class="dk-grid" id="dkGrid">${listings.map(x=>listingCard(x.p,x.store,x.price)).join('')}</div>`+SORT_JS;
     }
     else if(['jeans','t-shirts','food','earbuds','home-kitchen'].includes(slug)){
@@ -940,7 +969,7 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
       const items=PRODUCTS.filter(p=>p.cat===catMap[slug]);
       const listings=items.flatMap(p=>p.stores.map(([store,price])=>({p,store,price}))).sort((a,b)=>a.price-b.price);
       extra=CARD_CSS+`<p><b>${listings.length} listings</b> from ${items.length} products — one card per platform listing, lowest price first.${slug==='food'?' <b>Food prices vary by area, restaurant/outlet, size and offers; delivery and taxes may be extra.</b>':''}</p>`
-      +sortBar([...new Set(listings.map(x=>x.store))])
+      +sortBar(listings)
       +`<div class="dk-grid" id="dkGrid">${listings.map(x=>listingCard(x.p,x.store,x.price)).join('')}</div>`+SORT_JS;
     }
     else if(slug==='lens'){
@@ -951,10 +980,10 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
         <div style="font-weight:900;margin-top:10px">${b}</div><small style="color:#5146d8;font-weight:800">Shop on ${b} →</small></a>`).join('')}</div>
       <p style="color:#5b5f7d">More brands join Lens as store approvals come in.</p>`;
     }
-    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js?v=20261210j" defer></script>';
-    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261210j" defer></script>';
-    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js?v=20261210j" defer></script>';
-    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js?v=20261210j" defer></script>';
+    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js?v=20261210k" defer></script>';
+    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261210k" defer></script>';
+    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js?v=20261210k" defer></script>';
+    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js?v=20261210k" defer></script>';
     else if(slug==='refer-and-win')extra=`
     <style>.rf-hero{background:linear-gradient(135deg,#5146d8,#7b5cff);color:#fff;border-radius:20px;padding:22px}
     .rf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
@@ -1010,7 +1039,10 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
         var msg=encodeURIComponent('Join daamkitna free — compare prices across Amazon, Flipkart, Myntra and buy at the lowest: '+link);
         box.innerHTML='<b>Your invite code: '+d.code+'</b><input class="rf-in" readonly value="'+link+'">'
          +'<button class="rf-btn" onclick="navigator.clipboard.writeText(\\''+link+'\\');this.textContent=\\'Copied ✓\\'">Copy Link</button> '
-         +'<a class="rf-btn" style="background:#25d366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Share on WhatsApp</a>';
+         +'<a class="rf-btn" style="background:#25d366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text='+msg+'">Share on WhatsApp</a> '
+         +(navigator.share?'<button class="rf-btn" id="rfShare" type="button">Share…</button>':'');
+        var sh=document.getElementById('rfShare');
+        if(sh)sh.onclick=function(){navigator.share({title:'daamkitna — Before You Buy',text:'Join daamkitna free — compare prices and buy at the lowest',url:link}).catch(function(){});};
         var set=function(id,v){document.getElementById(id).textContent=v;};
         set('rfRedeem',d.coins_redeemable);set('rfPending',d.coins_pending);set('rfLife',d.coins_lifetime);
         set('rfTotal',d.total_referrals);set('rfPurch',d.total_purchases);set('rfDaily',d.daily_referrals);
@@ -1105,7 +1137,7 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
     else if(slug==='privacy')extra=`<p>We store your email for Google login, your alerts, wishlist, referrals and support messages. We never ask for your OTP, password, card or bank details. You can ask us to delete your data through Support.</p>`;
     else if(slug==='about'||slug==='what-we-do')extra=`<p>daamkitna compares prices across shopping, food, grocery, flight and hotel apps so you can buy at the lowest price. Price tracking started on 9 Dec 2026 and grows with every check.</p>`;
     else if(slug==='how-we-earn')extra=`<p>daamkitna is free for everyone — no subscription. When you buy through a store link on daamkitna, the store may pay us a commission. It never changes the price you pay.</p>`;
-    else extra=PRODUCTS.map(p=>`<div class="card"><a href="/product/${p.id}">${p.name}</a>
+    else if(!extra)extra=PRODUCTS.map(p=>`<div class="card"><a href="/product/${p.id}">${p.name}</a>
       — from <b>₹${lowest(p).toLocaleString('en-IN')}</b></div>`).join('');
     seoPage(req,res,title,desc,slug==='contact'?extra:`<h1>${title}</h1><p>${desc}</p>${extra}`);
   });
@@ -1282,11 +1314,31 @@ app.get('/product/:id',async(req,res)=>{
       var highC=cs.reduce(function(a,c){return c.high>a.high?c:a;},cs[0]);
       var xs=cs.map(function(c,i){return P+step*i+step/2;});
       var stepped=cs.length>1?cs.map(function(c,i){return (i?'L'+xs[i]+','+y(cs[i-1].close)+' L':'M')+xs[i]+','+y(c.close);}).join(' '):'';
-      var area=cs.length>1?'<path d="'+stepped+' L'+xs[xs.length-1]+','+(H-P)+' L'+xs[0]+','+(H-P)+' Z" fill="rgba(226,55,68,.18)"/>':'';
-      var line=cs.length>1?area+'<path d="'+stepped+'" fill="none" stroke="#e23744" stroke-width="3" stroke-linejoin="round"/>'
-        +cs.map(function(c,i){return '<circle cx="'+xs[i]+'" cy="'+y(c.close)+'" r="4" fill="#e23744"/>';}).join('')
-        :'<circle cx="'+xs[0]+'" cy="'+y(cs[0].close)+'" r="6" fill="#e23744"/><text x="'+xs[0]+'" y="'+(y(cs[0].close)-14)+'" font-size="12" font-weight="800" fill="#e23744" text-anchor="middle">₹'+cs[0].close.toLocaleString('en-IN')+'</text>';
-      document.getElementById('dkCandles').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:#fff;border-radius:12px">'+grid+(dkMode==='candle'?bars:line)+'</svg>';
+      // Latest-point trend: green = down vs previous point or at the lowest
+      // (good time to buy), red = up, amber = flat or single tracked point.
+      var last=cs[cs.length-1],prevC=cs.length>1?cs[cs.length-2]:null;
+      var trend=!prevC?'flat':(last.close<prevC.close||last.close<=lowC.low)?'down':last.close>prevC.close?'up':'flat';
+      var tCol=trend==='down'?'#0a8a5f':trend==='up'?'#e23744':'#f5a623';
+      var tRgb=trend==='down'?'10,138,95':trend==='up'?'226,55,68':'245,166,35';
+      // Glowing pulsing dot on the latest point (SMIL animate: expanding
+      // ring + breathing halo + drop-shadow core).
+      var pulse=function(cx,cy){return '<g class="dk-pulse" data-trend="'+trend+'">'
+        +'<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="none" stroke="'+tCol+'" stroke-width="2" opacity=".55"><animate attributeName="r" values="6;19" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0" dur="1.6s" repeatCount="indefinite"/></circle>'
+        +'<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="'+tCol+'" opacity=".28"><animate attributeName="r" values="8;13;8" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".34;.14;.34" dur="1.6s" repeatCount="indefinite"/></circle>'
+        +'<circle class="dk-pulse-core" cx="'+cx+'" cy="'+cy+'" r="5.5" fill="'+tCol+'" stroke="#fff" stroke-width="2" style="filter:drop-shadow(0 0 7px '+tCol+')"/></g>';};
+      var area=cs.length>1?'<path d="'+stepped+' L'+xs[xs.length-1]+','+(H-P)+' L'+xs[0]+','+(H-P)+' Z" fill="rgba('+tRgb+',.16)"><animate attributeName="opacity" values="0;1" dur=".9s" fill="freeze"/></path>':'';
+      // One stepped segment per move, coloured by direction, drawn in
+      // left-to-right (dashoffset animation, staggered).
+      var segs='';
+      if(cs.length>1)for(var j=1;j<cs.length;j++){var d=cs[j].close-cs[j-1].close,sc=d<0?'#0a8a5f':d>0?'#e23744':'#f5a623';
+        segs+='<path d="M'+xs[j-1]+','+y(cs[j-1].close)+' L'+xs[j]+','+y(cs[j-1].close)+' L'+xs[j]+','+y(cs[j].close)+'" fill="none" stroke="'+sc+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" values="1;0" dur=".6s" begin="'+(Math.min(j,6)*0.12).toFixed(2)+'s" fill="freeze"/></path>';}
+      var dots=cs.length>1?cs.slice(0,-1).map(function(c,i){var dc=i===0?'#f5a623':c.close<cs[i-1].close?'#0a8a5f':c.close>cs[i-1].close?'#e23744':'#f5a623';
+        return '<circle cx="'+xs[i]+'" cy="'+y(c.close)+'" r="4" fill="'+dc+'" stroke="#fff" stroke-width="1.5"/>';}).join(''):'';
+      var lastLabel='<text x="'+Math.min(xs[xs.length-1]+16,W-6)+'" y="'+(y(last.close)-14)+'" font-size="12" font-weight="800" fill="'+tCol+'" text-anchor="end">₹'+last.close.toLocaleString('en-IN')+'</text>';
+      // Single point stays honest: just the pulsing dot + price, no fake line.
+      var line=cs.length>1?area+segs+dots+pulse(xs[xs.length-1],y(last.close))+lastLabel
+        :pulse(xs[0],y(cs[0].close))+'<text x="'+xs[0]+'" y="'+(y(cs[0].close)-16)+'" font-size="12" font-weight="800" fill="'+tCol+'" text-anchor="middle">₹'+cs[0].close.toLocaleString('en-IN')+'</text>';
+      document.getElementById('dkCandles').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;background:#fff;border-radius:12px">'+grid+(dkMode==='candle'?bars+pulse(xs[xs.length-1],y(last.close)):line)+'</svg>';
       var chip=function(t,v,c){return '<span style="background:#1d1a3d;border:1px solid #322d63;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;color:'+c+'">'+t+' ₹'+v.toLocaleString('en-IN')+'</span>';};
       document.getElementById('dkChips').innerHTML=chip('Lowest',lowC.low,'#2ee6a8')+chip('Highest',highC.high,'#ff8a94')+chip('Today',cs[cs.length-1].close,'#ffd23e');
       if(CANDLES.length>1){var cur=CANDLES[CANDLES.length-1].close,prev=CANDLES[CANDLES.length-2].close,diff=cur-prev;

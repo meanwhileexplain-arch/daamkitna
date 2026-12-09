@@ -126,7 +126,7 @@ fetch('/api/products').then(r=>r.json()).then(d=>catalogue=d.products).catch(()=
 window.dkProduct=async(id)=>{const p=await api('/api/products/'+id);
  const rows=p.all_stores||p.stores, priced=rows.filter(r=>r.price);
  const lo=Math.min(...priced.map(r=>r.price)), hi=Math.max(...priced.map(r=>r.price));
- const logoSlug={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Meesho:'meesho',Snapdeal:'snapdeal',Nykaa:'nykaa',Croma:'croma','Reliance Digital':'reliancedigital','Tata CLiQ':'tatacliq',Zomato:'zomato',Swiggy:'swiggy',"Domino's":'dominos',Blinkit:'blinkit',MakeMyTrip:'makemytrip',Goibibo:'goibibo'};
+ const logoSlug={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Meesho:'meesho',Snapdeal:'snapdeal',Nykaa:'nykaa',Croma:'croma','Reliance Digital':'reliancedigital','Tata CLiQ':'tatacliq',Zomato:'zomato',Swiggy:'swiggy',"Domino's":'dominos',Blinkit:'blinkit','Pizza Hut':'pizzahut',MakeMyTrip:'makemytrip',Goibibo:'goibibo'};
  const logoImg=st=>logoSlug[st]?`<img src="/img/logos/${logoSlug[st]}.png" alt="${st} logo" width="44" height="44" loading="lazy" style="width:44px;height:44px;flex:0 0 44px;object-fit:contain;border-radius:12px;background:#fff" onerror="this.outerHTML='<b>${st[0]}</b>'">`:`<b>${st[0]}</b>`;
  const hist=(p.history||[]).map(h=>h.price);
  const tHi=hist.length?Math.max(...hist):lo, tLo=hist.length?Math.min(...hist):lo;

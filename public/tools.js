@@ -130,7 +130,7 @@ if(tool==='set-price-alert'){
   function render(msg){
    const lo=round5(cur.lowest*0.5),hi=cur.lowest;
    if(target>hi)target=round5(hi*0.95);if(target<lo)target=lo;
-   const store=(cur.stores&&cur.stores[0])?cur.stores[0].store:'';
+   const store=(cur.stores&&cur.stores.length)?cur.stores.slice().sort((a,b)=>a.price-b.price)[0].store:'';
    box.innerHTML=`<p class="muted">${bellSvg} Set your target price — we watch the checked price and email you the moment it drops to your target. Free, no subscription.</p>
    <label><b>Choose a product</b></label>
    <select id="dkAlProduct">${j.products.map(p=>`<option value="${p.id}" ${p.id===cur.id?'selected':''}>${esc(p.name)} — now ${money(p.lowest)}</option>`).join('')}</select>

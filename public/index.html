@@ -161,7 +161,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
 .store-strip span:not(.slogo):not(.slogo-txt){border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.85rem;color:var(--ink2)}
 </style>
 
-<link rel="stylesheet" href="/polish.css?v=20261210j">
+<link rel="stylesheet" href="/polish.css?v=20261210k">
 </head>
 <body>
 
@@ -476,7 +476,8 @@ footer .fbrand .mark{width:28px;height:28px}
       <button type="button" class="btn btn-ghost" id="dealMore">View More</button>
       <button type="button" class="btn btn-outline" id="dealAll">View All</button>
     </div>
-    <p class="price-note">Prices change daily — confirm the final price on the store’s page before you buy.</p>
+    <p class="price-note" id="dealEmpty" hidden>No checked deal at this discount yet — try a lower filter or View All.</p>
+      <p class="price-note">Prices change daily — confirm the final price on the store’s page before you buy.</p>
     </div>
   </div>
 </section>
@@ -562,7 +563,7 @@ var CATS=[
  ['Food','Food & Biryani','/food'],
  ['Home & Kitchen','Home & Kitchen','/home-kitchen'],
  ['Deals',null,'/deals']];
-var LOGO={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Meesho:'meesho',Snapdeal:'snapdeal',Nykaa:'nykaa',Croma:'croma','Reliance Digital':'reliancedigital','Tata CLiQ':'tatacliq',Zomato:'zomato',Swiggy:'swiggy',"Domino's":'dominos',Blinkit:'blinkit'};
+var LOGO={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Meesho:'meesho',Snapdeal:'snapdeal',Nykaa:'nykaa',Croma:'croma','Reliance Digital':'reliancedigital','Tata CLiQ':'tatacliq',Zomato:'zomato',Swiggy:'swiggy',"Domino's":'dominos',Blinkit:'blinkit','Pizza Hut':'pizzahut'};
 function esc(x){return String(x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function money(n){return '₹'+Number(n).toLocaleString('en-IN')}
 fetch('/api/products').then(function(r){return r.json()}).then(function(j){
@@ -595,7 +596,7 @@ fetch('/api/products').then(function(r){return r.json()}).then(function(j){
   <div class="wrap">
     <div class="sec-head reveal">
       <h2><span class="hl">Top Brands,</span> All in One Place</h2>
-      <p>Buy gift cards at an instant discount, or earn cashback on every purchase.</p>
+      <p>Gift cards from top brands in one place. Any discount or cashback is confirmed on the brand’s own page before you buy.</p>
     </div>
     <div class="chips" id="gcChips" style="margin:0 0 22px">
       <button type="button" class="chip on" data-gcat="all">All top brands</button>
@@ -614,7 +615,7 @@ fetch('/api/products').then(function(r){return r.json()}).then(function(j){
     <div class="deals-block">
     <div class="gc-grid" id="gcGrid"></div>
     <div style="text-align:center;margin-top:24px"><button type="button" class="btn btn-outline" id="gcAll">View All</button></div>
-    <p class="price-note">Rates change — check the live rate on the brand’s page before you buy.</p>
+    <p class="price-note">We do not list a discount % we have not checked. Tap a brand to see its live gift-card offer, terms and denominations.</p>
     </div>
   </div>
 </section>
@@ -667,38 +668,40 @@ fetch('/api/products').then(function(r){return r.json()}).then(function(j){
     <div class="mf-cols">
       <div><h4>Price History</h4><a href="/compare-products">Amazon price history</a><a href="/compare-products">Flipkart price history</a><a href="/compare-products">Myntra price history</a><a href="/compare-products">AJIO price history</a></div>
       <div><h4>Compare prices</h4><a href="#everything">Flight price compare</a><a href="#everything">Hotel price compare</a><a href="#everything">Grocery price compare</a><a href="#everything">Food price compare</a><a href="#everything">Cab price compare</a></div>
-      <div><h4>Gift Cards</h4><a href="#giftcards">Fashion gift cards</a><a href="#giftcards">Food gift cards</a><a href="#giftcards">Travel gift cards</a><a href="#giftcards">Electronics gift cards</a><a href="#giftcards">Entertainment gift cards</a><a href="#giftcards">All gift cards</a></div>
-      <div><h4>Deals</h4><a href="#deals">Min 40% off</a><a href="#deals">Min 50% off</a><a href="#deals">Min 60% off</a><a href="#deals">Min 70% off</a><a href="#deals">Today’s top deals</a><a href="#deals">Biggest price drops</a></div>
-      <div><h4>Tools</h4><a href="/lens">Lens — top brands</a><a href="/spend-lens">Spend lens</a><a href="/compare-products">Wishlist</a><a href="/compare-products">Alerts</a></div>
+      <div><h4>Gift Cards</h4><a href="/gift-cards?cat=fashion">Fashion gift cards</a><a href="/gift-cards?cat=food">Food gift cards</a><a href="/gift-cards?cat=travel">Travel gift cards</a><a href="/gift-cards?cat=ecom">Electronics gift cards</a><a href="/gift-cards?cat=entertainment">Entertainment gift cards</a><a href="/gift-cards">All gift cards</a></div>
+      <div><h4>Deals</h4><a href="/deals?min=40">Min 40% off</a><a href="/deals?min=50">Min 50% off</a><a href="/deals?min=60">Min 60% off</a><a href="/deals?min=70">Min 70% off</a><a href="/deals">Today’s top deals</a><a href="/deals">Biggest price drops</a></div>
+      <div><h4>Tools</h4><a href="/lens">Lens — top brands</a><a href="/spend-lens">Spend lens</a><a href="/onelist">Wishlist</a><a href="/set-price-alert">Alerts</a></div>
     </div>
     <hr class="mf-hr">
     <div class="mf-brandrow">
       <div>
         <div class="mf-logo"><svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="15" fill="#5146d8"/><path d="M18 24a9 9 0 0 1 18 0" stroke="#ffd23e" stroke-width="6" fill="none"/><circle cx="46" cy="18" r="5" fill="#ffd23e"/><text x="30" y="57" font-family="Manrope,Arial,sans-serif" font-size="34" font-weight="800" fill="#ffffff" text-anchor="middle">d</text></svg><span><span class="n"><span class="n-a">daam</span><span class="n-b">kitna</span></span><small>Before You Buy</small></span></div>
         <div class="mf-social">
-          <a href="#" aria-label="Facebook"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.7c0-.9.3-1.6 1.7-1.6h1.5V4.2c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.7H7.8V14h2.7v8h3z"/></svg></a>
           <a href="https://www.instagram.com/daamkitna" target="_blank" rel="noopener" aria-label="Instagram"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg></a>
-          <a href="#" aria-label="X"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3l7.2 9.7L4.3 21h2.4l5.4-7 4.6 7H20l-7.5-10.1L19.4 3h-2.4l-4.9 6.3L7.9 3H4z"/></svg></a>
-          <a href="#" aria-label="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21H9z"/></svg></a>
+          <a href="https://wa.me/916913229920" target="_blank" rel="noopener" aria-label="WhatsApp support"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg></a>
           <a href="https://youtube.com/@daamkitna" target="_blank" rel="noopener" aria-label="YouTube"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2c-.2-1.4-1-2.3-2.4-2.5C17.6 5.4 12 5.4 12 5.4s-5.6 0-7.6.3C3 5.9 2.2 6.8 2 8.2 1.7 10.2 1.7 12 1.7 12s0 1.8.3 3.8c.2 1.4 1 2.3 2.4 2.5 2 .3 7.6.3 7.6.3s5.6 0 7.6-.3c1.4-.2 2.2-1.1 2.4-2.5.3-2 .3-3.8.3-3.8s0-1.8-.3-3.8zM9.8 15.3V8.7l5.8 3.3-5.8 3.3z"/></svg></a>
-          <a href="#" aria-label="Telegram"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.4L2.7 11.8c-.9.35-.85 1.5.05 1.8l4.6 1.5 1.8 5.4c.25.75 1.25.9 1.75.3l2.4-2.6 4.4 3.2c.65.5 1.6.15 1.8-.65l2.9-14.9c.15-.9-.7-1.65-1.5-1.45zM8.6 14.3l9.7-6.1c.25-.15.45.2.25.4l-8.2 7.4-.3 3-1.5-4.7z"/></svg></a>
         </div>
       </div>
       <div class="mf-install">
         <img loading="lazy" decoding="async" src="/img/inline-72e1848198.png" alt="QR code to open daamkitna on your phone">
-        <div><b>Install the daamkitna app</b><button type="button" class="btn download-btn" style="min-height:3rem;padding:12px 22px">Install daamkitna App</button></div>
+        <div><b>Install the daamkitna app</b>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn download-btn" style="min-height:3rem;padding:10px 16px;text-align:left;line-height:1.25"><small style="display:block;font-weight:600;opacity:.85">Android · free web app</small>Install on Home Screen</button>
+            <button type="button" class="btn download-btn" style="min-height:3rem;padding:10px 16px;text-align:left;line-height:1.25"><small style="display:block;font-weight:600;opacity:.85">iPhone · free web app</small>Add via Share Menu</button>
+          </div>
+          <small style="display:block;color:#b9bce0;margin-top:9px;line-height:1.45">Honest note: daamkitna is a PWA today — there is no Play Store or App Store listing yet, and install is free.</small></div>
       </div>
     </div>
     <hr class="mf-hr">
     <div class="mf-cols2">
-      <div><h4>Products</h4><a href="#deals">Hot Deals</a><a href="/compare-products">Price Drop alerts</a><a href="#giftcards">Gift Cards</a><a href="/refer-and-win">Refer &amp; Win</a><a href="#deals">Goodies</a></div>
+      <div><h4>Products</h4><a href="/deals">Hot Deals</a><a href="/set-price-alert">Price Drop alerts</a><a href="/gift-cards">Gift Cards</a><a href="/refer-and-win">Refer &amp; Win</a><a href="/goodies">Goodies</a></div>
       <div><h4>Price History Tracker</h4><a href="/compare-products">Amazon Price History Tracker</a><a href="/compare-products">Flipkart Price History Tracker</a><a href="/compare-products">Price History Graph</a></div>
       <div><h4>Company</h4><a href="/about">About</a><a href="/contact">Contact Us</a><a href="/what-we-do">What We Do</a><a href="/how-we-earn">How We Earn</a></div>
-      <div><h4>Other</h4><a href="#everything">Supported Stores</a><a href="#how">Advertise With Us</a><a href="/pricing-intelligence">Pricing Intelligence</a></div>
+      <div><h4>Other</h4><a href="/supported-stores">Supported Stores</a><a href="/advertise">Advertise With Us</a><a href="/pricing-intelligence">Pricing Intelligence</a></div>
     </div>
     <div class="mf-pills">
-      <span class="mf-pill">India (INR ₹)</span>
-      <span class="mf-pill">English</span>
+      <button type="button" class="mf-pill" aria-label="Change country or region">🇮🇳 India (INR ₹)</button>
+      <button type="button" class="mf-pill" aria-label="Change language">🇮🇳 English</button>
     </div>
     <div class="mf-bottom">
       <span>daamkitna by Sahil Khan · © 2026</span>
@@ -753,12 +756,12 @@ fetch('/api/products').then(function(r){return r.json()}).then(function(j){
     <a href="/onelist" class="drawer-link"><span class="lft"><svg width="20" height="20" viewBox="0 0 24 24" fill="#5146d8" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,1)"/></svg>Onelist</span></a>
   </nav>
   <div class="drawer-meta">
-    <button type="button" class="meta-row" id="regionRow"><span>Country / region</span><b><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><defs><clipPath id="incirc"><circle cx="12" cy="12" r="10"/></clipPath></defs><g clip-path="url(#incirc)"><rect width="24" height="8.5" fill="#f4901e"/><rect y="8.5" width="24" height="7" fill="#ffffff"/><rect y="15.5" width="24" height="8.5" fill="#138808"/></g><circle cx="12" cy="12" r="10" fill="none" stroke="#d5d8e6" stroke-width="1.2"/></svg><span id="regionLabel">India (INR ₹)</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></b></button>
+    <button type="button" class="meta-row" id="regionRow"><span>Country / region</span><b><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><defs><clipPath id="incirc"><circle cx="12" cy="12" r="10"/></clipPath></defs><g clip-path="url(#incirc)"><rect width="24" height="8.5" fill="#f4901e"/><rect y="8.5" width="24" height="7" fill="#ffffff"/><rect y="15.5" width="24" height="8.5" fill="#138808"/></g><circle cx="12" cy="12" r="10" fill="none" stroke="#d5d8e6" stroke-width="1.2"/></svg><span id="regionLabel">🇮🇳 India (INR ₹)</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></b></button>
     <div class="dl-sub" id="regionSub" hidden style="border-bottom:1px solid var(--line)">
-      <button type="button" data-region="India (INR ₹)">India (INR ₹)</button>
+      <button type="button" data-region="🇮🇳 India (INR ₹)">🇮🇳 India (INR ₹)</button>
     </div>
     <p class="region-note" id="regionNote" hidden>Prices on this page are shown in Indian Rupees (₹).</p>
-    <button type="button" class="meta-row" id="langRow"><span>Language</span><b><span id="dkLangLabel">English</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></b></button>
+    <button type="button" class="meta-row" id="langRow"><span>Language</span><b><span id="dkLangLabel">🇮🇳 English</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></b></button>
   </div>
   <button type="button" class="btn btn-ghost watch-demo-btn stack-btn">Watch Demo</button>
   <button type="button" class="btn btn-main download-btn stack-btn">Download App</button>
@@ -808,7 +811,8 @@ h1,h2,h3,.disp,.brand .wm,.deal-price b,.store-row .sp b,.big-row .pr b,.chart-s
 #splash .word{color:var(--ink)}
 #splash .word span.brand{color:var(--brand)}
 #splash p{color:var(--muted)}
-.topsearch{background:#efeafd}
+.topsearch{background:#efeafd;position:sticky;top:67px;z-index:59;padding-bottom:10px;box-shadow:0 8px 18px rgba(23,18,56,.06)}
+html{scroll-padding-top:150px}
 .hero{background:linear-gradient(180deg,#efeafd 0%,#ffffff 85%);color:var(--ink)}
 .hero .eyebrow{color:var(--muted)}
 .hero-center h1{color:var(--ink)}
@@ -885,7 +889,7 @@ h1,h2,h3,.disp,.brand .wm,.deal-price b,.store-row .sp b,.big-row .pr b,.chart-s
 .mf-cols2{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:6px}
 @media(max-width:920px){.mf-cols2{grid-template-columns:repeat(2,1fr)}}
 .mf-pills{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.mf-pill{border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 20px;color:#fff;font-weight:700;display:inline-flex;gap:9px;align-items:center;font-size:.95rem}
+.mf-pill{background:transparent;font:inherit;cursor:pointer;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 20px;color:#fff;font-weight:700;display:inline-flex;gap:9px;align-items:center;font-size:.95rem}
 .mf-bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px;font-size:.88rem}
 .cb-badge{background:var(--save)}
 .deals-block{background:#f4f3fd;border-radius:26px;padding:22px}
@@ -1231,7 +1235,7 @@ function logoTextHTML(name){
     default: return '<span class="slogo-txt">'+esc(name)+'</span>';
   }
 }
-var DK_LOGO={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Meesho:'meesho',Snapdeal:'snapdeal',Zomato:'zomato',Swiggy:'swiggy',"Domino's":'dominos',Nykaa:'nykaa',Croma:'croma','Tata CLiQ':'tatacliq','Tata Cliq':'tatacliq','Reliance Digital':'reliancedigital',Blinkit:'blinkit',MakeMyTrip:'makemytrip',Goibibo:'goibibo'};
+var DK_LOGO={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Meesho:'meesho',Snapdeal:'snapdeal',Zomato:'zomato',Swiggy:'swiggy',"Domino's":'dominos',Nykaa:'nykaa',Croma:'croma','Tata CLiQ':'tatacliq','Tata Cliq':'tatacliq','Reliance Digital':'reliancedigital',Blinkit:'blinkit','Pizza Hut':'pizzahut',MakeMyTrip:'makemytrip',Goibibo:'goibibo'};
 function dkLogoImg(name,sz){var slug=DK_LOGO[name];sz=sz||26;return slug?'<img src="/img/logos/'+slug+'.png" alt="'+name+' logo" width="'+sz+'" height="'+sz+'" loading="lazy" style="width:'+sz+'px;height:'+sz+'px;object-fit:contain;border-radius:7px;background:#fff;flex:none" onerror="this.remove()">':'';}
 function storeLogo(name,cls){
   var slug=slugifyStore(name);
@@ -1626,7 +1630,7 @@ $("appModal").addEventListener("click",function(e){ if(e.target===this) closeMod
 
 /* Service worker — enables real home-screen install where the browser supports it */
 if("serviceWorker" in navigator){
-  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261210j").catch(function(){}); };
+  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261210k").catch(function(){}); };
   if(document.readyState==="complete"){ registerSW(); }
   else{ window.addEventListener("load",registerSW); }
 }
@@ -1671,28 +1675,28 @@ setTimeout(function(){
 (function(){
 "use strict";
 var GC=[
- {n:"Flipkart",off:"1.81% Instant off",cat:"shopping",c:"#2874f0",url:"https://www.flipkart.com"},
- {n:"Amazon",off:"2.50% Instant off",cat:"ecom",c:"#ff9900",url:"https://www.amazon.in"},
- {n:"Nykaa",off:"4.76% - 5.26% off",cat:"health",c:"#fc2779",url:"https://www.nykaa.com"},
- {n:"Myntra",off:"5.00% Instant off",cat:"fashion",c:"#ff3f6c",url:"https://www.myntra.com"},
- {n:"MakeMyTrip",off:"4.89% - 6.39% off",cat:"travel",c:"#1a56db",url:"https://www.makemytrip.com"},
- {n:"Zomato",off:"1.26% Instant off",cat:"food",c:"#e23744",url:"https://www.zomato.com"},
- {n:"Swiggy",off:"2.00% Instant off",cat:"food",c:"#fc8019",url:"https://www.swiggy.com"},
- {n:"BigBasket",off:"3.50% Instant off",cat:"groceries",c:"#689f38",url:"https://www.bigbasket.com"},
- {n:"Blinkit",off:"2.50% Instant off",cat:"groceries",c:"#f8cb46",url:"https://www.blinkit.com"},
- {n:"BookMyShow",off:"4.00% Instant off",cat:"entertainment",c:"#e50914",url:"https://www.bookmyshow.com"},
+ {n:"Flipkart",off:"Check live offer",cat:"shopping",c:"#2874f0",url:"https://www.flipkart.com"},
+ {n:"Amazon",off:"Check live offer",cat:"ecom",c:"#ff9900",url:"https://www.amazon.in"},
+ {n:"Nykaa",off:"Check live offer",cat:"health",c:"#fc2779",url:"https://www.nykaa.com"},
+ {n:"Myntra",off:"Check live offer",cat:"fashion",c:"#ff3f6c",url:"https://www.myntra.com"},
+ {n:"MakeMyTrip",off:"Check live offer",cat:"travel",c:"#1a56db",url:"https://www.makemytrip.com"},
+ {n:"Zomato",off:"Check live offer",cat:"food",c:"#e23744",url:"https://www.zomato.com"},
+ {n:"Swiggy",off:"Check live offer",cat:"food",c:"#fc8019",url:"https://www.swiggy.com"},
+ {n:"BigBasket",off:"Check live offer",cat:"groceries",c:"#689f38",url:"https://www.bigbasket.com"},
+ {n:"Blinkit",off:"Check live offer",cat:"groceries",c:"#f8cb46",url:"https://www.blinkit.com"},
+ {n:"BookMyShow",off:"Check live offer",cat:"entertainment",c:"#e50914",url:"https://www.bookmyshow.com"},
  {n:"Netflix",off:"Gift card available",cat:"entertainment",c:"#000000",url:"https://www.netflix.com"},
  {n:"Spotify",off:"Gift card available",cat:"entertainment",c:"#1db954",url:"https://www.spotify.com"},
  {n:"Uber",off:"Gift card available",cat:"travel",c:"#000000",url:"https://www.uber.com"},
  {n:"Ola",off:"Gift card available",cat:"travel",c:"#82a43a",url:"https://www.olacabs.com"},
- {n:"Pepperfry",off:"6.00% Instant off",cat:"home",c:"#f26522",url:"https://www.pepperfry.com"},
- {n:"HealthKart",off:"4.76% Instant off",cat:"health",c:"#00a99d",url:"https://www.healthkart.com"},
- {n:"Tanishq",off:"3.00% Instant off",cat:"jewellery",c:"#8e2a30",url:"https://www.tanishq.co.in"},
- {n:"Decathlon",off:"2.50% Instant off",cat:"sports",c:"#0082c3",url:"https://www.decathlon.in"},
- {n:"Ajio",off:"5.50% Instant off",cat:"fashion",c:"#2c4152",url:"https://www.ajio.com"},
- {n:"EaseMyTrip",off:"5.76% Instant off",cat:"travel",c:"#1b6ac9",url:"https://www.easemytrip.com"},
- {n:"Croma",off:"3.00% Instant off",cat:"ecom",c:"#00e0b0",url:"https://www.croma.com"},
- {n:"Snapdeal",off:"2.00% Instant off",cat:"shopping",c:"#e40046",url:"https://www.snapdeal.com"}
+ {n:"Pepperfry",off:"Check live offer",cat:"home",c:"#f26522",url:"https://www.pepperfry.com"},
+ {n:"HealthKart",off:"Check live offer",cat:"health",c:"#00a99d",url:"https://www.healthkart.com"},
+ {n:"Tanishq",off:"Check live offer",cat:"jewellery",c:"#8e2a30",url:"https://www.tanishq.co.in"},
+ {n:"Decathlon",off:"Check live offer",cat:"sports",c:"#0082c3",url:"https://www.decathlon.in"},
+ {n:"Ajio",off:"Check live offer",cat:"fashion",c:"#2c4152",url:"https://www.ajio.com"},
+ {n:"EaseMyTrip",off:"Check live offer",cat:"travel",c:"#1b6ac9",url:"https://www.easemytrip.com"},
+ {n:"Croma",off:"Check live offer",cat:"ecom",c:"#00e0b0",url:"https://www.croma.com"},
+ {n:"Snapdeal",off:"Check live offer",cat:"shopping",c:"#e40046",url:"https://www.snapdeal.com"}
 ];
 function gcSlug(n){return n.toLowerCase().replace(/[^a-z0-9]/g,"");}
 function gcLogoText(n){
@@ -1705,7 +1709,8 @@ function gcLogoText(n){
   if(n==="BookMyShow")return '<span class="slogo-txt">book<b>my</b>show</span>';
   return '<span class="slogo-txt">'+n+'</span>';
 }
-function gcLogo(n){return '<span class="slogo slogo--lg slogo--'+gcSlug(n)+'">'+gcLogoText(n)+'</span>';}
+var GC_LOGO={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Nykaa:'nykaa',Croma:'croma',Snapdeal:'snapdeal',Zomato:'zomato',Swiggy:'swiggy',Blinkit:'blinkit',MakeMyTrip:'makemytrip'};
+function gcLogo(n){var lg=GC_LOGO[n]?'<img src="/img/logos/'+GC_LOGO[n]+'.png" alt="'+n+' logo" width="28" height="28" loading="lazy" style="width:28px;height:28px;object-fit:contain;border-radius:7px;background:#fff;flex:none" onerror="this.remove()">':'';return '<span class="slogo slogo--lg slogo--'+gcSlug(n)+'" title="'+n+'">'+lg+gcLogoText(n)+'</span>';}
 var grid=document.getElementById("gcGrid");
 if(grid){
   grid.innerHTML=GC.map(function(b,i){
@@ -1738,10 +1743,13 @@ if(offChips){
     var dg=document.getElementById("dealGrid");
     dg.classList.add("show-all");
     var vm=document.getElementById("dealMore"); if(vm&&min>0)vm.style.display="none";
+    var any=false;
     dg.querySelectorAll(".deal-card").forEach(function(card){
       var off=parseInt(card.getAttribute("data-off")||"0",10);
       card.style.display=(off>=min)?"":"none";
+      if(off>=min)any=true;
     });
+    var dn=document.getElementById("dealEmpty"); if(dn)dn.hidden=any;
   });
 }
 document.querySelectorAll(".gcard").forEach(function(card){
@@ -1762,9 +1770,9 @@ document.querySelectorAll(".gcard").forEach(function(card){
         document.getElementsByTagName('body')[0].appendChild(s);
       }());
 </script>
-<script src="/app-wiring.js?v=20261210j" defer></script>
-<script src="/sections.js?v=20261210j" defer></script>
-<script src="/i18n.js?v=20261210j" defer></script>
+<script src="/app-wiring.js?v=20261210k" defer></script>
+<script src="/sections.js?v=20261210k" defer></script>
+<script src="/i18n.js?v=20261210k" defer></script>
 
 <style id="hero-poster-carousel">
 /* BuyHatke live-checked hero: crossfade/rebuild in place, NOT a slide track.

@@ -243,12 +243,12 @@ sheet.onclick=e=>{if(e.target===sheet)sheet.classList.remove('open');};
 const countries=[["🇮🇳", "India", "INR ₹"],["🇦🇪", "UAE", "AED د.إ"],["🇸🇦", "Saudi Arabia", "SAR ر.س"],["🇶🇦", "Qatar", "QAR ر.ق"],["🇰🇼", "Kuwait", "KWD د.ك"],["🇴🇲", "Oman", "OMR ر.ع."],["🇧🇭", "Bahrain", "BHD ب.د"],["🇺🇸", "United States", "USD $"],["🇬🇧", "United Kingdom", "GBP £"],["🇨🇦", "Canada", "CAD CA$"],["🇦🇺", "Australia", "AUD A$"],["🇸🇬", "Singapore", "SGD S$"],["🇲🇾", "Malaysia", "MYR RM"],["🇮🇩", "Indonesia", "IDR Rp"],["🇹🇭", "Thailand", "THB ฿"],["🇵🇭", "Philippines", "PHP ₱"],["🇻🇳", "Vietnam", "VND ₫"],["🇯🇵", "Japan", "JPY ¥"],["🇰🇷", "South Korea", "KRW ₩"],["🇨🇳", "China", "CNY ¥"],["🇭🇰", "Hong Kong", "HKD HK$"],["🇹🇼", "Taiwan", "TWD NT$"],["🇳🇿", "New Zealand", "NZD NZ$"],["🇿🇦", "South Africa", "ZAR R"],["🇳🇬", "Nigeria", "NGN ₦"],["🇰🇪", "Kenya", "KES KSh"],["🇪🇬", "Egypt", "EGP ج.م"],["🇹🇷", "Turkey", "TRY ₺"],["🇧🇷", "Brazil", "BRL R$"],["🇲🇽", "Mexico", "MXN MX$"],["🇦🇷", "Argentina", "ARS $"],["🇨🇱", "Chile", "CLP $"],["🇨🇴", "Colombia", "COP $"],["🇵🇪", "Peru", "PEN S/"],["🇫🇷", "France", "EUR €"],["🇩🇪", "Germany", "EUR €"],["🇮🇹", "Italy", "EUR €"],["🇪🇸", "Spain", "EUR €"],["🇳🇱", "Netherlands", "EUR €"],["🇨🇭", "Switzerland", "CHF"],["🇸🇪", "Sweden", "SEK kr"],["🇳🇴", "Norway", "NOK kr"],["🇩🇰", "Denmark", "DKK kr"],["🇵🇱", "Poland", "PLN zł"],["🇷🇺", "Russia", "RUB ₽"],["🇧🇩", "Bangladesh", "BDT ৳"],["🇵🇰", "Pakistan", "PKR Rs"],["🇳🇵", "Nepal", "NPR Rs"],["🇱🇰", "Sri Lanka", "LKR Rs"]];
 try{const r=localStorage.getItem('dkRegion');const l0=$('#regionLabel');if(r&&l0)l0.textContent=r;}catch(e){}
 function openCountry(){if(window.dkOpenCountry)return window.dkOpenCountry();$('#dkSheetBox').innerHTML=`<h2>Country / region</h2>`+countries.map(([f,n,c])=>
- `<button class="dk-country" data-c="${n} (${c})"><span class="dk-flag">${f}</span><span>${n}<small>${c}</small></span></button>`).join('')
+ `<button class="dk-country" data-c="${f} ${n} (${c})"><span class="dk-flag">${f}</span><span>${n}<small>${c}</small></span></button>`).join('')
  +`<p style="color:#7a7f9c">Prices on daamkitna are shown in ₹ (INR) for Indian stores. Other regions are coming soon.</p>`;
  sheet.classList.add('open');
  $$('#dkSheetBox .dk-country').forEach(b=>b.onclick=()=>{const l=$('#regionLabel');if(l)l.textContent=b.dataset.c;try{localStorage.setItem('dkRegion',b.dataset.c)}catch(e){}sheet.classList.remove('open');});}
 function openLang(){if(window.dkOpenLang)return window.dkOpenLang();$('#dkSheetBox').innerHTML=`<h2>Language</h2>
- <button class="dk-country"><span class="dk-flag">🌐</span><span>English<small>Current language</small></span></button>
+ <button class="dk-country"><span class="dk-flag">🇮🇳</span><span>English<small>Current language</small></span></button>
  <p style="color:#7a7f9c">More languages are coming soon.</p>`;sheet.classList.add('open');}
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a');if(!t)return;
@@ -265,12 +265,48 @@ fetch('/api/me').then(r=>r.ok?r.json():null).then(j=>{
 
 // ---- Search results page ----
 const sp=document.createElement('div');sp.className='dk-searchpage';document.body.appendChild(sp);
-let results=[],sortMode='low',storeFilter='All';
-const storeLogoSlug={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Meesho:'meesho',Snapdeal:'snapdeal',Nykaa:'nykaa',Croma:'croma','Reliance Digital':'reliancedigital','Tata CLiQ':'tatacliq',Zomato:'zomato',Swiggy:'swiggy',"Domino's":'dominos',Blinkit:'blinkit',MakeMyTrip:'makemytrip',Goibibo:'goibibo'};
+let results=[],sortMode='low',storeFilter='All',brandFilter='All',minRating=0;
+const storeLogoSlug={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Meesho:'meesho',Snapdeal:'snapdeal',Nykaa:'nykaa',Croma:'croma','Reliance Digital':'reliancedigital','Tata CLiQ':'tatacliq',Zomato:'zomato',Swiggy:'swiggy',"Domino's":'dominos',Blinkit:'blinkit','Pizza Hut':'pizzahut',MakeMyTrip:'makemytrip',Goibibo:'goibibo'};
 const storeLogoImg=(st,sz)=>storeLogoSlug[st]?`<img src="/img/logos/${storeLogoSlug[st]}.png" alt="${esc(st)} logo" width="${sz}" height="${sz}" loading="lazy" onerror="this.outerHTML='<b>${esc(st[0])}</b>'">`:`<b>${esc(st[0])}</b>`;
+const BRANDS=['realme','boAt','Noise','Samsung','Redmi','Xiaomi','Puma','Roadster','Philips','Pigeon','HRX','Mast & Harbour','adidas','Van Heusen','Pepe Jeans','Lee Cooper','Bewakoof','The Indian Garage Co','Poco','POCO','Vivo','vivo','Apple','OnePlus','Jack & Jones','Flying Machine','REND','STUDIO NEXX','SAND DUNES','Paradise','iQOO','Motorola','Nothing','Dyson','Sony','Nike'];
+const brandOf=p=>{const n=p.name||'';const b=BRANDS.find(x=>n.toLowerCase().startsWith(x.toLowerCase()));return b||(n.split(' ')[0]||'Other');};
+const ratingCount=p=>{if(!p.rating)return 0;const c=String(p.rating.count).replace(/,/g,'');const m=c.match(/([\d.]+)\s*([KkMm])?/);if(!m)return 0;return parseFloat(m[1])*({k:1e3,m:1e6}[(m[2]||'').toLowerCase()]||1);};
+const SORTS={low:'Price Low → High',high:'Price High → Low',popular:'Popularity (checked ratings)',rating:'Rating: High → Low',off:'Biggest % off MRP'};
+function sortedList(){
+ let list=results.filter(p=>(storeFilter==='All'||p.stores.some(x=>(x.store||x[0])===storeFilter))
+  &&(brandFilter==='All'||brandOf(p)===brandFilter)
+  &&(!minRating||(p.rating&&p.rating.stars>=minRating)));
+ const by={low:(a,b)=>a.lowest-b.lowest,high:(a,b)=>b.lowest-a.lowest,
+  popular:(a,b)=>ratingCount(b)-ratingCount(a)||a.lowest-b.lowest,
+  rating:(a,b)=>((b.rating?b.rating.stars:0)-(a.rating?a.rating.stars:0))||a.lowest-b.lowest,
+  off:(a,b)=>((b.off_pct||0)-(a.off_pct||0))||a.lowest-b.lowest};
+ return list.slice().sort(by[sortMode]||by.low);}
+function openSortSheet(q){
+ $('#dkSheetBox').innerHTML=`<h2>Sort by</h2>`+Object.entries(SORTS).map(([v,t])=>
+  `<button class="dk-country" data-sort="${v}"><span>${sortMode===v?'●':'○'} ${t}</span></button>`).join('')
+  +`<p style="color:#7a7f9c;font-size:.85rem">Popularity uses only checked rating counts shown on cards — products without a checked rating come last. We never invent ratings.</p>`;
+ sheet.classList.add('open');
+ $$('#dkSheetBox [data-sort]').forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort;sheet.classList.remove('open');renderSearch(q);});}
+function openFilterSheet(q){
+ const stores=['All',...new Set(results.flatMap(p=>p.stores.map(x=>x.store||x[0])))];
+ const brands=['All',...new Set(results.map(brandOf))].sort((a,b)=>a==='All'?-1:b==='All'?1:a.localeCompare(b));
+ const chip=(attr,v,on)=>`<button type="button" data-${attr}="${esc(v)}" style="border:1.5px solid ${on?'#5146d8':'#dfe3f2'};background:${on?'#5146d8':'#fff'};color:${on?'#fff':'#171238'};border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;margin:4px">${esc(v)}</button>`;
+ $('#dkSheetBox').innerHTML=`<h2>Filters</h2>
+  <h3>Platform</h3><div>${stores.map(v=>chip('fstore',v,storeFilter===v)).join('')}</div>
+  <h3>Brand</h3><div>${brands.map(v=>chip('fbrand',v,brandFilter===v)).join('')}</div>
+  <h3>Rating (checked only)</h3><div>${[[0,'Any rating'],[3.5,'3.5★ & above'],[4,'4★ & above'],[4.3,'4.3★ & above']].map(([v,t])=>chip('frating',String(v),minRating===v).replace('>'+v+'<','>'+t+'<')).join('')}</div>
+  <p style="color:#7a7f9c;font-size:.85rem">Rating filter hides products whose rating we have not checked yet.</p>
+  <button class="dk-bigbtn" id="dkFilterApply" type="button">Show results</button>
+  <button class="dk-outlinebtn" id="dkFilterClear" type="button">Clear all filters</button>`;
+ sheet.classList.add('open');
+ const wire=(attr,set)=>$$('#dkSheetBox [data-'+attr+']').forEach(b=>b.onclick=()=>{set(b.dataset[attr]);openFilterSheet(q);});
+ wire('fstore',v=>storeFilter=v);wire('fbrand',v=>brandFilter=v);wire('frating',v=>minRating=parseFloat(v));
+ $('#dkFilterApply').onclick=()=>{sheet.classList.remove('open');renderSearch(q);};
+ $('#dkFilterClear').onclick=()=>{storeFilter='All';brandFilter='All';minRating=0;sheet.classList.remove('open');renderSearch(q);};}
 function renderSearch(q){
- let list=results.filter(p=>storeFilter==='All'||p.stores.some(s=>(s.store||s[0])===storeFilter));
- list=list.slice().sort((a,b)=>sortMode==='low'?a.lowest-b.lowest:b.lowest-a.lowest);
+ const list=sortedList();
+ const activeFilters=(storeFilter!=='All')+(brandFilter!=='All')+(minRating>0);
+ let fb='';try{fb=localStorage.getItem('dkFound:'+q.toLowerCase())||'';}catch(e){}
  sp.innerHTML=`<div class="dk-sr-strip">Find best price by adding <b>"daamkitna.com/"</b> before any product link</div>
  <div class="dk-sr-head">
   <button class="dk-sr-back" id="dkBack" aria-label="Back">‹</button>
@@ -283,36 +319,43 @@ function renderSearch(q){
   <button type="button" class="mic" id="dkSrMic" aria-label="Voice search" style="background:none;border:0;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
  </form>
  <div class="dk-sr-body">
- <h2>Search Results for "${esc(q)}"</h2><p style="color:#5b5f7d;margin:4px 0 14px">${list.length} products · lowest price first · tap a card for all-platform prices &amp; price graph</p>
+ <h2>Search Results for "${esc(q)}"</h2><p style="color:#5b5f7d;margin:4px 0 14px">${list.length} of ${results.length} products · ${SORTS[sortMode]}${activeFilters?` · ${activeFilters} filter${activeFilters>1?'s':''} on`:''} · tap a card for all-platform prices &amp; price graph</p>
  ${list.length?`<div class="dk-grid">${list.map(p=>{const best=p.stores.slice().sort((a,b)=>(a.price??a[1])-(b.price??b[1]))[0];const bestStore=best.store||best[0];
   return `<div class="dk-sr-card" onclick="location.href='/product/${p.id}'" style="cursor:pointer"><div class="dk-sr-photo"><img loading="lazy" src="${p.img}" alt="${esc(p.name)}">
    <span class="dk-sr-badge" title="${esc(bestStore)}">${storeLogoImg(bestStore,42)}</span></div>
-   <h4 class="dk-sr-name">${esc(p.name)}</h4><div class="dk-sr-price">₹${p.lowest.toLocaleString('en-IN')}</div>
+   <h4 class="dk-sr-name">${esc(p.name)}</h4>
+   ${p.rating?`<div style="color:#f59e0b;font-weight:800;font-size:.85rem">★ ${p.rating.stars} <span style="color:#7a7f9c;font-weight:700">(${esc(p.rating.count)} · ${esc(p.rating.source)})</span></div>`:''}
+   <div class="dk-sr-price">₹${p.lowest.toLocaleString('en-IN')}</div>
    <div class="dk-sr-note">Lowest at ${esc(bestStore)} · checked ${p.checked_on||'2026-12-09'}${p.note?' · '+esc(p.note):''}</div>
    <a class="dk-sr-buy" href="/go/${p.id}/${encodeURIComponent(bestStore)}" rel="nofollow sponsored noopener">Buy Now</a></div>`;}).join('')}</div>`
+ :results.length?`<p>No product matches these filters. <button type="button" id="dkClearFilters" style="background:none;border:0;color:#5146d8;font:inherit;font-weight:800;cursor:pointer;padding:0">Clear filters</button> to see all ${results.length} results.</p>`
  :`<p>No checked prices for "${esc(q)}" yet. Try: Jens, Biriyani, Phone, T shirt, realme, boAt.</p>`}
- <div style="background:#eceafd;border-radius:18px;padding:20px;margin-top:22px;text-align:center">
+ <div style="background:#eceafd;border-radius:18px;padding:20px;margin-top:22px;text-align:center" id="dkFoundBox">
   <b>Did you find what you were looking for?</b><br>
-  <button class="dk-outlinebtn" style="width:auto;display:inline-block;padding:10px 26px" onclick="this.textContent='Thanks for telling us!'">Yes</button>
-  <button class="dk-outlinebtn" style="width:auto;display:inline-block;padding:10px 26px" onclick="this.textContent='We will add more products soon!'">No</button></div>
+  ${fb?`<p style="margin:10px 0 0;color:#4a4f6e">${fb==='yes'?'Thanks for telling us!':'Sorry about that — we add products after price checks. <a href="/contact" style="color:#5146d8;font-weight:800">Tell us what you wanted</a> and we will try to track it.'}</p>`
+  :`<button class="dk-outlinebtn" data-found="yes" style="width:auto;display:inline-block;padding:10px 26px">Yes</button>
+  <button class="dk-outlinebtn" data-found="no" style="width:auto;display:inline-block;padding:10px 26px">No</button>`}</div>
  </div>
  <div class="dk-sortbar">
-  <button id="dkSort">⇅ Sort: ${sortMode==='low'?'Price Low → High':'Price High → Low'}</button>
-  <button id="dkFilter">⛃ Filter: ${storeFilter}</button></div>`;
+  <button id="dkSort">⇅ Sort: ${SORTS[sortMode]}</button>
+  <button id="dkFilter">⛃ Filter${activeFilters?' ('+activeFilters+')':''}</button></div>`;
  sp.classList.add('open');sp.scrollTop=0;
  $('#dkBack').onclick=()=>{if(location.pathname==='/search')history.back();else sp.classList.remove('open');};
  $('#dkSrMic').onclick=()=>window.dkVoice&&window.dkVoice('dkSrInput');
  $('#dkSrDl').onclick=()=>{const b=document.querySelector('.hero .download-btn, .download-btn');if(b)b.click();};
  $('#dkSrMenu').onclick=()=>{sp.classList.remove('open');const m=document.getElementById('menuBtn');if(m)m.click();};
  $('#dkSrForm').onsubmit=e=>{e.preventDefault();doSearch($('#dkSrInput').value.trim());};
- $('#dkSort').onclick=()=>{sortMode=sortMode==='low'?'high':'low';renderSearch(q);};
- $('#dkFilter').onclick=()=>{const stores=['All','Amazon','Flipkart','Myntra','Ajio','Meesho','Snapdeal','Zomato','Swiggy',"Domino's",'Croma','Tata CLiQ'];
-  storeFilter=stores[(stores.indexOf(storeFilter)+1)%stores.length];renderSearch(q);};}
+ $('#dkSort').onclick=()=>openSortSheet(q);
+ $('#dkFilter').onclick=()=>openFilterSheet(q);
+ const cf=$('#dkClearFilters');if(cf)cf.onclick=()=>{storeFilter='All';brandFilter='All';minRating=0;renderSearch(q);};
+ $$('#dkFoundBox [data-found]').forEach(b=>b.onclick=()=>{
+  try{localStorage.setItem('dkFound:'+q.toLowerCase(),b.dataset.found);}catch(e){}
+  renderSearch(q);});}
 async function doSearch(q){if(!q)return;
  if(location.pathname!=='/search'||new URLSearchParams(location.search).get('q')!==q)
   history.pushState({},'', '/search?q='+encodeURIComponent(q));
  const r=await fetch('/api/products?q='+encodeURIComponent(q));const j=await r.json();
- results=j.products||j;renderSearch(q);}
+ results=j.products||j;storeFilter='All';brandFilter='All';minRating=0;renderSearch(q);}
 ['topSearch','drawerSearch'].forEach(id=>{const f=document.getElementById(id);
  if(f)f.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();
   const inp=f.querySelector('input');const q=inp.value.trim();

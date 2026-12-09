@@ -1,11 +1,12 @@
 // daamkitna language + country/currency selector.
 // Main UI strings translated via dictionary; prices converted approx from INR.
 (function(){
+// [code, native name, English name, flag] — English = English (India).
 const LANGS=[
- ['en','English','English'],['hi','हिन्दी','Hindi'],['hinglish','Hinglish','Hinglish'],
- ['bn','বাংলা','Bengali'],['ta','தமிழ்','Tamil'],['te','తెలుగు','Telugu'],
- ['mr','मराठी','Marathi'],['gu','ગુજરાતી','Gujarati'],['kn','ಕನ್ನಡ','Kannada'],
- ['ml','മലയാളം','Malayalam'],['pa','ਪੰਜਾਬੀ','Punjabi'],['ur','اردو','Urdu']];
+ ['en','English','English','🇮🇳'],['hi','हिन्दी','Hindi','🇮🇳'],['hinglish','Hinglish','Hinglish','🇮🇳'],
+ ['bn','বাংলা','Bengali','🇧🇩'],['ta','தமிழ்','Tamil','🇮🇳'],['te','తెలుగు','Telugu','🇮🇳'],
+ ['mr','मराठी','Marathi','🇮🇳'],['gu','ગુજરાતી','Gujarati','🇮🇳'],['kn','ಕನ್ನಡ','Kannada','🇮🇳'],
+ ['ml','മലയാളം','Malayalam','🇮🇳'],['pa','ਪੰਜਾਬੀ','Punjabi','🇮🇳'],['ur','اردو','Urdu','🇵🇰']];
 // key: English UI string -> translations [hi,hinglish,bn,ta,te,mr,gu,kn,ml,pa,ur]
 const T={
 'Login':['लॉगिन','Login','লগইন','உள்நுழை','లాగిన్','लॉगिन','લોગિન','ಲಾಗಿನ್','ലോഗിൻ','ਲੌਗਿਨ','لاگ ان'],
@@ -107,14 +108,15 @@ function apply(root){
  document.documentElement.lang=lang==='hinglish'?'en':lang;
  document.documentElement.dir=lang==='ur'?'rtl':'ltr';
  // labels
+ const curLang=LANGS.find(l=>l[0]===lang)||LANGS[0];
  const rl=document.getElementById('regionLabel');
- if(rl)rl.textContent=country[1]+' ('+country[2]+' '+country[3].trim()+')';
+ if(rl)rl.textContent=country[0]+' '+country[1]+' ('+country[2]+' '+country[3].trim()+')';
  document.querySelectorAll('.mf-pill').forEach((p,i)=>{
   p.style.cursor='pointer';
-  if(i===0)p.textContent=country[1]+' ('+country[2]+' '+country[3].trim()+')';
-  if(i===1)p.textContent=(LANGS.find(l=>l[0]===lang)||LANGS[0])[1];});
+  if(i===0)p.textContent=country[0]+' '+country[1]+' ('+country[2]+' '+country[3].trim()+')';
+  if(i===1)p.textContent=curLang[3]+' '+curLang[1];});
  const langLabel=document.getElementById('dkLangLabel');
- if(langLabel)langLabel.textContent=(LANGS.find(l=>l[0]===lang)||LANGS[0])[1];
+ if(langLabel)langLabel.textContent=curLang[3]+' '+curLang[1];
  let note=document.getElementById('dkFxNote');
  if(country[2]!=='INR'){
   if(!note){note=document.createElement('div');note.id='dkFxNote';
@@ -142,12 +144,12 @@ window.dkOpenCountry=function(){
  document.querySelectorAll('#dkI18nSheet [data-cc]').forEach(b=>b.onclick=()=>{
   country=COUNTRIES.find(c=>c[2]===b.dataset.cc)||COUNTRIES[0];
   try{localStorage.setItem('dkCountry',country[2]);
-      localStorage.setItem('dkRegion',country[1]+' ('+country[2]+' '+country[3].trim()+')');}catch(e){}
+      localStorage.setItem('dkRegion',country[0]+' '+country[1]+' ('+country[2]+' '+country[3].trim()+')');}catch(e){}
   sheetWrap.style.display='none';apply();});
 };
 window.dkOpenLang=function(){
  sheet('<h2 style="margin:0 0 10px">'+tr('Language')+'</h2>'
- +LANGS.map(l=>'<button type="button" data-lang="'+l[0]+'" style="'+rowCss+'"><span style="font-size:1.3rem;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:#f1f3f9;border:1px solid #e6e8f2">🌐</span><span><b>'+l[1]+'</b><small style="display:block;color:#7a7f9c">'+l[2]+(l[0]===lang?' · ✓':'')+'</small></span></button>').join(''));
+ +LANGS.map(l=>'<button type="button" data-lang="'+l[0]+'" style="'+rowCss+'"><span style="font-size:1.55rem;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:#f1f3f9;border:1px solid #e6e8f2">'+l[3]+'</span><span><b>'+l[1]+'</b><small style="display:block;color:#7a7f9c">'+l[2]+(l[0]===lang?' · ✓':'')+'</small></span></button>').join(''));
  document.querySelectorAll('#dkI18nSheet [data-lang]').forEach(b=>b.onclick=()=>{
   lang=b.dataset.lang;
   try{localStorage.setItem('dkLang',lang);}catch(e){}
