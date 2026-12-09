@@ -96,7 +96,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
 @media(max-width:920px){.hero-grid{grid-template-columns:1fr}}
 .hero h1{font-size:clamp(2.35rem,6.2vw,3.85rem);line-height:1.06;margin:0 0 16px;font-weight:800}
-.hero h1 .typed{color:var(--brand);white-space:nowrap}
+.hero h1 .typed{color:var(--brand)}
 .hero h1 .caret{display:inline-block;width:3px;height:.92em;background:var(--gold);margin-left:3px;vertical-align:-.08em;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .hero .lead{font-size:1.07rem;color:var(--ink2);margin:0 0 24px;max-width:32rem}
@@ -161,7 +161,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
 .store-strip span:not(.slogo):not(.slogo-txt){border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.85rem;color:var(--ink2)}
 </style>
 
-<link rel="stylesheet" href="/polish.css?v=20261209f">
+<link rel="stylesheet" href="/polish.css?v=20261209g">
 </head>
 <body>
 
@@ -214,7 +214,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
     <div class="stage-dots" id="stageDots" aria-hidden="true"></div>
     <p class="price-note">Sample comparison — prices change daily. Confirm the final price on the store’s page before you buy.</p>
     <div class="hero-center">
-      <h1>Compare &amp; Find Best Prices for <span class="typed" id="typedWord">iPhone 16</span><span class="caret" aria-hidden="true"></span></h1>
+      <h1><span id="typedPrefix">Compare &amp; Find Best Prices for </span><span class="typed" id="typedWord">Products</span><span class="caret" aria-hidden="true"></span></h1>
       <p class="lead" id="typedSub">Check prices from top stores side by side &amp; buy at the lowest</p>
       <div class="hero-btns">
         <button type="button" class="btn btn-ghost watch-demo-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg> Watch Demo</button>
@@ -1181,14 +1181,11 @@ function buyUrl(store,product){
   return s?s.url(q):"#compare";
 }
 
-/* ---------- Hero 9-slide carousel (BuyHatke-style auto ads) ---------- */
+/* ---------- Hero 10-slide carousel (live-checked topics, own words) ---------- */
 var SLIDES=[
  {w:"Products",sub:"Check prices across top stores & buy at the lowest",title:"Product Compare",q:"realme P4 Lite",img:"/img/inline-16e3842f83.webp",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"4GB + 64GB · Same phone, every store",from:11999,head:"Compare prices",
   tiles:[["Amazon","#ff9900","Checked price",11999,12999,true],["Flipkart","#2874f0","Checked price",12999,12999,false]],
   note:"Prices checked 9 Dec 2026 — confirm the final price on the store's page.",save:"You save <b>₹1,000</b>"},
- {w:"Food",sub:"Compare prices across food delivery apps before you order",title:"Food Compare",q:"Paneer burger",img:"",burger:true,alt:"Paneer burger",item:"Paneer Burger",meta:"520 kcal · Serves 1",veg:true,from:339,head:"Price after best coupon",
-  tiles:[["Zomato","#e23744","28 min delivery",339,449,true],["Swiggy","#fc8019","32 min delivery",369,449,false],["magicpin","#3d348b","35 min delivery",389,449,false]],
-  note:"Sample prices for demo — final price & coupon confirmed on the app.",save:"You save <b>₹110</b> on this order"},
  {w:"Flights",sub:"Compare fares across booking sites in one search",title:"Flight Compare",q:"Mumbai to Delhi",img:"/img/inline-2cee334033.webp",alt:"View from an airplane window",item:"Mumbai → Delhi",meta:"One way · Economy · Non-stop options",from:4599,head:"Compare fares",
   tiles:[["MakeMyTrip","#e53935","Lowest fare",4599,5999,true],["Cleartrip","#f26722","7% higher",4899,5999,false],["EaseMyTrip","#1b6ac9","13% higher",5199,5999,false]],
   note:"Sample fares for demo — live fare confirmed on the booking site.",save:"You save <b>₹1,400</b> on this flight"},
@@ -1198,27 +1195,35 @@ var SLIDES=[
  {w:"Groceries",sub:"Compare your full basket across stores in one search",title:"Grocery Compare",q:"Weekly grocery basket",img:"/img/inline-7d7b0328c6.webp",alt:"A bag of fresh groceries",item:"Weekly Grocery Basket",meta:"24 items · Same basket, every store",from:2499,head:"Compare basket totals",
   tiles:[["BigBasket","#689f38","Lowest basket total",2499,2840,true],["Blinkit","#f8cb46","6% higher",2649,2840,false],["Amazon","#ff9900","12% higher",2799,2840,false]],
   note:"Sample basket for demo — final total confirmed on the store's app.",save:"You save <b>₹341</b> on this basket"},
- {w:"Fashion",sub:"Compare fashion prices across stores & buy at the lowest",title:"Fashion Compare",q:"Puma t-shirt",img:"/img/puma-tee.png",alt:"Puma t-shirt",item:"Puma Essentials Tee",meta:"Same tee, every store compared",from:455,head:"Compare prices",
-  tiles:[["Myntra","#ff3f6c","Checked price",455,999,true],["Ajio","#2c4152","Sample price",499,999,false],["Amazon","#ff9900","Sample price",549,999,false]],
-  note:"Myntra price checked 9 Dec 2026; other tiles are sample prices.",save:"Lowest at <b>Myntra</b>"},
- {w:"Electronics",sub:"Compare electronics prices across stores & buy at the lowest",title:"Electronics Compare",q:"boAt Airdopes Prime 512",img:"/img/inline-3bff86c292.jpg",alt:"boAt Airdopes Prime 512 earbuds",item:"boAt Airdopes Prime 512",meta:"Same earbuds, every store compared",from:1299,head:"Compare prices",
-  tiles:[["Amazon","#ff9900","Checked price",1299,1599,true],["Flipkart","#2874f0","Checked price",1599,1599,false]],
-  note:"Prices checked 9 Dec 2026 — confirm the final price on the store's page.",save:"You save <b>₹300</b>"},
- {w:"Gift Cards",sub:"Gift cards from top brands, all in one place",title:"Gift Card Compare",q:"Gift cards",img:"",alt:"",item:"Gift Cards · Top Brands",meta:"Food, fashion, travel, shopping & more",from:500,head:"Popular gift cards",
+ {w:"Food",sub:"Compare prices across food delivery apps before you order",title:"Food Compare",q:"Paneer burger",img:"",burger:true,alt:"Paneer burger",item:"Paneer Burger",meta:"520 kcal · Serves 1",veg:true,from:339,head:"Price after best coupon",
+  tiles:[["Zomato","#e23744","28 min delivery",339,449,true],["Swiggy","#fc8019","32 min delivery",369,449,false],["magicpin","#3d348b","35 min delivery",389,449,false]],
+  note:"Sample prices for demo — final price & coupon confirmed on the app.",save:"You save <b>₹110</b> on this order"},
+ {pre:"Save Smart with ",w:"Deal Scanner",sub:"Paste a product link — we scan price, offers & history",title:"Smart Deal Scanner",q:"Paste any product link",img:"/img/inline-16e3842f83.webp",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"Price, offers & history checked together",from:11999,head:"What the scanner found",
+  tiles:[["Amazon","#ff9900","Lowest checked price",11999,12999,true],["Flipkart","#2874f0","Checked price",12999,12999,false]],
+  note:"Prices checked 9 Dec 2026 — scanner uses tracked prices, final price on the store's page.",save:"Scanner found <b>₹1,000</b> saving"},
+ {pre:"Save More with ",w:"Gift Cards",sub:"Gift cards & offers from top brands, all in one place",title:"Gift Cards & Coupons",q:"Gift cards & offers",img:"",alt:"",item:"Gift Cards · Top Brands",meta:"Food, fashion, travel, shopping & more",from:500,head:"Gift cards & offers to check",
   tiles:[["Amazon","#ff9900","Gift card from",500,500,true],["Flipkart","#2874f0","Gift card from",500,500,false],["Myntra","#ff3f6c","Gift card from",500,500,false]],
-  note:"Sample denominations — offers confirmed on the brand's page.",save:"All gift cards, <b>one place</b>"},
- {w:"Price History",sub:"See how a price moved & buy at the right time",title:"Price History",q:"realme P4 Lite price history",img:"/img/inline-16e3842f83.webp",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"Lowest checked price clearly marked",from:11999,head:"Price graph",graph:true,
+  note:"Sample denominations — no coupon code is shown unless the brand confirms it.",save:"All gift cards, <b>one place</b>"},
+ {pre:"Track Spending with ",w:"Spend Lens",sub:"See where your money goes, category by category",title:"Spend Lens",q:"My monthly shopping",img:"",icon:"lens",alt:"",item:"Monthly Shopping",meta:"Every category, one clear view",from:8797,head:"Where the money went",
+  tiles:[["Groceries","#689f38","Biggest category",4999,4999,true],["Fashion","#ff3f6c","This month",2499,2499,false],["Electronics","#2874f0","This month",1299,1299,false]],
+  note:"Sample spending for demo — your own entries stay on your phone.",save:"See every <b>rupee</b> clearly"},
+ {pre:"Buy Right with ",w:"Price History",sub:"See how a price moved & buy at the right time",title:"Price History Graph",q:"realme P4 Lite price history",img:"/img/inline-16e3842f83.webp",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"Lowest checked price clearly marked",from:11999,head:"Price graph",graph:true,
   tiles:[["Amazon","#ff9900","Lowest checked",11999,12999,true],["Flipkart","#2874f0","Checked price",12999,12999,false]],
-  note:"Sample graph — tracked history starts 9 Dec 2026 and grows with every check.",save:"Lowest checked <b>₹11,999</b>"}
+  note:"Sample graph — tracked history starts 9 Dec 2026 and grows with every check.",save:"Lowest checked <b>₹11,999</b>"},
+ {pre:"Never Miss ",w:"Price Alerts",sub:"Set your target price — we alert you when it drops",title:"Price Alerts",q:"Alert me below ₹11,499",img:"",icon:"bell",alt:"",item:"realme P4 Lite",meta:"Your target price is being watched",from:11499,head:"Alert status",
+  tiles:[["Amazon","#ff9900","Lowest checked now",11999,12999,true],["daamkitna","#5146d8","Your target price",11499,11499,false]],
+  note:"Prices checked 9 Dec 2026 — alert fires when a tracked price reaches your target.",save:"We alert you at <b>₹11,499</b>"}
 ];
-var wi=0, typedEl=$("typedWord"), subEl=$("typedSub"), dotsBox=$("stageDots");
+var wi=0, typedEl=$("typedWord"), prefixEl=$("typedPrefix"), subEl=$("typedSub"), dotsBox=$("stageDots");
 var heroPaused=false, heroTimer=null, typeTimer=null;
 SLIDES.forEach(function(_,i){ var d=document.createElement("i"); d.setAttribute("role","button"); d.setAttribute("aria-label","Show slide "+(i+1)); d.addEventListener("click",function(){ goSlide(i); }); dotsBox.appendChild(d); });
 function appIc(n,c){return '<span class="fc-app" style="background:'+c+'" title="'+esc(n)+'">'+esc(n[0])+'<i></i></span>';}
-var POSTER_BG=["linear-gradient(160deg,#efefff,#fbfbff)","linear-gradient(160deg,#fff1e8,#fffaf6)","linear-gradient(160deg,#e8f2ff,#f8fbff)","linear-gradient(160deg,#eef7ee,#fbfffa)","linear-gradient(160deg,#fff8e1,#fffdf4)","linear-gradient(160deg,#ffeef4,#fff9fb)","linear-gradient(160deg,#ece9ff,#fbfbff)","linear-gradient(160deg,#fff3d6,#fffcf2)","linear-gradient(160deg,#e6f7f1,#f8fffc)"];
+var POSTER_BG=["linear-gradient(160deg,#efefff,#fbfbff)","linear-gradient(160deg,#fff1e8,#fffaf6)","linear-gradient(160deg,#e8f2ff,#f8fbff)","linear-gradient(160deg,#eef7ee,#fbfffa)","linear-gradient(160deg,#fff8e1,#fffdf4)","linear-gradient(160deg,#ffeef4,#fff9fb)","linear-gradient(160deg,#ece9ff,#fbfbff)","linear-gradient(160deg,#fff3d6,#fffcf2)","linear-gradient(160deg,#e6f7f1,#f8fffc)","linear-gradient(160deg,#fff8e1,#fffdf4)"];
 function slideHTML(sc,idx){
   var apps=sc.tiles.map(function(t){return appIc(t[0],t[1]);}).join("");
-  var thumb=sc.img?'<img loading="'+(idx<2?'eager':'lazy')+'" decoding="async" src="'+sc.img+'" alt="'+esc(sc.alt)+'">'
+  var thumb=sc.icon==='lens'?'<span class="poster-gift"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8.5 13.5l2-2 1.5 1.5 2.5-3"/></svg></span>'
+    :sc.icon==='bell'?'<span class="poster-gift" style="background:linear-gradient(135deg,#008357,#0a8a5f);color:#fff"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 003.4 0"/></svg></span>'
+    :sc.img?'<img loading="'+(idx<2?'eager':'lazy')+'" decoding="async" src="'+sc.img+'" alt="'+esc(sc.alt)+'">'
     :sc.burger?'<span class="poster-gift" style="background:linear-gradient(135deg,#fff3d6,#ffe3ae);color:#b45309"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10a8 5.5 0 0116 0z" fill="#f5b84c"/><path d="M3.5 13.5c2 1.6 4-1.6 6 0s4-1.6 6 0 3.5 1.2 5 0" stroke="#0a8a5f"/><path d="M4 17.5h16a8 3.5 0 01-16 0z" fill="#f5b84c"/></svg></span>'
     :'<span class="poster-gift"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg></span>';
   var tiles=sc.tiles.map(function(t){
@@ -1276,6 +1281,7 @@ function scheduleNext(){
 }
 function showLogical(idx){
   wi=idx; setDots(idx);
+  if(prefixEl) prefixEl.textContent=SLIDES[idx].pre||"Compare & Find Best Prices for ";
   subEl.textContent=SLIDES[idx].sub;
   typeWord(SLIDES[idx].w);
   scheduleNext();
@@ -1543,7 +1549,7 @@ $("appModal").addEventListener("click",function(e){ if(e.target===this) closeMod
 
 /* Service worker — enables real home-screen install where the browser supports it */
 if("serviceWorker" in navigator){
-  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209f").catch(function(){}); };
+  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209g").catch(function(){}); };
   if(document.readyState==="complete"){ registerSW(); }
   else{ window.addEventListener("load",registerSW); }
 }
@@ -1679,8 +1685,8 @@ document.querySelectorAll(".gcard").forEach(function(card){
         document.getElementsByTagName('body')[0].appendChild(s);
       }());
 </script>
-<script src="/app-wiring.js?v=20261209f" defer></script>
-<script src="/sections.js?v=20261209f" defer></script>
+<script src="/app-wiring.js?v=20261209g" defer></script>
+<script src="/sections.js?v=20261209g" defer></script>
 
 <style id="hero-poster-carousel">
 /* BuyHatke ad-style: full-width poster slides sliding horizontally */
