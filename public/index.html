@@ -640,7 +640,7 @@ footer .fbrand .mark{width:28px;height:28px}
 <footer class="megafoot">
   <div class="wrap">
     <p class="mf-about">Price history &amp; price tracker for Amazon, Flipkart and more. <b>daamkitna</b> tracks prices across Amazon, Flipkart, Myntra, Ajio and many more stores, so you can see whether today’s price is a genuine deal or an inflated discount.</p>
-    <p class="mf-about">Set price drop alerts, compare prices across stores, and let coupons and gift card offers lower the price further. <b>Affiliate disclosure:</b> when you buy through a link on daamkitna, the store may pay us a small commission. It never changes the price you pay.</p>
+    <p class="mf-about">Set price drop alerts, compare prices across stores, and let coupons and gift card offers lower the price further.</p>
     <div class="mf-stores" aria-label="Supported stores">
       <span class="slogo slogo--amazon"><span class="slogo-txt">amazon</span><i class="amz-smile"></i></span>
       <span class="slogo slogo--flipkart"><span class="slogo-txt">Flipkart <b>✦</b></span></span>
@@ -1458,7 +1458,7 @@ function renderReport(p){
   html+='<div class="alert-box"><b style="font-family:Sora,sans-serif">Set a price drop alert</b><div style="color:var(--ink2);font-size:.92rem;margin-top:3px">Current lowest is <b>'+money(low)+'</b>. Tell us your target — when any store drops to it, this product gets flagged for you.</div>'
     +'<form id="alertForm"><input type="number" id="alertTarget" min="1" placeholder="Your target price, e.g. '+Math.max(1,Math.round(low*0.9))+'" aria-label="Target price" /><button class="btn btn-main" type="submit" style="min-height:3rem;padding:12px 20px">Set Alert</button></form>'
     +'<div class="alert-ok" id="alertOk"></div></div>';
-  html+='<p class="hint" style="text-align:left">Sample prices — confirm the final price on the store page. daamkitna may earn an affiliate commission at no extra cost to you.</p>';
+  html+='<p class="hint" style="text-align:left">Sample prices — confirm the final price on the store page.</p>';
   html+='</div></div>';
   var rep=$("report"); rep.innerHTML=html; rep.classList.add("show");
   rep.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
