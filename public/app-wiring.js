@@ -82,6 +82,7 @@ window.dkDashboard=async()=>{let me;try{me=await api('/api/me');}catch(e){dkLogi
  <div><b>${me.coins_confirmed}</b>daamkitna Coins</div>
  <div><b>${me.wishlist.length}</b>Onelist ♥</div><div><b>${me.alerts.length}</b>Price Alerts 🔔</div></div>
  <button class="dk-btn" onclick="dkRefer()">Refer &amp; Win</button>
+ <p style="margin-top:10px"><a class="dk-btn dk-ghost" style="display:block;text-decoration:none;text-align:center" href="/set-price-alert#my-alerts">🔔 My Price Alerts</a></p>
  <p style="margin-top:10px"><button class="dk-btn dk-ghost" onclick="dkSupport()">Support</button></p>
  ${me.is_admin?'<p style="margin-top:10px"><button class="dk-btn dk-ghost" onclick="dkAdmin()">Owner Dashboard</button></p>':''}
  <p style="margin-top:10px"><button class="dk-btn dk-ghost" onclick="dkLogout()">Logout</button></p>`);};
@@ -112,8 +113,7 @@ window.dkProduct=async(id)=>{const p=await api('/api/products/'+id);
  <h3>Price History</h3><p>Now: <b>${money(p.price_now)}</b> · Last month: <b>${p.price_last_month?money(p.price_last_month):'tracking started 9 Dec 2026'}</b></p>
  <p><button class="dk-btn" onclick="dkAlert('${p.id}')">🔔 Price Drop Alert</button></p>
  <p style="margin-top:10px"><button class="dk-btn dk-ghost" onclick="dkWish('${p.id}')">♥ Add to Onelist</button></p>`);};
-window.dkAlert=async id=>{try{await api('/api/me');const d=await api('/api/alerts/'+id,{method:'POST',body:'{}'});toast(d.message);}
- catch(e){dkLogin();}};
+window.dkAlert=id=>{location.href='/set-price-alert?product='+encodeURIComponent(id);};
 window.dkWish=async id=>{try{await api('/api/me');await api('/api/wishlist/'+id,{method:'POST',body:'{}'});toast('Added to your Onelist ♥');}
  catch(e){dkLogin();}};
 

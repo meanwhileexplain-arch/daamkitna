@@ -161,7 +161,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
 .store-strip span:not(.slogo):not(.slogo-txt){border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.85rem;color:var(--ink2)}
 </style>
 
-<link rel="stylesheet" href="/polish.css?v=20261209g">
+<link rel="stylesheet" href="/polish.css?v=20261209h">
 </head>
 <body>
 
@@ -692,6 +692,7 @@ footer .fbrand .mark{width:28px;height:28px}
     <button type="button" class="dl-row" data-expand="alertSub"><span class="lft">Alerts</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="dl-sub" id="alertSub" hidden>
       <a href="/set-price-alert" class="drawer-link">Set a Price Drop Alert</a>
+      <a href="/set-price-alert#my-alerts" class="drawer-link">My Alerts</a>
     </div>
     <a href="/refer-and-win" class="drawer-link">Refer &amp; Win</a>
     <a href="/onelist" class="drawer-link"><span class="lft"><svg width="20" height="20" viewBox="0 0 24 24" fill="#5146d8" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,1)"/></svg>Onelist</span></a>
@@ -1090,6 +1091,13 @@ footer .slogo{min-width:78px}
 @keyframes dotprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .fc-tile .fc-best-tag{position:absolute;top:-9px;right:12px;background:#0a8a5f;color:#fff;font-size:.62rem;font-weight:900;letter-spacing:.06em;padding:2px 8px;border-radius:99px}
 .fc-tile{position:relative}
+.fc-notif{background:#1c1c22;border-radius:18px;padding:9px;margin-top:10px;text-align:left}
+.fc-notif-in{background:rgba(255,255,255,.95);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.fc-notif-logo{width:34px;height:34px;flex:none;border-radius:9px;background:#5146d8;color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px;position:relative}
+.fc-notif-logo b{position:absolute;top:2px;right:4px;width:6px;height:6px;border-radius:50%;background:#ffd23e}
+.fc-notif-in small{color:#6b7280;font-weight:700;letter-spacing:.04em;font-size:.62rem}
+.fc-notif-in p{margin:1px 0 0;color:#111827;font-size:.8rem;line-height:1.35}
+.fc-bell-on{display:inline-flex;align-items:center;gap:5px;background:#e7f7ef;color:#046c46;font-weight:900;font-size:.68rem;border-radius:99px;padding:3px 9px}
 .fc-graph{width:100%;height:auto;display:block}
 @media(max-width:560px){.stage{min-height:560px}.fc-item img{width:68px;height:60px}.fc-head b{font-size:1.08rem}.fc-app{width:32px;height:32px}}
 </style>
@@ -1210,9 +1218,9 @@ var SLIDES=[
  {pre:"Buy Right with ",w:"Price History",sub:"See how a price moved & buy at the right time",title:"Price History Graph",q:"realme P4 Lite price history",img:"/img/inline-16e3842f83.webp",alt:"realme P4 Lite smartphone",item:"realme P4 Lite",meta:"Lowest checked price clearly marked",from:11999,head:"Price graph",graph:true,
   tiles:[["Amazon","#ff9900","Lowest checked",11999,12999,true],["Flipkart","#2874f0","Checked price",12999,12999,false]],
   note:"Sample graph — tracked history starts 9 Dec 2026 and grows with every check.",save:"Lowest checked <b>₹11,999</b>"},
- {pre:"Never Miss ",w:"Price Alerts",sub:"Set your target price — we alert you when it drops",title:"Price Alerts",q:"Alert me below ₹11,499",img:"",icon:"bell",alt:"",item:"realme P4 Lite",meta:"Your target price is being watched",from:11499,head:"Alert status",
+ {pre:"Never Miss ",w:"Price Alerts",sub:"Set your target price — we alert you when it drops",title:"Price Alerts",q:"Alert me below ₹11,499",img:"/img/inline-16e3842f83.webp",alert:true,alt:"",item:"realme P4 Lite",meta:"Your target price is being watched",from:11499,head:"Alert status",
   tiles:[["Amazon","#ff9900","Lowest checked now",11999,12999,true],["daamkitna","#5146d8","Your target price",11499,11499,false]],
-  note:"Prices checked 9 Dec 2026 — alert fires when a tracked price reaches your target.",save:"We alert you at <b>₹11,499</b>"}
+  note:"Preview — real alert comes by email when a tracked price reaches your target. Prices checked 9 Dec 2026.",save:"We alert you at <b>₹11,499</b>"}
 ];
 var wi=0, typedEl=$("typedWord"), prefixEl=$("typedPrefix"), subEl=$("typedSub"), dotsBox=$("stageDots");
 var heroPaused=false, heroTimer=null, typeTimer=null;
@@ -1242,7 +1250,8 @@ function slideHTML(sc,idx){
     +'<div class="fc-item">'+thumb
     +'<div class="fc-iname"><b>'+(sc.veg?'<span class="fc-veg"><i></i></span>':'')+esc(sc.item)+'</b><small>'+esc(sc.meta)+'</small></div>'
     +'<div class="fc-from"><small>from</small><b>'+money(sc.from)+'</b></div></div>'
-    +'<div class="fc-coupon-head">'+esc(sc.head)+'</div>'+graph+tiles
+    +'<div class="fc-coupon-head">'+esc(sc.head)+(sc.alert?' <span class="fc-bell-on">● Alert ON</span>':'')+'</div>'+graph+tiles
+    +(sc.alert?'<div class="fc-notif"><div class="fc-notif-in"><span class="fc-notif-logo">d<b></b></span><div><small>DAAMKITNA · now</small><p><b>Price dropped!</b> realme P4 Lite <b>₹12,999 → ₹11,999</b></p></div></div></div>':'')
     +'<p class="fc-sample">'+esc(sc.note)+'</p>'
     +'</div>'
     +'<div class="poster-save">'+sc.save+'</div>'
@@ -1549,7 +1558,7 @@ $("appModal").addEventListener("click",function(e){ if(e.target===this) closeMod
 
 /* Service worker — enables real home-screen install where the browser supports it */
 if("serviceWorker" in navigator){
-  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209g").catch(function(){}); };
+  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209h").catch(function(){}); };
   if(document.readyState==="complete"){ registerSW(); }
   else{ window.addEventListener("load",registerSW); }
 }
@@ -1685,8 +1694,8 @@ document.querySelectorAll(".gcard").forEach(function(card){
         document.getElementsByTagName('body')[0].appendChild(s);
       }());
 </script>
-<script src="/app-wiring.js?v=20261209g" defer></script>
-<script src="/sections.js?v=20261209g" defer></script>
+<script src="/app-wiring.js?v=20261209h" defer></script>
+<script src="/sections.js?v=20261209h" defer></script>
 
 <style id="hero-poster-carousel">
 /* BuyHatke ad-style: full-width poster slides sliding horizontally */

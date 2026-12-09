@@ -15,7 +15,33 @@ const st=document.createElement('style');st.textContent=`
 .dk-t .chip.on{background:#5146d8;color:#fff}
 .dk-t .pcard{border:1px solid #e6e8f2;border-radius:18px;padding:16px;margin:12px 0;display:flex;gap:16px;align-items:center}
 .dk-t .pcard img{width:84px;height:84px;object-fit:contain;background:#fafaff;border-radius:12px}
-.dk-t .del{background:none;border:0;color:#d33;font-size:1.2rem;cursor:pointer}`;
+.dk-t .del{background:none;border:0;color:#d33;font-size:1.2rem;cursor:pointer}
+.dk-al-card{border:1px solid #e7e4ff;background:#fbfaff;border-radius:20px;padding:18px;margin:14px 0}
+.dk-al-prod{display:flex;gap:14px;align-items:center}
+.dk-al-prod img{width:92px;height:92px;object-fit:contain;background:#fff;border:1px solid #eee;border-radius:16px}
+.dk-al-now{font-size:1.55rem;font-weight:900;color:#171238}
+.dk-al-store{display:inline-block;background:#efefff;color:#5146d8;font-weight:800;font-size:.78rem;border-radius:99px;padding:3px 10px}
+.dk-al-slider{width:100%;accent-color:#5146d8;height:34px;margin:4px 0 0}
+.dk-al-scale{display:flex;justify-content:space-between;color:#7a7f9c;font-size:.8rem;font-weight:700}
+.dk-al-target{font-size:1.7rem;font-weight:900;color:#008357}
+.dk-al-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}
+.dk-al-switch{position:relative;width:58px;height:32px;flex:none;border:0;border-radius:99px;background:#cfd3ea;cursor:pointer;transition:.2s}
+.dk-al-switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dk-al-switch.on{background:#008357}.dk-al-switch.on i{left:29px}
+.dk-al-set{width:100%;background:#5146d8;color:#fff;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer}
+.dk-al-set:disabled{background:#b9bce0;cursor:default}
+.dk-al-ok{display:none;background:#e7f7ef;border:1px solid #bfe8d2;color:#046c46;border-radius:16px;padding:16px;margin:14px 0;font-weight:800}
+.dk-al-ok.show{display:block}
+.dk-al-login{background:#fff8e1;border:1px solid #ffe3ae;border-radius:16px;padding:16px;margin:14px 0}
+.dk-notif{background:#1c1c22;border-radius:22px;padding:12px;margin:14px 0}
+.dk-notif-in{background:rgba(255,255,255,.94);border-radius:18px;padding:12px 14px;display:flex;gap:11px;align-items:flex-start}
+.dk-notif-logo{width:38px;height:38px;flex:none;border-radius:10px;background:#5146d8;color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px;position:relative}
+.dk-notif-logo b{position:absolute;top:2px;right:5px;width:7px;height:7px;border-radius:50%;background:#ffd23e}
+.dk-notif-in small{color:#6b7280;font-weight:700;letter-spacing:.04em}
+.dk-notif-in p{margin:2px 0 0;color:#111827;font-size:.94rem;line-height:1.4}
+.dk-al-mine{display:flex;gap:12px;align-items:center;border:1px solid #e6e8f2;border-radius:16px;padding:12px;margin:10px 0}
+.dk-al-mine img{width:56px;height:56px;object-fit:contain;background:#fafaff;border-radius:10px}
+.dk-al-del{margin-left:auto;background:#fff;border:1.5px solid #f0c4c4;color:#d33;border-radius:99px;padding:8px 14px;font-weight:800;cursor:pointer;flex:none}`;
 document.head.appendChild(st);box.classList.add('dk-t');
 const api=async(u,o={})=>{const r=await fetch(u,{headers:{'Content-Type':'application/json'},...o});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong'),{status:r.status});return j;};
@@ -80,23 +106,84 @@ if(tool==='price-history-lens'){
 
 if(tool==='set-price-alert'){
  box.innerHTML='<p>Loading products…</p>';
- api('/api/products').then(j=>{
+ (async()=>{
+  const j=await api('/api/products');
+  let me=null;try{me=await api('/api/me');}catch(e){}
   const pre=new URLSearchParams(location.search).get('product');
-  box.innerHTML=`<h2>Set a price drop alert</h2>
-  <p class="muted">Pick a product and your target price. Login with email OTP on the homepage first — alerts are saved to your account and we email you when our checked price drops to your target.</p>
-  <form id="dkAlertForm"><select name="product" required>
-   ${j.products.map(p=>`<option value="${p.id}" ${p.id===pre?'selected':''}>${esc(p.name)} — now ${money(p.lowest)}</option>`).join('')}</select>
-  <input name="target" type="number" min="1" placeholder="Target price ₹" required>
-  <button class="btn" type="submit">Set Price Drop Alert</button>
-  <a class="btn ghost" href="/">Login on Homepage</a></form><p class="msg" id="dkAlertMsg"></p>`;
-  box.querySelector('#dkAlertForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
-   const msg=box.querySelector('#dkAlertMsg');
-   try{const r=await api('/api/alerts/'+f.get('product'),{method:'POST',
-     body:JSON.stringify({target_price:parseInt(f.get('target'))})});
-    msg.textContent=r.message||'Alert set!';}
-   catch(err){msg.style.color='#d33';
-    msg.innerHTML=err.status===401?'Please login first with email OTP on the <a href="/">homepage</a>, then come back and set the alert.':esc(err.message);}};
- }).catch(e=>box.innerHTML='<p>'+esc(e.message)+'</p>');
+  let cur=j.products.find(p=>p.id===pre)||j.products[0];
+  let bell=true;
+  const round5=n=>Math.max(1,Math.round(n/5)*5);
+  let target=round5(cur.lowest*0.95);
+  const bellSvg='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-4px"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 003.4 0"/></svg>';
+  function mineHtml(){
+   if(!me)return `<div class="dk-al-login"><b>Login to save your alerts</b>
+    <p class="muted" style="margin:6px 0 10px">Alerts are saved to your account and we email you when our checked price drops to your target. Login is free with email OTP — no password, no card.</p>
+    <a class="btn" href="/">Login on Homepage</a></div>`;
+   const mine=(me.alerts||[]).map(a=>({a,p:j.products.find(x=>x.id===a.product_id)})).filter(x=>x.p);
+   return `<h3>My alerts ${bellSvg}</h3>`+(mine.length?mine.map(({a,p})=>`
+    <div class="dk-al-mine"><img src="${p.img}" alt=""><div><b>${esc(p.name)}</b><br>
+    Now <b>${money(p.lowest)}</b> · Alert at <b style="color:#008357">${a.target_price?money(a.target_price):'any drop'}</b><br>
+    <small class="muted">${a.target_price&&p.lowest<=a.target_price?'Target reached — check the store price now!':'Watching — we will email you at your target.'}</small></div>
+    <button class="dk-al-del" data-del-alert="${p.id}">Delete</button></div>`).join('')
+    :'<p class="muted">No alerts yet. Set your first one above — it takes 10 seconds.</p>');
+  }
+  function render(msg){
+   const lo=round5(cur.lowest*0.5),hi=cur.lowest;
+   if(target>hi)target=round5(hi*0.95);if(target<lo)target=lo;
+   const store=(cur.stores&&cur.stores[0])?cur.stores[0].store:'';
+   box.innerHTML=`<p class="muted">${bellSvg} Set your target price — we watch the checked price and email you the moment it drops to your target. Free, no subscription.</p>
+   <label><b>Choose a product</b></label>
+   <select id="dkAlProduct">${j.products.map(p=>`<option value="${p.id}" ${p.id===cur.id?'selected':''}>${esc(p.name)} — now ${money(p.lowest)}</option>`).join('')}</select>
+   <div class="dk-al-card">
+    <div class="dk-al-prod"><img src="${cur.img}" alt="${esc(cur.name)}">
+     <div><b>${esc(cur.name)}</b><br><span class="dk-al-now">${money(cur.lowest)}</span>
+     ${store?`<span class="dk-al-store">Lowest at ${esc(store)}</span>`:''}<br>
+     <small class="muted">Checked 9 Dec 2026 · confirm final price on the store page</small></div></div>
+    <div class="dk-al-row" style="margin-bottom:2px"><b>Alert me at</b><span class="dk-al-target" id="dkAlTarget">${money(target)}</span></div>
+    <input type="range" class="dk-al-slider" id="dkAlSlider" min="${lo}" max="${hi}" step="5" value="${target}" aria-label="Target price">
+    <div class="dk-al-scale"><span>${money(lo)}</span><span id="dkAlSave">You save ${money(cur.lowest-target)} vs today</span><span>${money(hi)}</span></div>
+    <div class="dk-al-row"><span><b>${bellSvg} Price-drop alert</b><br><small class="muted">${bell?'On — email when price hits your target':'Off — turn on to set an alert'}</small></span>
+     <button type="button" class="dk-al-switch${bell?' on':''}" id="dkAlBell" role="switch" aria-checked="${bell}" aria-label="Price drop alert toggle"><i></i></button></div>
+    <button class="dk-al-set" id="dkAlSet" ${bell?'':'disabled'}>${bellSvg} Set Alert at ${money(target)}</button>
+    <div class="dk-al-ok${msg?' show':''}" id="dkAlOk">${msg?esc(msg):''}</div>
+   </div>
+   <h3>How your alert will look</h3>
+   <div class="dk-notif"><div class="dk-notif-in">
+    <span class="dk-notif-logo">d<b></b></span>
+    <div><small>DAAMKITNA · now</small>
+    <p><b>Price dropped!</b> ${esc(cur.name)} is now <b>${money(target)}</b> (was ${money(cur.lowest)}). Tap to buy at the lowest price.</p></div>
+   </div></div>
+   <p class="muted">Preview only — the real email comes when our checked price actually reaches your target. We never send fake drop alerts.</p>
+   <div id="my-alerts">${mineHtml()}</div>`;
+   box.querySelector('#dkAlProduct').onchange=e=>{cur=j.products.find(p=>p.id===e.target.value);
+    target=round5(cur.lowest*0.95);render();};
+   const slider=box.querySelector('#dkAlSlider');
+   slider.oninput=()=>{target=+slider.value;
+    box.querySelector('#dkAlTarget').textContent=money(target);
+    box.querySelector('#dkAlSave').textContent='You save '+money(cur.lowest-target)+' vs today';
+    box.querySelector('#dkAlSet').innerHTML=bellSvg+' Set Alert at '+money(target);};
+   box.querySelector('#dkAlBell').onclick=()=>{bell=!bell;render();};
+   box.querySelector('#dkAlSet').onclick=async()=>{
+    const ok=box.querySelector('#dkAlOk');
+    if(!me){ok.className='dk-al-ok show';ok.style.background='#fff8e1';ok.style.borderColor='#ffe3ae';ok.style.color='#7a5b00';
+     ok.innerHTML='Almost there — <a href="/">login free with email OTP</a> first, then tap Set Alert again. Your target: <b>'+money(target)+'</b>.';
+     ok.scrollIntoView({behavior:'smooth',block:'center'});return;}
+    try{const r=await api('/api/alerts/'+cur.id,{method:'POST',body:JSON.stringify({target_price:target})});
+     me.alerts=(me.alerts||[]).filter(a=>a.product_id!==cur.id);
+     me.alerts.push({product_id:cur.id,target_price:target});
+     render('✅ Alert set! We will email you when '+cur.name+' drops to '+money(target)+' (now '+money(cur.lowest)+').');
+     box.querySelector('#dkAlOk').scrollIntoView({behavior:'smooth',block:'center'});
+    }catch(err){ok.className='dk-al-ok show';ok.style.background='#fdecec';ok.style.borderColor='#f5c2c2';ok.style.color='#a11';
+     ok.textContent=err.status===401?'Please login first with email OTP on the homepage, then set the alert.':err.message;}
+   };
+   box.querySelectorAll('[data-del-alert]').forEach(b=>b.onclick=async()=>{
+    try{await api('/api/alerts/'+b.dataset.delAlert,{method:'DELETE'});
+     me.alerts=me.alerts.filter(a=>a.product_id!==b.dataset.delAlert);render('Alert removed.');}
+    catch(err){alert(err.message);}});
+  }
+  render();
+  if(location.hash==='#my-alerts')setTimeout(()=>{const el=document.getElementById('my-alerts');if(el)el.scrollIntoView({behavior:'smooth'});},300);
+ })().catch(e=>box.innerHTML='<p>'+esc(e.message)+'</p>');
 }
 
 if(tool==='onelist'){

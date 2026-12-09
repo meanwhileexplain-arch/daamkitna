@@ -35,7 +35,7 @@ app.use(express.static(path.join(__dirname, 'public'),{setHeaders:(res,p)=>{
 // ---------- Catalogue: only prices actually checked on 9 Dec 2026 ----------
 const CHECKED = '2026-12-09';
 const PRODUCTS = [
-  { id:'realme-p4-lite', name:'realme P4 Lite (4GB + 64GB)', cat:'Smartphones', img:'/img/realme.jpg',
+  { id:'realme-p4-lite', name:'realme P4 Lite (4GB + 64GB)', cat:'Smartphones', img:'/img/inline-16e3842f83.webp',
     stores:[['Amazon',11999],['Flipkart',12999]] },
   { id:'realme-p4-lite-5g', name:'realme P4 Lite 5G (4GB + 64GB)', cat:'Smartphones', img:'/img/realme5g.jpg',
     stores:[['Amazon',15399],['Flipkart',16499]] },
@@ -316,6 +316,11 @@ app.post('/api/alerts/:id',needAuth,async(req,res)=>{
     mem.alerts.push({user_id:req.user.id,product_id:req.params.id,target_price:target});}
   res.json({ok:true,message:'Price-drop alert set. We will email you when our checked price drops.'});
 });
+app.delete('/api/alerts/:id',needAuth,async(req,res)=>{
+  if(pool)await q(`DELETE FROM alerts WHERE user_id=$1 AND product_id=$2`,[req.user.id,req.params.id]);
+  else mem.alerts=mem.alerts.filter(a=>!(a.user_id===req.user.id&&a.product_id===req.params.id));
+  res.json({ok:true,message:'Alert removed.'});
+});
 app.get('/api/reviews',async(req,res)=>{
   if(pool){const r=await q(`SELECT id,name,stars,text,created_at FROM reviews ORDER BY id DESC LIMIT 50`);
     return res.json({reviews:r});}
@@ -505,13 +510,13 @@ d.getElementsByTagName(t)[0].parentNode.appendChild(s);}(document,'script'));</s
 for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
   app.get('/'+slug,(req,res)=>{
     let extra='';
-    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js" defer></script>';
+    if(slug==='cheap-flights')extra='<div id="dkTool" data-tool="compare-search" data-kind="flights"></div><script src="/tools.js?v=20261209h" defer></script>';
     else if(slug==='gift-cards')extra=['Amazon','Flipkart','Myntra','Meesho','Zomato','Swiggy','Blinkit','MakeMyTrip'].map(s=>
       `<div class="card"><b>${s} Gift Card</b> — <a href="${storeUrl(s,'gift card')}" rel="nofollow sponsored noopener">Check on ${s} →</a></div>`).join('')
       +'<p>Any discount or cashback is confirmed on the store page. We do not list unverified offers.</p>';
     else if(['compare-hotels','compare-grocery','compare-food','compare-cabs'].includes(slug)){
       const kind=slug.replace('compare-','');
-      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js" defer></script>';
+      extra='<div id="dkTool" data-tool="compare-search" data-kind="'+kind+'"></div><script src="/tools.js?v=20261209h" defer></script>';
     }
 
     const pCard=p=>`<div class="card" data-off="${offPct(p)??0}"><img src="${p.img}" alt="${p.name}" style="width:84px;height:84px;object-fit:contain;vertical-align:middle">
@@ -520,7 +525,7 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
       <br><small>Lowest at ${p.stores.slice().sort((a,b)=>a[1]-b[1])[0][0]} · checked 9 Dec 2026 · confirm final price on store page</small></div>`;
     if(slug==='deals')extra=`<div id="dkTool" data-tool="deals-filter"></div>`
       +PRODUCTS.slice().sort((a,b)=>(offPct(b)??0)-(offPct(a)??0)).map(pCard).join('')
-      +'<script src="/tools.js" defer></script>';
+      +'<script src="/tools.js?v=20261209h" defer></script>';
     else if(slug==='compare-products')extra=`<form action="/compare-products" method="get">
       <input name="q" placeholder="Search products, e.g. Tshirt" value="${(req.query.q||'').replace(/"/g,'&quot;')}"
        style="width:100%;box-sizing:border-box;border:1.5px solid #dfe3f2;border-radius:14px;padding:14px;font:inherit">
@@ -528,10 +533,10 @@ for(const [slug,[title,desc]] of Object.entries(SEO_PAGES)){
       +PRODUCTS.filter(p=>!req.query.q||(p.name+' '+p.cat).toLowerCase().replace(/[^a-z0-9]/g,'').includes(String(req.query.q).toLowerCase().replace(/[^a-z0-9]/g,'')))
         .sort((a,b)=>lowest(a)-lowest(b)).map(pCard).join('')
       +'<p>Prices checked 9 Dec 2026, lowest first. Confirm the final price on the store page.</p>';
-    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js" defer></script>';
-    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js" defer></script>';
-    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js" defer></script>';
-    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js" defer></script>';
+    else if(slug==='spend-lens')extra='<div id="dkTool" data-tool="spend-lens"></div><script src="/tools.js?v=20261209h" defer></script>';
+    else if(slug==='price-history-lens')extra='<div id="dkTool" data-tool="price-history-lens"></div><script src="/tools.js?v=20261209h" defer></script>';
+    else if(slug==='set-price-alert')extra='<div id="dkTool" data-tool="set-price-alert"></div><script src="/tools.js?v=20261209h" defer></script>';
+    else if(slug==='onelist')extra='<div id="dkTool" data-tool="onelist"></div><script src="/tools.js?v=20261209h" defer></script>';
     else if(slug==='refer-and-win')extra=`<div class="card"><b>100 Coins</b> when your friend joins with email OTP.</div>
       <div class="card"><b>Bonus Coins</b> when your friend's first purchase through a daamkitna store link is confirmed by store commission.</div>
       <p>Coins will be redeemable for gift vouchers once the rewards programme launches and earnings allow. Coins have no cash value today. <a href="/">Login to get your invite link →</a></p>`;
