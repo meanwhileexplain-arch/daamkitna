@@ -1,4 +1,4 @@
-const CACHE = 'daamkitna-v2-20261210f';
+const CACHE = 'daamkitna-v2-20261210h';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'])).then(() => self.skipWaiting()));
 });

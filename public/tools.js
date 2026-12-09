@@ -219,12 +219,14 @@ if(tool==='onelist'){
 }
 
 if(tool==='compare-search'){
+ const logoSlug={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Meesho:'meesho',Zomato:'zomato',Swiggy:'swiggy',Blinkit:'blinkit',MakeMyTrip:'makemytrip',Goibibo:'goibibo'};
+ const logoFor=n=>{const k=Object.keys(logoSlug).find(x=>n.startsWith(x));return k?`<img src="/img/logos/${logoSlug[k]}.png" alt="${k} logo" width="30" height="30" loading="lazy" style="width:30px;height:30px;object-fit:contain;border-radius:8px;background:#fff;vertical-align:middle;margin-right:8px" onerror="this.remove()">`:''};
  const kind=box.dataset.kind||'products';
  const stores={
   flights:[['MakeMyTrip','https://www.makemytrip.com/flights/'],['Goibibo','https://www.goibibo.com/flights/'],['Cleartrip','https://www.cleartrip.com/flights'],['EaseMyTrip','https://www.easemytrip.com/flights.html'],['Ixigo','https://www.ixigo.com/flights'],['Yatra','https://www.yatra.com/flights']],
   hotels:[['MakeMyTrip Hotels','https://www.makemytrip.com/hotels/'],['Goibibo Hotels','https://www.goibibo.com/hotels/'],['Booking.com','https://www.booking.com/'],['Agoda','https://www.agoda.com/'],['OYO','https://www.oyorooms.com/'],['Yatra Hotels','https://www.yatra.com/hotels']],
   grocery:[['Blinkit','https://blinkit.com/'],['BigBasket','https://www.bigbasket.com/'],['Zepto','https://www.zeptonow.com/'],['Swiggy Instamart','https://www.swiggy.com/instamart'],['JioMart','https://www.jiomart.com/'],['Amazon Fresh','https://www.amazon.in/alm/storefront']],
-  food:[['Zomato','https://www.zomato.com/'],['Swiggy','https://www.swiggy.com/'],['magicpin','https://magicpin.in/'],['Eatsure','https://www.eatsure.com/']],
+  food:[['Zomato','https://www.zomato.com/'],['Swiggy','https://www.swiggy.com/'],["Domino's",'https://www.dominos.co.in/menu'],['magicpin','https://magicpin.in/'],['Eatsure','https://www.eatsure.com/']],
   cabs:[['Uber','https://www.uber.com/in/en/'],['Ola','https://www.olacabs.com/'],['Rapido','https://www.rapido.bike/']],
  }[kind]||[];
  const ph={flights:'From city → To city, e.g. Mumbai to Delhi',hotels:'City or hotel name, e.g. Goa',
@@ -233,11 +235,11 @@ if(tool==='compare-search'){
  box.innerHTML=`<h2>Compare ${esc(kind)}</h2>
  <p class="muted">Platforms below open lowest-first once live prices connect. Until then, search and open each app to compare the final price before you pay — we do not list unverified fares or prices. Any sample shown on the homepage is labelled sample.</p>
  <input id="dkCmpQ" placeholder="${ph}">
- <div id="dkCmpLinks">${stores.map(([n,u])=>`<div class="card"><a href="${u}" target="_blank" rel="nofollow sponsored noopener">Search on ${n} →</a></div>`).join('')}</div>`;
+ <div id="dkCmpLinks">${stores.map(([n,u])=>`<div class="card">${logoFor(n)}<a href="${u}" target="_blank" rel="nofollow sponsored noopener">Search on ${n} →</a></div>`).join('')}</div>`;
  const inp=box.querySelector('#dkCmpQ');
  inp.oninput=()=>{const q=encodeURIComponent(inp.value.trim());
   box.querySelector('#dkCmpLinks').innerHTML=stores.map(([n,u])=>
-   `<div class="card"><a href="${u}${q&&kind!=='cabs'?(u.includes('?')?'&':'?')+'q='+q:''}" target="_blank" rel="nofollow sponsored noopener">Search ${inp.value.trim()?'"'+esc(inp.value.trim())+'" ':''}on ${n} →</a></div>`).join('');};
+   `<div class="card">${logoFor(n)}<a href="${u}${q&&kind!=='cabs'?(u.includes('?')?'&':'?')+'q='+q:''}" target="_blank" rel="nofollow sponsored noopener">Search ${inp.value.trim()?'"'+esc(inp.value.trim())+'" ':''}on ${n} →</a></div>`).join('');};
 }
 
 if(tool==='deals-filter'){

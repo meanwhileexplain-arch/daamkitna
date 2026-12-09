@@ -34,16 +34,45 @@ wrap.addEventListener('click',e=>{if(e.target===wrap)dkClose();});
 async function api(u,o={}){const r=await fetch(u,{headers:{'Content-Type':'application/json'},...o});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong');return d;}
 
-window.dkLogin=function(){open(`<div class="dk-avatar">👤</div><h2>Login to Continue</h2>
-<p class="dk-note">Sync your rewards, price alerts, Onelist and history across devices.</p>
-<button class="dk-gbtn" onclick="dkGoogle()"><span style="color:#4285F4;font-weight:900">G</span> Continue with Google</button>
-<p class="dk-note">— Or —</p><p style="font-weight:700">Continue via OTP Verification</p>
+const G_LOGO='<svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+let dkAuthCfg=null;
+async function dkCfg(){if(dkAuthCfg)return dkAuthCfg;
+ try{dkAuthCfg=await (await fetch('/api/auth/config')).json();}catch(e){dkAuthCfg={google:false};}
+ return dkAuthCfg;}
+window.dkLogin=async function(){const cfg=await dkCfg();
+ open(`<div class="dk-avatar">👤</div><h2>Login to Continue</h2>
+<p class="dk-note">Choose your Google account — one tap, no password, no OTP, no form. Sync rewards, price alerts, Onelist and history across devices.</p>
+<button class="dk-gbtn" id="dkGoogleBtn" style="display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;font-size:17px">${G_LOGO} Continue with Google</button>
+<div id="dkGoogleNote">${cfg.google?'':'<p class="dk-note" style="background:#fff8e1;border:1px solid #ffe3ae;border-radius:12px;padding:10px 12px">Google login is being set up — it will switch on as soon as the Google client is connected. Till then, login with email OTP below (free, 1 minute).</p>'}</div>
+<div style="display:flex;align-items:center;gap:12px;margin:18px 0 6px"><span style="flex:1;height:1px;background:#e3e3ee"></span><span class="dk-note" style="margin:0">or continue via OTP Verification</span><span style="flex:1;height:1px;background:#e3e3ee"></span></div>
 <input class="dk-in" id="dkEmail" type="email" placeholder="Enter Email">
 <button class="dk-btn" onclick="dkOtp()">Send OTP</button>
 <div id="dkOtpBox" style="display:none"><input class="dk-in" id="dkCode" inputmode="numeric" placeholder="6-digit code">
-<button class="dk-btn" onclick="dkVerify()">Verify &amp; Login</button></div>`);};
-window.dkGoogle=async()=>{const r=await fetch('/api/auth/google');
- if(r.status===501){toast((await r.json()).error);}else location.href='/api/auth/google';};
+<button class="dk-btn" onclick="dkVerify()">Verify &amp; Login</button></div>
+<p class="dk-note">Free forever · No subscription · We never ask for your OTP, password or card.</p>`);
+ const gb=$('dkGoogleBtn');if(gb)gb.onclick=dkGoogle;
+ if(cfg.google&&cfg.client_id)dkInitGis(cfg.client_id);};
+function dkInitGis(clientId){
+ const start=()=>{try{
+  google.accounts.id.initialize({client_id:clientId,callback:dkGoogleCredential,auto_select:false});
+  google.accounts.id.prompt(); // One Tap account chooser
+ }catch(e){}};
+ if(window.google&&google.accounts&&google.accounts.id)return start();
+ const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';
+ sc.async=true;sc.onload=start;document.head.appendChild(sc);}
+window.dkGoogleCredential=async(resp)=>{try{
+  const ref=new URLSearchParams(location.search).get('ref');
+  await api('/api/auth/google/onetap',{method:'POST',
+   body:JSON.stringify({credential:resp.credential,ref})});
+  toast('Welcome to daamkitna!');dkDashboard();
+ }catch(e){toast(e.message||'Google login failed — use email OTP');}};
+window.dkGoogle=async()=>{const cfg=await dkCfg();
+ if(!cfg.google){const n=$('dkGoogleNote');
+  if(n)n.innerHTML='<p class="dk-note" style="background:#fff8e1;border:1px solid #ffe3ae;border-radius:12px;padding:10px 12px">Google login setup is pending from our side — no fake login. Use email OTP below, it takes 1 minute.</p>';
+  toast('Google login is being set up — use email OTP for now');return;}
+ if(window.google&&google.accounts&&google.accounts.id){
+  try{google.accounts.id.prompt();return;}catch(e){}}
+ location.href='/api/auth/google';};
 window.dkOtp=async()=>{try{const d=await api('/api/auth/request-otp',{method:'POST',
  body:JSON.stringify({email:$('dkEmail').value})});$('dkOtpBox').style.display='block';toast(d.message);}
  catch(e){toast(e.message);}};
@@ -92,7 +121,11 @@ window.dkAdmin=async()=>{try{const d=await api('/api/admin/stats');
  <div><b>${d.total_users}</b>Total users</div><div><b>${d.referred_users}</b>Referred users</div>
  <div><b>${d.signups_this_month}</b>Signups this month</div>
  <div><b>${d.signups_last_month}</b>Signups last month</div></div>
- <p class="dk-note">${d.commission_note}</p>`);}catch(e){toast(e.message);}};
+ <p class="dk-note">${d.commission_note}</p>
+ ${d.google_setup?`<div style="text-align:left;background:#f7f6ff;border-radius:14px;padding:14px;margin-top:12px">
+ <b>Google login: ${d.google_setup.configured?'ON ✅':'setup pending'}</b>
+ ${d.google_setup.configured?'':'<ol style="margin:8px 0 0;padding-left:20px;line-height:1.7"><li>Google Cloud Console → APIs &amp; Services → Credentials → Create OAuth client ID → <b>Web application</b></li><li>Authorized JavaScript origin: <b>'+location.origin+'</b></li><li>Authorized redirect URI: <b>'+d.google_setup.redirect_uri+'</b></li><li>Render → daamkitna-app → Environment: set <b>GOOGLE_CLIENT_ID</b> and <b>GOOGLE_CLIENT_SECRET</b></li><li>Redeploy — Continue with Google switches on by itself (One Tap account chooser).</li></ol>'}
+ </div>`:''}`);}catch(e){toast(e.message);}};
 window.dkSupport=()=>{open(`<h2>Support</h2><p class="dk-note">Ask anything — we reply by email.</p>
 <input class="dk-in" id="dkSupEmail" type="email" placeholder="Your email">
 <textarea class="dk-in" id="dkSupMsg" rows="4" placeholder="Your message" style="border-radius:16px"></textarea>
@@ -106,7 +139,8 @@ fetch('/api/products').then(r=>r.json()).then(d=>catalogue=d.products).catch(()=
 window.dkProduct=async(id)=>{const p=await api('/api/products/'+id);
  const rows=p.all_stores||p.stores, priced=rows.filter(r=>r.price);
  const lo=Math.min(...priced.map(r=>r.price)), hi=Math.max(...priced.map(r=>r.price));
- const bg={Amazon:'#131921',Flipkart:'#2874f0',Myntra:'#ff3f6c',Ajio:'#2c4152',Meesho:'#9f2089',Snapdeal:'#e40046',Nykaa:'#fc2779',Croma:'#00b9a3','Reliance Digital':'#e42529','Tata CLiQ':'#da1c5c'};
+ const logoSlug={Amazon:'amazon',Flipkart:'flipkart',Myntra:'myntra',Ajio:'ajio',Meesho:'meesho',Snapdeal:'snapdeal',Nykaa:'nykaa',Croma:'croma','Reliance Digital':'reliancedigital','Tata CLiQ':'tatacliq',Zomato:'zomato',Swiggy:'swiggy',"Domino's":'dominos',Blinkit:'blinkit',MakeMyTrip:'makemytrip',Goibibo:'goibibo'};
+ const logoImg=st=>logoSlug[st]?`<img src="/img/logos/${logoSlug[st]}.png" alt="${st} logo" width="44" height="44" loading="lazy" style="width:44px;height:44px;flex:0 0 44px;object-fit:contain;border-radius:12px;background:#fff" onerror="this.outerHTML='<b>${st[0]}</b>'">`:`<b>${st[0]}</b>`;
  const hist=(p.history||[]).map(h=>h.price);
  const tHi=hist.length?Math.max(...hist):lo, tLo=hist.length?Math.min(...hist):lo;
  const tAvg=hist.length?Math.round(hist.reduce((a,b)=>a+b,0)/hist.length):lo;
@@ -118,7 +152,7 @@ window.dkProduct=async(id)=>{const p=await api('/api/products/'+id);
  <h2>${p.name}</h2><p class="dk-note">Prices checked ${p.checked_on} · tap a store to buy there</p>
  <h3>Compare ${priced.length} Available Prices</h3>
  ${rows.map(r=>`<a href="${r.go}" rel="nofollow sponsored noopener" style="display:flex;align-items:center;gap:12px;padding:13px 12px;margin:8px 0;background:#fff;border:1.5px solid ${r.price===lo?'#0a8a5f':'#e7e4ff'};border-radius:16px;text-decoration:none;color:#14112e">
-  <span style="display:inline-grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:${bg[r.store]||'#5146d8'};color:#fff;font-weight:900;font-size:18px">${r.store[0]}</span>
+  ${logoImg(r.store)}
   <span style="flex:1;min-width:0"><b style="font-size:17px">${r.store}</b>${r.price===lo?' <span style="background:#0a8a5f;color:#fff;border-radius:99px;padding:2px 7px;font-size:10px;font-weight:800;white-space:nowrap">BEST DEAL</span>':''}<br><small style="color:#5b5f7d">Check delivery on store</small></span>
   ${r.price?`<span style="text-align:right"><b style="font-size:20px">${money(r.price)}</b><br>${r.price===lo?(hi>lo?`<span style="color:#0a8a5f;font-weight:800;font-size:13px">${Math.round((hi-lo)/hi*100)}% Cheaper</span>`:'<span style="color:#0a8a5f;font-weight:800;font-size:13px">Lowest price</span>'):`<span style="color:#e23744;font-weight:800;font-size:13px">${Math.round((r.price-lo)/lo*100)}% Higher</span>`}</span>`:'<span style="text-align:right;color:#5146d8;font-weight:800">Check<br>price</span>'}
   <span style="color:#9aa0c7;font-size:22px;font-weight:800">›</span></a>`).join('')}
