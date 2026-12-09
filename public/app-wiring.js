@@ -104,14 +104,35 @@ window.dkSendSupport=async()=>{try{const d=await api('/api/support',{method:'POS
 let catalogue=[];
 fetch('/api/products').then(r=>r.json()).then(d=>catalogue=d.products).catch(()=>{});
 window.dkProduct=async(id)=>{const p=await api('/api/products/'+id);
+ const rows=p.all_stores||p.stores, priced=rows.filter(r=>r.price);
+ const lo=Math.min(...priced.map(r=>r.price)), hi=Math.max(...priced.map(r=>r.price));
+ const bg={Amazon:'#131921',Flipkart:'#2874f0',Myntra:'#ff3f6c',Ajio:'#2c4152',Meesho:'#9f2089',Snapdeal:'#e40046',Nykaa:'#fc2779',Croma:'#00b9a3','Reliance Digital':'#e42529','Tata CLiQ':'#da1c5c'};
+ const hist=(p.history||[]).map(h=>h.price);
+ const tHi=hist.length?Math.max(...hist):lo, tLo=hist.length?Math.min(...hist):lo;
+ const tAvg=hist.length?Math.round(hist.reduce((a,b)=>a+b,0)/hist.length):lo;
+ const verdict=hist.length<3?'Too early to call — tracking just started':p.price_now<=tAvg*0.97?'Good time to buy':p.price_now<=tAvg*1.03?'Fair price — buy if you need it':'Wait if you can';
+ const vc=verdict.startsWith('Good')?'#0a8a5f':verdict.startsWith('Wait')?'#e23744':'#b8860b';
+ const needle=verdict.startsWith('Good')?85:verdict.startsWith('Wait')?15:50;
+ const ang=Math.PI*(1-needle/100), nx=(110+78*Math.cos(ang)).toFixed(1), ny=(105-78*Math.sin(ang)).toFixed(1);
  open(`<img src="${p.img}" alt="${p.name}" style="width:100%;max-height:300px;object-fit:contain">
- <h2>${p.name}</h2><p class="dk-note">Prices checked on 9 Dec 2026 · lowest price first</p>
- ${p.stores.map((s,i)=>`<div class="dk-store ${i===0?'dk-best':''}"><b>${s.store}</b>
-  <b style="font-size:20px">${money(s.price)}</b>${i===0?'<span style="color:#0a8a5f;font-weight:700">BEST DEAL</span>':''}
-  <span style="flex:1"></span><a class="dk-btn" style="width:auto;text-decoration:none" rel="nofollow sponsored noopener" href="${s.go}">Buy Now</a></div>`).join('')}
+ <h2>${p.name}</h2><p class="dk-note">Prices checked ${p.checked_on} · tap a store to buy there</p>
+ <h3>Compare ${priced.length} Available Prices</h3>
+ ${rows.map(r=>`<a href="${r.go}" rel="nofollow sponsored noopener" style="display:flex;align-items:center;gap:12px;padding:13px 12px;margin:8px 0;background:#fff;border:1.5px solid ${r.price===lo?'#0a8a5f':'#e7e4ff'};border-radius:16px;text-decoration:none;color:#14112e">
+  <span style="display:inline-grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:${bg[r.store]||'#5146d8'};color:#fff;font-weight:900;font-size:18px">${r.store[0]}</span>
+  <span style="flex:1;min-width:0"><b style="font-size:17px">${r.store}</b>${r.price===lo?' <span style="background:#0a8a5f;color:#fff;border-radius:99px;padding:2px 7px;font-size:10px;font-weight:800;white-space:nowrap">BEST DEAL</span>':''}<br><small style="color:#5b5f7d">Check delivery on store</small></span>
+  ${r.price?`<span style="text-align:right"><b style="font-size:20px">${money(r.price)}</b><br>${r.price===lo?(hi>lo?`<span style="color:#0a8a5f;font-weight:800;font-size:13px">${Math.round((hi-lo)/hi*100)}% Cheaper</span>`:'<span style="color:#0a8a5f;font-weight:800;font-size:13px">Lowest price</span>'):`<span style="color:#e23744;font-weight:800;font-size:13px">${Math.round((r.price-lo)/lo*100)}% Higher</span>`}</span>`:'<span style="text-align:right;color:#5146d8;font-weight:800">Check<br>price</span>'}
+  <span style="color:#9aa0c7;font-size:22px;font-weight:800">›</span></a>`).join('')}
+ <h3>Deal Scanner</h3>
+ <div style="background:#fff;border:1.5px solid #e7e4ff;border-radius:20px;padding:16px;text-align:center">
+  <div style="font-size:13px;letter-spacing:.1em;color:#5b5f7d;font-weight:800">SHOULD YOU BUY NOW?</div>
+  <svg viewBox="0 0 220 120" style="width:240px;max-width:100%"><path d="M20 105 A90 90 0 0 1 65 27" fill="none" stroke="#e23744" stroke-width="16" stroke-linecap="round"/><path d="M72 23 A90 90 0 0 1 148 23" fill="none" stroke="#ffd23e" stroke-width="16" stroke-linecap="round"/><path d="M155 27 A90 90 0 0 1 200 105" fill="none" stroke="#0a8a5f" stroke-width="16" stroke-linecap="round"/><line x1="110" y1="105" x2="${nx}" y2="${ny}" stroke="#14112e" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="105" r="8" fill="#14112e"/><text x="28" y="120" font-size="11" font-weight="800" fill="#e23744">WAIT</text><text x="160" y="120" font-size="11" font-weight="800" fill="#0a8a5f">BUY</text></svg>
+  <div style="font-size:18px;font-weight:900;color:${vc}">${verdict}</div>
+  <div style="display:flex;gap:8px;margin-top:14px">${[['Highest',tHi,'#e23744'],['Average',tAvg,'#b8860b'],['Lowest',tLo,'#0a8a5f']].map(x=>`<div style="flex:1;background:#f7f6ff;border-radius:14px;padding:10px 4px"><div style="font-size:12px;color:#5b5f7d;font-weight:700">${x[0]}</div><b style="color:${x[2]}">${money(x[1])}</b></div>`).join('')}</div>
+  <p class="dk-note">Price Stats from our own tracked prices since 9 Dec 2026 — no invented history.</p></div>
  <h3>Rating &amp; Reviews</h3><p class="dk-note">${p.reviews_note}</p>
  <h3>Price History</h3><p>Now: <b>${money(p.price_now)}</b> · Last month: <b>${p.price_last_month?money(p.price_last_month):'tracking started 9 Dec 2026'}</b></p>
- <p><button class="dk-btn" onclick="dkAlert('${p.id}')">🔔 Price Drop Alert</button></p>
+ <p><a class="dk-btn" style="display:block;text-decoration:none;text-align:center" href="/product/${p.id}">Open full Price Chart</a></p>
+ <p style="margin-top:10px"><button class="dk-btn" onclick="dkAlert('${p.id}')">🔔 Price Drop Alert</button></p>
  <p style="margin-top:10px"><button class="dk-btn dk-ghost" onclick="dkWish('${p.id}')">♥ Add to Onelist</button></p>`);};
 window.dkAlert=id=>{location.href='/set-price-alert?product='+encodeURIComponent(id);};
 window.dkWish=async id=>{try{await api('/api/me');await api('/api/wishlist/'+id,{method:'POST',body:'{}'});toast('Added to your Onelist ♥');}

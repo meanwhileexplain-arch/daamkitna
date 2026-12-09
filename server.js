@@ -675,11 +675,52 @@ app.get('/product/:id',async(req,res)=>{
   const candles=points.map((pt,i)=>{const prev=i?points[i-1].price:pt.price;
     return {date:pt.date,open:prev,close:pt.price,high:Math.max(prev,pt.price),low:Math.min(prev,pt.price)};});
   const checkedRows=p.stores.slice().sort((a,b)=>a[1]-b[1]);
-  const table=displayStores(p)
-    .map((r,i)=>`<tr style="border-top:1px solid #eee">
-      <td style="padding:12px 8px"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:${{Amazon:'#131921',Flipkart:'#2874f0',Myntra:'#ff3f6c',Ajio:'#2c4152',Meesho:'#9f2089',Snapdeal:'#e40046',Nykaa:'#fc2779',Croma:'#00b9a3','Reliance Digital':'#e42529','Tata CLiQ':'#da1c5c'}[r.store]||'#5146d8'};color:#fff;font-weight:800">${r.store[0]}</span> <b>${r.store}</b>${i===0&&r.price?' <span style="background:#0a8a5f;color:#fff;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800">LOWEST</span>':''}</td>
-      <td style="padding:12px 8px;font-weight:800">${r.price?'₹'+r.price.toLocaleString('en-IN'):'—'}</td>
-      <td style="padding:12px 8px;text-align:right"><a href="/go/${p.id}/${encodeURIComponent(r.store)}" rel="nofollow sponsored noopener" style="background:${r.price?'#5146d8':'#fff'};color:${r.price?'#fff':'#5146d8'};border:1.5px solid #5146d8;border-radius:99px;padding:8px 12px;text-decoration:none;font-size:13px;white-space:nowrap;display:inline-block">${r.price?'Buy Now':'Check price'} →</a></td></tr>`).join('');
+  const rows=displayStores(p);
+  const priced=rows.filter(r=>r.price);
+  const hiPrice=Math.max(...priced.map(r=>r.price)), loPrice=Math.min(...priced.map(r=>r.price));
+  const storeBg={Amazon:'#131921',Flipkart:'#2874f0',Myntra:'#ff3f6c',Ajio:'#2c4152',Meesho:'#9f2089',Snapdeal:'#e40046',Nykaa:'#fc2779',Croma:'#00b9a3','Reliance Digital':'#e42529','Tata CLiQ':'#da1c5c'};
+  const table=rows.map((r,i)=>{
+    let right;
+    if(r.price){
+      const pct=r.price===loPrice
+        ? (hiPrice>loPrice?`<span style="color:#0a8a5f;font-weight:800;font-size:13px">${Math.round((hiPrice-loPrice)/hiPrice*100)}% Cheaper</span>`:'<span style="color:#0a8a5f;font-weight:800;font-size:13px">Lowest price</span>')
+        : `<span style="color:#e23744;font-weight:800;font-size:13px">${Math.round((r.price-loPrice)/loPrice*100)}% Higher</span>`;
+      right=`<span style="text-align:right"><b style="font-size:20px">₹${r.price.toLocaleString('en-IN')}</b><br>${pct}</span>`;
+    } else right='<span style="text-align:right;color:#5146d8;font-weight:800">Check<br>price</span>';
+    return `<a href="/go/${p.id}/${encodeURIComponent(r.store)}" rel="nofollow sponsored noopener" style="display:flex;align-items:center;gap:12px;padding:14px 12px;margin:8px 0;background:#fff;border:1.5px solid ${r.price===loPrice?'#0a8a5f':'#e7e4ff'};border-radius:16px;text-decoration:none;color:#14112e">
+      <span style="display:inline-grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:${storeBg[r.store]||'#5146d8'};color:#fff;font-weight:900;font-size:18px">${r.store[0]}</span>
+      <span style="flex:1;min-width:0"><b style="font-size:17px">${r.store}</b>${r.price===loPrice?' <span style="background:#0a8a5f;color:#fff;border-radius:99px;padding:2px 7px;font-size:10px;font-weight:800;white-space:nowrap">BEST DEAL</span>':''}<br><small style="color:#5b5f7d">Check delivery on store</small></span>
+      ${right}<span style="color:#9aa0c7;font-size:22px;font-weight:800">›</span></a>`;
+  }).join('');
+  // Deal Scanner — only our own tracked points (lowest per checked date)
+  const tracked=points.map(x=>x.price);
+  const tHi=Math.max(...tracked), tLo=Math.min(...tracked);
+  const tAvg=Math.round(tracked.reduce((a,b)=>a+b,0)/tracked.length);
+  const cur=lowest(p);
+  let verdict, vColor, needle; // needle 0=red(left) 50=yellow 100=green(right)
+  if(points.length<3){ verdict='Too early to call — tracking just started'; vColor='#b8860b'; needle=50; }
+  else if(cur<=tAvg*0.97){ verdict='Good time to buy'; vColor='#0a8a5f'; needle=85; }
+  else if(cur<=tAvg*1.03){ verdict='Fair price — buy if you need it'; vColor='#b8860b'; needle=50; }
+  else { verdict='Wait if you can — price is above average'; vColor='#e23744'; needle=15; }
+  const ang=Math.PI*(1-needle/100), nx=110+78*Math.cos(ang), ny=105-78*Math.sin(ang);
+  const scanner=`<h2>Deal Scanner</h2>
+    <div style="background:#fff;border:1.5px solid #e7e4ff;border-radius:20px;padding:16px;text-align:center">
+      <div style="font-size:13px;letter-spacing:.1em;color:#5b5f7d;font-weight:800">SHOULD YOU BUY NOW?</div>
+      <svg viewBox="0 0 220 120" style="width:240px;max-width:100%" role="img" aria-label="${verdict}">
+        <path d="M20 105 A90 90 0 0 1 65 27" fill="none" stroke="#e23744" stroke-width="16" stroke-linecap="round"/>
+        <path d="M72 23 A90 90 0 0 1 148 23" fill="none" stroke="#ffd23e" stroke-width="16" stroke-linecap="round"/>
+        <path d="M155 27 A90 90 0 0 1 200 105" fill="none" stroke="#0a8a5f" stroke-width="16" stroke-linecap="round"/>
+        <line x1="110" y1="105" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#14112e" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="110" cy="105" r="8" fill="#14112e"/>
+        <text x="28" y="120" font-size="11" font-weight="800" fill="#e23744">WAIT</text>
+        <text x="160" y="120" font-size="11" font-weight="800" fill="#0a8a5f">BUY</text>
+      </svg>
+      <div style="font-size:19px;font-weight:900;color:${vColor}">${verdict}</div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        ${[['Highest',tHi,'#e23744'],['Average',tAvg,'#b8860b'],['Lowest',tLo,'#0a8a5f']].map(([t,v,c])=>`<div style="flex:1;background:#f7f6ff;border-radius:14px;padding:10px 4px"><div style="font-size:12px;color:#5b5f7d;font-weight:700">${t}</div><b style="color:${c};font-size:17px">₹${v.toLocaleString('en-IN')}</b></div>`).join('')}
+      </div>
+      <p style="color:#5b5f7d;font-size:13px;margin:12px 0 0">Price Stats from our own tracked prices (${points.length} check${points.length>1?'s':''} since 9 Dec 2026). The signal gets stronger as tracking grows — no invented history.</p>
+    </div>`;
   const gallery=(p.cat.includes('T-Shirt')?[p.img,'/img/prod-tee-solid.jpg','/img/prod-tee-roadster-printed.jpg','/img/tee-meesho-graphic-black-tee.jpg']:[p.img]).filter((v,i,a)=>a.indexOf(v)===i);
   seoPage(req,res,`${p.name} Price in India`,
    `${p.name} lowest price ₹${lowest(p).toLocaleString('en-IN')}. All-platform prices, price chart and reviews before you buy.`,
@@ -688,9 +729,11 @@ app.get('/product/:id',async(req,res)=>{
     <div id="dkGallery" style="text-align:center"><img id="dkMainImg" src="${p.img}" alt="${p.name}" style="max-width:100%;height:300px;width:100%;object-fit:cover;border-radius:16px;background:#f7f6ff">
     <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">${gallery.map(g=>`<img src="${g}" onclick="document.getElementById('dkMainImg').src='${g}'" style="width:56px;height:56px;object-fit:cover;border:2px solid #e7e4ff;border-radius:12px;cursor:pointer;background:#fff" alt="preview">`).join('')}</div></div>
     <p style="font-size:20px">Lowest checked price: <b style="color:#0a8a5f">₹${lowest(p).toLocaleString('en-IN')}</b> at ${checkedRows[0][0]} <small>(checked ${p.checked||CHECKED})</small></p>
-    <h2>All-platform prices — lowest first</h2>
-    <table style="width:100%;border-collapse:collapse">${table}</table>
+    <h2>Compare ${priced.length} Available Prices</h2>
+    <p style="color:#5b5f7d;margin:4px 0 8px">Tap a store to buy there · Cheaper than the highest price · Higher than the lowest</p>
+    <div>${table}</div>
     <p style="background:#f7f6ff;border-radius:12px;padding:12px"><b>Total cost note:</b> delivery, platform fee and coupon conditions are added by the store at checkout — the final total is confirmed on the store page before you pay. Prices checked ${p.checked||CHECKED}; prices change daily. On some stores the price is for a similar style from the same brand — confirm the exact item on the store page.</p>
+    ${scanner}
     <h2>Price Chart</h2>
     <div style="background:#0f0d24;border-radius:20px;padding:16px;color:#fff">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
@@ -704,7 +747,7 @@ app.get('/product/:id',async(req,res)=>{
     </div>
     <p id="dkCandleNote" style="color:#5b5f7d"></p>
     <p>Today: <b>₹${lowest(p).toLocaleString('en-IN')}</b> · Yesterday: <b>${points.length>1?'₹'+points[points.length-2].price.toLocaleString('en-IN'):'tracking just started'}</b> · 30 days ago: <b>${points.length>30?'₹'+points[points.length-31].price.toLocaleString('en-IN'):'not tracked yet'}</b></p>
-    <h2>Rating &amp; Reviews</h2><p>Real ratings and reviews are on the store page — tap Buy Now / Check price to read them before you pay. We do not invent ratings.</p>
+    <h2>Rating &amp; Reviews</h2><p>Real ratings and reviews are on the store page — tap a store above to read them before you pay. We do not invent ratings.</p>
     <p><a href="/set-price-alert?product=${p.id}">🔔 Set a price-drop alert</a> · <a href="/onelist">♥ Add to Onelist</a></p>
     <script>
     var CANDLES=${JSON.stringify(candles)};
