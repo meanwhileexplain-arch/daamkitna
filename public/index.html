@@ -160,6 +160,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
 .store-strip{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
 .store-strip span:not(.slogo):not(.slogo-txt){border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.85rem;color:var(--ink2)}
 </style>
+
 </head>
 <body>
 
@@ -1789,7 +1790,7 @@ $("appModal").addEventListener("click",function(e){ if(e.target===this) closeMod
 
 /* Service worker — enables real home-screen install where the browser supports it */
 if("serviceWorker" in navigator){
-  var registerSW=function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); };
+  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209b").catch(function(){}); };
   if(document.readyState==="complete"){ registerSW(); }
   else{ window.addEventListener("load",registerSW); }
 }
@@ -1978,7 +1979,55 @@ document.querySelectorAll(".gcard").forEach(function(card){
         document.getElementsByTagName('body')[0].appendChild(s);
       }());
 </script>
-<script src="/app-wiring.js" defer></script>
-<script src="/sections.js" defer></script>
+<script src="/app-wiring.js?v=20261209b" defer></script>
+<script src="/sections.js?v=20261209b" defer></script>
+
+<style id="hero-compact-fix">
+/* BuyHatke-style compact floating hero cards */
+.hero .stage{width:min(520px,100%);height:430px;min-height:430px;margin:18px auto 0}
+.base-card{left:2%;top:0;width:min(300px,82%);padding:13px;border-radius:16px;animation:none}
+.compare-card{right:2%;top:158px;width:min(300px,84%);padding:13px;border-radius:16px;animation:none}
+.fc-head b{font-size:1.02rem}.fc-app{width:30px;height:30px;font-size:.85rem}
+.fc-search{margin-top:10px;padding:8px 14px;font-size:.9rem}
+.fc-item{margin-top:10px;padding:9px;gap:10px;border-radius:14px}
+.fc-item img{width:58px;height:52px;border-radius:10px}
+.fc-item b{font-size:.92rem}.fc-item small{font-size:.74rem}
+.fc-from b{font-size:1.05rem}
+.fc-coupon-head{font-size:.94rem;margin-bottom:7px}
+.fc-tile{padding:7px 10px;margin-top:7px;gap:9px;border-radius:13px;font-size:.88rem}
+.fc-tile .fc-ic{width:32px;height:32px;font-size:.85rem}
+.fc-tile small{font-size:.74rem}.fc-tile .fc-price b{font-size:1rem}
+.fc-tile .fc-price s{font-size:.76rem}.fc-off{font-size:.68rem;padding:1px 7px}
+.fc-sample{font-size:.66rem;margin-top:7px;line-height:1.35}
+.fc-graph{max-height:74px}
+.save-pill{right:4%;bottom:2px;font-size:.86rem;padding:9px 16px;animation:none}
+.save-pill b{font-size:.92rem}
+.demo-badge{font-size:.66rem}
+.stage-dots{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:14px;height:10px}
+.stage-dots i{display:block;flex:0 0 auto;width:8px;height:8px;border-radius:99px;background:#d8dcf2;position:relative;overflow:hidden;cursor:pointer}
+.stage-dots i.on{width:26px;height:8px;background:#d8dcf2}
+.stage-dots i.on::after{content:"";position:absolute;inset:0;background:#5146d8;transform-origin:left;animation:dotprog 3.5s linear forwards}
+@media(max-width:560px){
+ .hero .stage{height:420px;min-height:420px}
+ .base-card{left:0;width:min(292px,84%)}
+ .compare-card{right:0;top:152px;width:min(292px,86%)}
+ .fc-item img{width:54px;height:48px}
+}
+
+.fc-tile .fc-price{display:flex;align-items:center;gap:6px;margin-left:auto}
+.fc-tile .fc-price b{white-space:nowrap}.fc-off{margin-top:0;white-space:nowrap}
+.fc-tile{min-height:54px}.fc-tile .fc-price s{display:none}.fc-tile .fc-price{flex-direction:column;align-items:flex-end;gap:2px}
+.stage-dots i{height:8px!important;min-height:8px!important;max-height:8px!important}
+.stage-dots i.on{height:8px!important}
+.searchbar input{font-size:.92rem}
+@media(max-width:560px){.hero .stage{height:440px;min-height:440px}.compare-card{top:150px}.save-pill{bottom:0}}
+
+.fc-tile{padding:6px 10px;min-height:50px;margin-top:6px}
+.fc-tile .fc-ic{width:28px;height:28px;font-size:.8rem}
+.fc-tile b{font-size:.9rem;line-height:1.15}.fc-tile small{font-size:.7rem}
+.fc-tile .fc-price{flex-direction:row;align-items:center;gap:5px}
+.fc-tile .fc-price b{font-size:.95rem}
+@media(max-width:560px){.hero .stage{height:478px;min-height:478px}.compare-card{top:148px}}
+</style>
 </body>
 </html>

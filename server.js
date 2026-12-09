@@ -29,7 +29,7 @@ app.get('/',(req,res)=>{ if(!homeHtml){homeHtml=fs.readFileSync(path.join(__dirn
   res.send(homeHtml); });
 app.use(express.static(path.join(__dirname, 'public'),{setHeaders:(res,p)=>{
   if(/\.(png|jpg|jpeg|webp|svg|ico)$/.test(p))res.set('Cache-Control','public,max-age=604800');
-  else if(/\.(js|css)$/.test(p))res.set('Cache-Control','public,max-age=86400');
+  else if(/\.(js|css)$/.test(p))res.set('Cache-Control','public,max-age=0,must-revalidate');
 }}));
 
 // ---------- Catalogue: only prices actually checked on 9 Dec 2026 ----------
