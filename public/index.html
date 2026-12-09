@@ -1,0 +1,271 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>daamkitna — Compare Prices, Buy at the Lowest</title>
+<meta name="description" content="Compare prices across Amazon, Flipkart and more. Check price history and buy at the lowest price. Free for everyone.">
+<meta name="cuelinks-verification" content="VERIFY-CL-ELRD1M">
+<meta name="cuelinks-verification" content="VERIFY-CL-ALOQNK">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:#f7f6ff;color:#171238}
+a{color:inherit;text-decoration:none}button{cursor:pointer;border:0}
+.top{background:#5146d8;color:#fff;text-align:center;padding:8px;font-size:13px}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 6px #0001}
+.logo{width:40px;height:40px;background:#5146d8;border-radius:11px;color:#fff;font-weight:800;font-size:26px;display:grid;place-items:center}
+.brand{font-weight:800;font-size:22px}.brand small{display:block;font-size:11px;color:#777;font-weight:600}
+.sp{flex:1}.btn{background:#5146d8;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700}
+.btn.ghost{background:#fff;color:#5146d8;border:2px solid #5146d8}
+.burger{background:#fff;border:1px solid #ddd;border-radius:10px;padding:9px 12px;font-size:18px}
+.search{margin:14px;background:#fff;border:2px solid #5146d8;border-radius:14px;display:flex;overflow:hidden}
+.search input{flex:1;border:0;padding:14px;font-size:16px;outline:0}
+.hero{margin:14px;background:linear-gradient(180deg,#efeaff,#fff);border-radius:20px;padding:22px 16px;text-align:center}
+.hero h1{font-size:28px;line-height:1.2}.hero p{color:#555;margin:10px 0 16px}
+.block{margin:22px 14px;background:#efeaff;border-radius:20px;padding:26px 14px 16px;position:relative}
+.block.yellow{background:#f4f7d9}.block.blue{background:#e3f0ff}
+.tab{position:absolute;top:-12px;left:18px;background:#0a8a5f;color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;font-size:13px}
+.block h2{text-align:center;font-size:22px}
+.shield{text-align:center;color:#555;font-size:13px;margin:8px 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 8px #0001;cursor:pointer}
+.card img{width:100%;height:150px;object-fit:contain;border-radius:10px;background:#fafafa}
+.card h3{font-size:14px;margin:10px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{font-weight:800;font-size:18px}.off{color:#0a8a5f;font-size:13px;font-weight:700}
+.note{font-size:12px;color:#777;margin:10px 16px}
+.drawer{position:fixed;inset:0;background:#0008;display:none;z-index:50}
+.drawer.open{display:block}.panel{background:#fff;width:min(340px,88vw);height:100%;padding:18px;overflow:auto}
+.panel a,.panel button.link{display:block;width:100%;text-align:left;padding:13px 4px;font-size:17px;font-weight:600;background:none;border-bottom:1px solid #eee}
+.welcome{background:#f3f3f6;border-radius:14px;padding:16px;margin:14px 0}
+.view{display:none}.view.on{display:block}
+.sheet{margin:14px;background:#fff;border-radius:20px;padding:18px}
+.sheet img.big{width:100%;max-height:320px;object-fit:contain}
+.store{display:flex;align-items:center;gap:10px;border:1px solid #eee;border-radius:14px;padding:12px;margin:10px 0}
+.slogo{font-weight:800;padding:6px 10px;border-radius:8px;background:#f3f3f6}
+.slogo.Amazon{color:#e77600}.slogo.Flipkart{color:#2874f0;background:#fff3c4}
+.best{background:#e7f7ef;border-color:#0a8a5f}
+input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:12px;margin:8px 0;font-size:16px}
+footer{background:#171238;color:#ddd;margin-top:34px;padding:28px 18px;font-size:14px}
+footer h4{color:#fff;margin:14px 0 8px}.social{display:flex;gap:10px;flex-wrap:wrap}
+.social a{background:#ffffff1c;padding:9px 13px;border-radius:20px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat div{background:#f7f6ff;border-radius:14px;padding:16px}
+.stat b{font-size:26px;display:block}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#171238;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:99;max-width:92vw;text-align:center}
+canvas{width:100%;height:180px}
+</style></head><body>
+<div class="top">Find the best price before you buy — free for everyone</div>
+<header><div class="logo">d</div><div class="brand">daamkitna<small>Before You Buy</small></div>
+<div class="sp"></div><button class="btn" id="installBtn">Download App</button>
+<button class="burger" onclick="drawer(true)">☰</button></header>
+
+<div class="drawer" id="drawer"><div class="panel">
+<div style="display:flex;align-items:center;gap:10px"><div class="logo">d</div>
+<div class="brand">daamkitna</div><div class="sp"></div><button class="burger" onclick="drawer(false)">✕</button></div>
+<div class="welcome"><b id="welcomeTxt">Welcome!</b><br><br>
+<button class="btn ghost" id="loginBtn" onclick="show('login');drawer(false)">Login</button></div>
+<button class="link" onclick="goHome()">Deals</button>
+<button class="link" onclick="goHome()">Compare</button>
+<button class="link" onclick="show('dashboard');drawer(false)">Onelist ♥</button>
+<button class="link" onclick="show('dashboard');drawer(false)">Alerts</button>
+<button class="link" onclick="show('dashboard');drawer(false)">Refer &amp; Earn</button>
+<button class="link" onclick="show('support');drawer(false)">Support</button>
+<button class="link" id="adminLink" style="display:none" onclick="show('admin');drawer(false)">Owner Dashboard</button>
+<button class="link" id="logoutBtn" style="display:none" onclick="logout()">Logout</button>
+<p style="margin-top:16px">Country / region<br><b>🇮🇳 India (INR ₹)</b></p>
+<p style="margin-top:12px">Language<br><b>English</b></p>
+</div></div>
+
+<main id="view-home" class="view on">
+<div class="search"><input id="q" placeholder="Search for any product or paste any link">
+<button class="btn" onclick="search()">Search</button></div>
+<section class="hero"><p style="letter-spacing:2px;color:#5146d8;font-weight:800">PRICE HISTORY &amp; TRACKER</p>
+<h1>Compare &amp; Find Best Prices</h1>
+<p>Same product, every store, lowest price first — with price history, alerts and honest checked prices.</p>
+<button class="btn" onclick="document.getElementById('deals').scrollIntoView()">See Today's Deals</button></section>
+
+<section class="block" id="deals"><span class="tab">Checked prices</span>
+<h2>Deals for You With Big Savings</h2>
+<p class="shield">🛡 Top Brands - - - Latest Trends - - - Best Prices</p>
+<div class="cards" id="dealCards"></div>
+<p class="note" id="checkedNote"></p></section>
+
+<section class="block yellow"><span class="tab">Up to 40% off</span>
+<h2>Headphones &amp; Earbuds</h2><p class="shield">🛡 Top Brands - - - Best Deals - - - Max Savings</p>
+<div class="cards" id="audioCards"></div></section>
+
+<section class="block blue"><span class="tab">Latest</span>
+<h2>Latest Smartphones</h2><p class="shield">🛡 Top Brands - - - Latest Trends - - - Best Prices</p>
+<div class="cards" id="phoneCards"></div></section>
+<p class="note">Affiliate disclosure: when you buy through a store link on daamkitna, the store may pay us a commission at no extra cost to you. Prices change daily — confirm the final price on the store's own page.</p>
+</main>
+
+<main id="view-product" class="view"><div class="sheet" id="productSheet"></div></main>
+
+<main id="view-login" class="view"><div class="sheet">
+<h2>Login with email</h2><p class="note">We email you a 6-digit code. No password needed.</p>
+<input id="email" type="email" placeholder="Your email">
+<button class="btn" style="width:100%" onclick="requestOtp()">Send code</button>
+<div id="otpBox" style="display:none"><input id="code" inputmode="numeric" placeholder="6-digit code">
+<button class="btn" style="width:100%" onclick="verifyOtp()">Verify &amp; Login</button></div>
+</div></main>
+
+<main id="view-dashboard" class="view"><div class="sheet" id="dashSheet"></div></main>
+<main id="view-admin" class="view"><div class="sheet" id="adminSheet"></div></main>
+
+<main id="view-support" class="view"><div class="sheet">
+<h2>Support</h2><p class="note">Ask anything — we reply by email.</p>
+<input id="supEmail" type="email" placeholder="Your email">
+<textarea id="supMsg" rows="5" placeholder="Your message"></textarea>
+<button class="btn" style="width:100%" onclick="support()">Send message</button></div></main>
+
+<footer>
+<div style="display:flex;gap:10px;align-items:center"><div class="logo">d</div>
+<div class="brand" style="color:#fff">daamkitna<small style="color:#aaa">Before You Buy</small></div></div>
+<h4>Follow daamkitna</h4><div class="social">
+<a href="#" title="Coming soon">Instagram</a><a href="#" title="Coming soon">Facebook</a>
+<a href="#" title="Coming soon">YouTube</a><a href="#" title="Coming soon">LinkedIn</a>
+<a href="#" title="Coming soon">Twitter / X</a></div>
+<p class="note" style="color:#999;margin:8px 0">Social accounts coming soon.</p>
+<h4>Products</h4><p>Hot Deals · Price Drop Alerts · Gift Cards · Refer &amp; Earn · Onelist</p>
+<h4>Company</h4><p>About · Contact Us · How We Earn</p>
+<p style="margin-top:14px">🇮🇳 India (INR ₹) · English</p>
+<p style="margin-top:10px">© daamkitna by Sahil Khan. Free for everyone — we earn only from store affiliate commission.</p>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+n.toLocaleString('en-IN');
+let ME=null,PRODUCTS=[];
+function toast(m){$('toast').textContent=m;$('toast').style.display='block';
+ setTimeout(()=>$('toast').style.display='none',3500);}
+function drawer(o){$('drawer').classList.toggle('open',o);}
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+ $('view-'+v).classList.add('on');window.scrollTo(0,0);
+ if(v==='dashboard')loadDash(); if(v==='admin')loadAdmin();}
+function goHome(){show('home');drawer(false);}
+async function api(u,o={}){const r=await fetch(u,{headers:{'Content-Type':'application/json'},...o});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong');return d;}
+
+function card(p){const top=p.stores[0],second=p.stores[1];
+ return `<div class="card" onclick="openProduct('${p.id}')">
+ <img src="${p.img}" alt="${p.name}"><h3>${p.name}</h3>
+ <div><span class="slogo ${top.store}">${top.store}</span> <span class="price">${money(top.price)}</span></div>
+ ${second?`<div class="off">▼ Save ${money(second.price-top.price)} vs ${second.store}</div>`:''}
+ </div>`;}
+async function loadProducts(q=''){
+ const d=await api('/api/products'+(q?'?q='+encodeURIComponent(q):''));
+ PRODUCTS=d.products;
+ $('checkedNote').textContent='Prices checked on 9 Dec 2026 · Prices change daily — confirm the final price on the store\'s page.';
+ $('dealCards').innerHTML=PRODUCTS.map(card).join('')||'<p>No product found in our catalogue yet. More products are added after price checking.</p>';
+ $('audioCards').innerHTML=PRODUCTS.filter(p=>p.cat.includes('Headphones')).map(card).join('');
+ $('phoneCards').innerHTML=PRODUCTS.filter(p=>p.cat.includes('Smartphone')).map(card).join('');
+}
+function search(){loadProducts($('q').value.trim());
+ document.getElementById('deals').scrollIntoView();}
+
+async function openProduct(id){
+ const p=await api('/api/products/'+id);
+ const hist=p.history;
+ $('productSheet').innerHTML=`
+ <button class="btn ghost" onclick="goHome()">← Back</button>
+ <img class="big" src="${p.img}" alt="${p.name}">
+ <h2 style="margin:12px 0">${p.name}</h2>
+ <p class="note" style="margin:0">Prices checked on 9 Dec 2026 · lowest price first</p>
+ ${p.stores.map((s,i)=>`<div class="store ${i===0?'best':''}">
+   <span class="slogo ${s.store}">${s.store}</span>
+   <b style="font-size:20px">${money(s.price)}</b>
+   ${i===0?'<span class="off">BEST DEAL</span>':''}<div class="sp"></div>
+   <a class="btn" rel="nofollow sponsored noopener" href="${s.go}">Buy Now</a></div>`).join('')}
+ <h3 style="margin-top:20px">Rating &amp; Reviews</h3>
+ <p class="note" style="margin:6px 0">${p.reviews_note}</p>
+ <h3 style="margin-top:20px">Price History</h3>
+ <p>Now: <b>${money(p.price_now)}</b> · Last month: <b>${p.price_last_month?money(p.price_last_month):'tracking started 9 Dec 2026'}</b></p>
+ <canvas id="chart" width="640" height="180"></canvas>
+ <p class="note" style="margin:6px 0">Our own tracked prices. The graph grows as we check prices every month.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+ <button class="btn" onclick="setAlert('${p.id}')">🔔 Price Drop Alert</button>
+ <button class="btn ghost" onclick="addWish('${p.id}')">♥ Add to Onelist</button></div>`;
+ show('product');drawChart(hist);
+}
+function drawChart(points){const c=$('chart');if(!c)return;const x=c.getContext('2d');
+ x.strokeStyle='#5146d8';x.lineWidth=3;x.fillStyle='#5146d8';
+ if(points.length<2){x.font='16px system-ui';x.fillText('Tracking started — first checked price: '+money(points[0]?.price||0),20,90);
+  x.beginPath();x.arc(320,70,6,0,7);x.fill();return;}
+ const ps=points.map(p=>p.price),mn=Math.min(...ps),mx=Math.max(...ps),rg=(mx-mn)||1;
+ x.beginPath();points.forEach((p,i)=>{const px=30+i*(580/(points.length-1)),
+  py=150-((p.price-mn)/rg)*120;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();}
+
+async function needLogin(){try{ME=await api('/api/me');return true;}
+ catch(e){show('login');toast('Login first — code will come on your email');return false;}}
+async function setAlert(id){if(!await needLogin())return;
+ const d=await api('/api/alerts/'+id,{method:'POST',body:'{}'});toast(d.message);}
+async function addWish(id){if(!await needLogin())return;
+ await api('/api/wishlist/'+id,{method:'POST',body:'{}'});toast('Added to your Onelist ♥');}
+
+async function requestOtp(){try{const d=await api('/api/auth/request-otp',
+ {method:'POST',body:JSON.stringify({email:$('email').value})});
+ $('otpBox').style.display='block';toast(d.message);}catch(e){toast(e.message);}}
+async function verifyOtp(){try{
+ const ref=new URLSearchParams(location.search).get('ref');
+ const d=await api('/api/auth/verify-otp',{method:'POST',
+  body:JSON.stringify({email:$('email').value,code:$('code').value,ref})});
+ toast('Welcome to daamkitna!');await refreshMe();show('dashboard');
+ }catch(e){toast(e.message);}}
+async function logout(){await api('/api/auth/logout',{method:'POST',body:'{}'});
+ ME=null;refreshMe();goHome();toast('Logged out');}
+async function refreshMe(){try{ME=await api('/api/me');}catch(e){ME=null;}
+ $('welcomeTxt').textContent=ME?('Welcome, '+ME.email):'Welcome!';
+ $('loginBtn').style.display=ME?'none':'block';
+ $('logoutBtn').style.display=ME?'block':'none';
+ $('adminLink').style.display=(ME&&ME.is_admin)?'block':'none';}
+
+async function loadDash(){if(!await needLogin())return;const me=ME;
+ const name=id=>(PRODUCTS.find(p=>p.id===id)||{}).name||id;
+ const link=location.origin+'/?ref='+me.ref_code;
+ $('dashSheet').innerHTML=`<h2>My Dashboard</h2><p class="note" style="margin:6px 0">${me.email}</p>
+ <div class="stat"><div><b>${me.referred_count}</b>Friends joined</div>
+ <div><b>${me.points}</b>Refer points</div></div>
+ <h3 style="margin-top:20px">Refer &amp; Earn</h3>
+ <p class="note" style="margin:6px 0">Share your link. Every friend who joins gives you 100 points. Points rewards coming soon — no cash promise.</p>
+ <input readonly value="${link}"><button class="btn" onclick="navigator.clipboard.writeText('${link}');toast('Link copied')">Copy my link</button>
+ <h3 style="margin-top:20px">My Onelist ♥</h3>
+ ${me.wishlist.length?me.wishlist.map(id=>`<div class="store"><span>${name(id)}</span><div class="sp"></div>
+  <button class="btn ghost" onclick="openProduct('${id}')">View</button></div>`).join(''):'<p class="note">Nothing saved yet.</p>'}
+ <h3 style="margin-top:20px">My Price Alerts 🔔</h3>
+ ${me.alerts.length?me.alerts.map(a=>`<div class="store"><span>${name(a.product_id)}</span></div>`).join(''):'<p class="note">No alerts yet.</p>'}
+ <br><button class="btn ghost" onclick="show('support')">Support</button>
+ <button class="btn ghost" onclick="logout()">Logout</button>`;}
+
+async function loadAdmin(){try{const d=await api('/api/admin/stats');
+ const rows=l=>l.length?l.map(c=>`<div class="store"><span>${c.store} · ${c.product_id}</span><div class="sp"></div><b>${c.c} clicks</b></div>`).join(''):'<p class="note">No clicks yet.</p>';
+ $('adminSheet').innerHTML=`<h2>Owner Dashboard</h2>
+ <div class="stat"><div><b>${d.total_users}</b>Total users</div>
+ <div><b>${d.referred_users}</b>Referred users</div>
+ <div><b>${d.signups_this_month}</b>Signups this month</div>
+ <div><b>${d.signups_last_month}</b>Signups last month</div></div>
+ <h3 style="margin-top:20px">Store clicks — this month</h3>${rows(d.clicks_this_month)}
+ <h3 style="margin-top:20px">Store clicks — last month</h3>${rows(d.clicks_last_month)}
+ <h3 style="margin-top:20px">Sales &amp; Commission</h3><p class="note" style="margin:6px 0">${d.commission_note}</p>
+ <h3 style="margin-top:20px">Support messages</h3>
+ ${d.support_messages.length?d.support_messages.map(m=>`<div class="store"><span><b>${m.email}</b><br>${m.message}</span></div>`).join(''):'<p class="note">No messages yet.</p>'}`;
+ }catch(e){toast(e.message);show('home');}}
+
+async function support(){try{const d=await api('/api/support',{method:'POST',
+ body:JSON.stringify({email:$('supEmail').value,message:$('supMsg').value})});
+ toast(d.message);}catch(e){toast(e.message);}}
+
+let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
+$('installBtn').onclick=async()=>{if(deferred){deferred.prompt();}
+ else toast('Chrome menu ⋮ → Add to Home screen / Install app');};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+loadProducts();refreshMe();
+</script>
+<script type="text/javascript">
+var cId = '341270';
+(function(d, t) {
+  var s = d.createElement(t); s.type = 'text/javascript'; s.async = true;
+  s.src = 'https://cdn0.cuelinks.com/js/cuelinksv2.js';
+  d.getElementsByTagName(t)[0].parentNode.appendChild(s);
+}(document, 'script'));
+</script>
+</body></html>

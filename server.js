@@ -1,0 +1,314 @@
+// daamkitna — full app server. Express + Postgres (Neon) when DATABASE_URL
+// is set; in-memory fallback for local dev only (data resets on restart).
+// OTP email: Resend if RESEND_API_KEY set (use otp@daamkitna.com after domain
+// purchase), else Gmail API if GMAIL_* set (SMTP is blocked on Render free).
+const express = require('express');
+const crypto = require('crypto');
+const path = require('path');
+
+const PORT = process.env.PORT || 10000;
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'nextquest63@gmail.com').toLowerCase();
+const AMAZON_TAG = 'worthitindia231-21';
+const app = express();
+app.use(express.json({ limit: '100kb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ---------- Catalogue: only prices actually checked on 9 Dec 2026 ----------
+const CHECKED = '2026-12-09';
+const PRODUCTS = [
+  { id:'realme-p4-lite', name:'realme P4 Lite (4GB + 64GB)', cat:'Smartphones', img:'/img/realme.jpg',
+    stores:[['Amazon',11999],['Flipkart',12999]] },
+  { id:'realme-p4-lite-5g', name:'realme P4 Lite 5G (4GB + 64GB)', cat:'Smartphones', img:'/img/realme5g.jpg',
+    stores:[['Amazon',15399],['Flipkart',16499]] },
+  { id:'boat-airdopes-prime-512', name:'boAt Airdopes Prime 512', cat:'Headphones & Earbuds', img:'/img/boat512.jpg',
+    stores:[['Amazon',1299],['Flipkart',1599]] },
+  { id:'boat-airdopes-plus-311', name:'boAt Airdopes Plus 311', cat:'Headphones & Earbuds', img:'/img/boat311.jpg',
+    stores:[['Amazon',799]] },
+  { id:'boat-airdopes-219', name:'boAt Airdopes 219', cat:'Headphones & Earbuds', img:'/img/boat219.jpg',
+    stores:[['Amazon',899]] },
+];
+function storeUrl(store, name){
+  const q = encodeURIComponent(name);
+  if (store==='Amazon') return `https://www.amazon.in/s?k=${q}&tag=${AMAZON_TAG}`;
+  if (store==='Flipkart') return `https://www.flipkart.com/search?q=${q}`;
+  if (store==='Myntra') return `https://www.myntra.com/${q.replace(/%20/g,'-')}`;
+  if (store==='Meesho') return `https://www.meesho.com/search?q=${q}`;
+  return '#';
+}
+const lowest = p => Math.min(...p.stores.map(s=>s[1]));
+
+// ---------- Storage ----------
+let pool = null;
+if (process.env.DATABASE_URL){
+  const { Pool } = require('pg');
+  let cs = process.env.DATABASE_URL;
+  try { const u=new URL(cs); u.searchParams.delete('channel_binding'); cs=u.toString(); } catch(e){}
+  pool = new Pool({ connectionString: cs, ssl:{ rejectUnauthorized:false } });
+  pool.on('error', e=>console.error('[db]',e.message));
+}
+const mem = { users:[], otps:{}, sessions:{}, wishlist:[], alerts:[], clicks:[], support:[], history:[] };
+async function q(sql, params=[]){ return pool ? (await pool.query(sql,params)).rows : null; }
+async function initDb(){
+  if (!pool){ console.log('[db] no DATABASE_URL — in-memory dev mode'); return; }
+  await q(`CREATE EXTENSION IF NOT EXISTS citext;
+    CREATE TABLE IF NOT EXISTS users(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      email CITEXT UNIQUE NOT NULL, ref_code TEXT UNIQUE NOT NULL, referred_by TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+    CREATE TABLE IF NOT EXISTS otps(email CITEXT PRIMARY KEY, code_hash TEXT NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL, attempts INT NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY,
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TIMESTAMPTZ NOT NULL);
+    CREATE TABLE IF NOT EXISTS wishlist(user_id UUID NOT NULL, product_id TEXT NOT NULL,
+      PRIMARY KEY(user_id,product_id));
+    CREATE TABLE IF NOT EXISTS alerts(user_id UUID NOT NULL, product_id TEXT NOT NULL,
+      target_price INT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY(user_id,product_id));
+    CREATE TABLE IF NOT EXISTS clicks(id BIGSERIAL PRIMARY KEY, product_id TEXT, store TEXT,
+      user_id UUID, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+    CREATE TABLE IF NOT EXISTS support_msgs(id BIGSERIAL PRIMARY KEY, email TEXT, message TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+    CREATE TABLE IF NOT EXISTS price_history(product_id TEXT, store TEXT, price INT,
+      checked_on DATE NOT NULL, PRIMARY KEY(product_id,store,checked_on));`);
+  for (const p of PRODUCTS) for (const [store,price] of p.stores)
+    await q(`INSERT INTO price_history VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`,
+      [p.id,store,price,CHECKED]);
+  console.log('[db] ready');
+}
+// seed in-memory history with the one checked point per store
+for (const p of PRODUCTS) for (const [store,price] of p.stores)
+  mem.history.push({product_id:p.id,store,price,checked_on:CHECKED});
+
+// ---------- Mail ----------
+async function sendOtp(to, code){
+  const subject='Your daamkitna login code';
+  const body=`Hello,\n\nYour daamkitna login code is:\n\n  ${code}\n\nThis code expires in 10 minutes. If you did not request it, ignore this email.\n\n— daamkitna`;
+  if (process.env.RESEND_API_KEY){
+    const r=await fetch('https://api.resend.com/emails',{method:'POST',
+      headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json'},
+      body:JSON.stringify({from:process.env.OTP_FROM||'daamkitna <otp@daamkitna.com>',to,subject,text:body}),
+      signal:AbortSignal.timeout(15000)});
+    if(!r.ok) throw new Error('Resend HTTP '+r.status);
+    return 'resend';
+  }
+  if (process.env.GMAIL_CLIENT_ID && process.env.GMAIL_REFRESH_TOKEN){
+    const t=await fetch('https://oauth2.googleapis.com/token',{method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({client_id:process.env.GMAIL_CLIENT_ID,
+        client_secret:process.env.GMAIL_CLIENT_SECRET||'',
+        refresh_token:process.env.GMAIL_REFRESH_TOKEN,grant_type:'refresh_token'}),
+      signal:AbortSignal.timeout(10000)});
+    const td=await t.json(); if(!td.access_token) throw new Error('Gmail token failed');
+    const raw=Buffer.from(`From: daamkitna <${process.env.GMAIL_SENDER}>\r\nTo: ${to}\r\nSubject: ${subject}\r\nContent-Type: text/plain; charset="UTF-8"\r\n\r\n${body}`).toString('base64url');
+    const r=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send',{method:'POST',
+      headers:{Authorization:`Bearer ${td.access_token}`,'Content-Type':'application/json'},
+      body:JSON.stringify({raw}),signal:AbortSignal.timeout(15000)});
+    if(!r.ok) throw new Error('Gmail send HTTP '+r.status);
+    return 'gmail';
+  }
+  if (process.env.NODE_ENV!=='production'){ console.log('[dev] OTP for',to,'=',code); return 'dev'; }
+  throw new Error('email_not_configured');
+}
+
+// ---------- Auth helpers ----------
+const sha=s=>crypto.createHash('sha256').update(String(s)).digest('hex');
+const validEmail=e=>typeof e==='string'&&/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim());
+function cookies(req){const o={};(req.headers.cookie||'').split(';').forEach(c=>{const[i,...v]=c.trim().split('=');if(i)o[i]=v.join('=');});return o;}
+async function currentUser(req){
+  const tok=cookies(req).dk_session; if(!tok) return null;
+  if(pool){const r=await q(`SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id
+    WHERE s.token_hash=$1 AND s.expires_at>now()`,[sha(tok)]);return r[0]||null;}
+  const s=mem.sessions[sha(tok)]; if(!s||s.expires<Date.now())return null;
+  return mem.users.find(u=>u.id===s.user_id)||null;
+}
+const needAuth=async(req,res,next)=>{req.user=await currentUser(req);
+  if(!req.user)return res.status(401).json({error:'Login required'});next();};
+
+// ---------- API ----------
+app.get('/api/health',async(req,res)=>res.json({ok:true,db:pool?'postgres':'memory',
+  email:process.env.RESEND_API_KEY?'resend':(process.env.GMAIL_REFRESH_TOKEN?'gmail':'not_configured')}));
+
+app.get('/api/products',(req,res)=>{
+  const s=(req.query.q||'').toLowerCase();
+  const list=PRODUCTS.filter(p=>!s||p.name.toLowerCase().includes(s)||p.cat.toLowerCase().includes(s))
+    .sort((a,b)=>lowest(a)-lowest(b))
+    .map(p=>({...p,lowest:lowest(p),checked_on:CHECKED,
+      stores:p.stores.map(([store,price])=>({store,price})).sort((a,b)=>a.price-b.price)}));
+  res.json({products:list,checked_on:CHECKED});
+});
+
+app.get('/api/products/:id',async(req,res)=>{
+  const p=PRODUCTS.find(x=>x.id===req.params.id);
+  if(!p)return res.status(404).json({error:'Product not found'});
+  let history;
+  if(pool)history=await q(`SELECT store,price,checked_on FROM price_history
+    WHERE product_id=$1 ORDER BY checked_on`,[p.id]);
+  else history=mem.history.filter(h=>h.product_id===p.id);
+  // lowest price per date (our own tracked points only)
+  const byDate={};
+  for(const h of history){const d=String(h.checked_on).slice(0,10);
+    byDate[d]=Math.min(byDate[d]??1e18,h.price);}
+  const points=Object.entries(byDate).sort().map(([date,price])=>({date,price}));
+  const now=lowest(p);
+  const monthAgo=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+  const past=[...points].reverse().find(x=>x.date<=monthAgo);
+  res.json({...p,lowest:now,checked_on:CHECKED,
+    stores:p.stores.map(([store,price])=>({store,price,
+      go:`/go/${p.id}/${encodeURIComponent(store)}`})).sort((a,b)=>a.price-b.price),
+    history:points,price_last_month:past?past.price:null,price_now:now,
+    reviews_note:'Ratings and reviews are shown on the store page — tap Buy to read real reviews before you pay.'});
+});
+
+// outbound click tracking, then redirect to the store (affiliate link)
+app.get('/go/:id/:store',async(req,res)=>{
+  const p=PRODUCTS.find(x=>x.id===req.params.id);
+  if(!p)return res.redirect('/');
+  const user=await currentUser(req);
+  if(pool)await q(`INSERT INTO clicks(product_id,store,user_id) VALUES($1,$2,$3)`,
+    [p.id,req.params.store,user?user.id:null]).catch(()=>{});
+  else mem.clicks.push({product_id:p.id,store:req.params.store,created_at:new Date()});
+  res.redirect(storeUrl(req.params.store,p.name));
+});
+
+app.post('/api/auth/request-otp',async(req,res)=>{
+  const email=(req.body.email||'').trim().toLowerCase();
+  if(!validEmail(email))return res.status(400).json({error:'Enter a valid email'});
+  const code=String(crypto.randomInt(100000,1000000));
+  const exp=new Date(Date.now()+10*60*1000);
+  if(pool)await q(`INSERT INTO otps VALUES($1,$2,$3,0)
+    ON CONFLICT(email) DO UPDATE SET code_hash=$2,expires_at=$3,attempts=0`,[email,sha(code),exp]);
+  else mem.otps[email]={hash:sha(code),expires:exp.getTime(),attempts:0};
+  try{await sendOtp(email,code);}
+  catch(e){console.error('[mail]',e.message);
+    return res.status(502).json({error:'Could not send the code right now. Try again in a minute.'});}
+  res.json({ok:true,message:'A 6-digit code was sent to your email.'});
+});
+
+app.post('/api/auth/verify-otp',async(req,res)=>{
+  const email=(req.body.email||'').trim().toLowerCase();
+  const code=String(req.body.code||'').trim();
+  const ref=(req.body.ref||'').trim()||null;
+  let row;
+  if(pool){const r=await q(`SELECT * FROM otps WHERE email=$1`,[email]);row=r[0];}
+  else{const m=mem.otps[email];row=m&&{code_hash:m.hash,expires_at:new Date(m.expires),attempts:m.attempts};}
+  if(!row||new Date(row.expires_at)<new Date())
+    return res.status(400).json({error:'Code expired. Request a new code.'});
+  if(row.attempts>=5)return res.status(429).json({error:'Too many tries. Request a new code.'});
+  if(sha(code)!==row.code_hash){
+    if(pool)await q(`UPDATE otps SET attempts=attempts+1 WHERE email=$1`,[email]);
+    else mem.otps[email].attempts++;
+    return res.status(400).json({error:'Wrong code. Check your email and try again.'});
+  }
+  let user;
+  if(pool){
+    await q(`DELETE FROM otps WHERE email=$1`,[email]);
+    const r=await q(`SELECT * FROM users WHERE email=$1`,[email]);
+    user=r[0];
+    if(!user){const rc=crypto.randomBytes(4).toString('hex');
+      user=(await q(`INSERT INTO users(email,ref_code,referred_by) VALUES($1,$2,$3) RETURNING *`,
+        [email,rc,ref]))[0];}
+  }else{
+    delete mem.otps[email];
+    user=mem.users.find(u=>u.email===email);
+    if(!user){user={id:crypto.randomUUID(),email,ref_code:crypto.randomBytes(4).toString('hex'),
+      referred_by:ref,created_at:new Date()};mem.users.push(user);}
+  }
+  const tok=crypto.randomBytes(32).toString('hex');
+  const exp=new Date(Date.now()+30*864e5);
+  if(pool)await q(`INSERT INTO sessions VALUES($1,$2,$3)`,[sha(tok),user.id,exp]);
+  else mem.sessions[sha(tok)]={user_id:user.id,expires:exp.getTime()};
+  res.setHeader('Set-Cookie',
+    `dk_session=${tok}; HttpOnly; Path=/; Max-Age=${30*86400}; SameSite=Lax${process.env.NODE_ENV==='production'?'; Secure':''}`);
+  res.json({ok:true,email:user.email,is_admin:user.email.toLowerCase()===ADMIN_EMAIL});
+});
+
+app.post('/api/auth/logout',async(req,res)=>{
+  const tok=cookies(req).dk_session;
+  if(tok){if(pool)await q(`DELETE FROM sessions WHERE token_hash=$1`,[sha(tok)]).catch(()=>{});
+    else delete mem.sessions[sha(tok)];}
+  res.setHeader('Set-Cookie','dk_session=; HttpOnly; Path=/; Max-Age=0');
+  res.json({ok:true});
+});
+
+app.get('/api/me',needAuth,async(req,res)=>{
+  const u=req.user;let wish,alerts,referred;
+  if(pool){
+    wish=(await q(`SELECT product_id FROM wishlist WHERE user_id=$1`,[u.id])).map(r=>r.product_id);
+    alerts=await q(`SELECT product_id,target_price FROM alerts WHERE user_id=$1`,[u.id]);
+    referred=(await q(`SELECT count(*)::int c FROM users WHERE referred_by=$1`,[u.ref_code]))[0].c;
+  }else{
+    wish=mem.wishlist.filter(w=>w.user_id===u.id).map(w=>w.product_id);
+    alerts=mem.alerts.filter(a=>a.user_id===u.id);
+    referred=mem.users.filter(x=>x.referred_by===u.ref_code).length;
+  }
+  res.json({email:u.email,is_admin:u.email.toLowerCase()===ADMIN_EMAIL,
+    ref_code:u.ref_code,referred_count:referred,points:referred*100,
+    wishlist:wish,alerts});
+});
+
+app.post('/api/wishlist/:id',needAuth,async(req,res)=>{
+  if(pool)await q(`INSERT INTO wishlist VALUES($1,$2) ON CONFLICT DO NOTHING`,[req.user.id,req.params.id]);
+  else if(!mem.wishlist.find(w=>w.user_id===req.user.id&&w.product_id===req.params.id))
+    mem.wishlist.push({user_id:req.user.id,product_id:req.params.id});
+  res.json({ok:true});
+});
+app.delete('/api/wishlist/:id',needAuth,async(req,res)=>{
+  if(pool)await q(`DELETE FROM wishlist WHERE user_id=$1 AND product_id=$2`,[req.user.id,req.params.id]);
+  else mem.wishlist=mem.wishlist.filter(w=>!(w.user_id===req.user.id&&w.product_id===req.params.id));
+  res.json({ok:true});
+});
+app.post('/api/alerts/:id',needAuth,async(req,res)=>{
+  const target=parseInt(req.body.target_price)||null;
+  if(pool)await q(`INSERT INTO alerts(user_id,product_id,target_price) VALUES($1,$2,$3)
+    ON CONFLICT(user_id,product_id) DO UPDATE SET target_price=$3`,[req.user.id,req.params.id,target]);
+  else{mem.alerts=mem.alerts.filter(a=>!(a.user_id===req.user.id&&a.product_id===req.params.id));
+    mem.alerts.push({user_id:req.user.id,product_id:req.params.id,target_price:target});}
+  res.json({ok:true,message:'Price-drop alert set. We will email you when our checked price drops.'});
+});
+app.post('/api/support',async(req,res)=>{
+  const email=(req.body.email||'').trim(),message=(req.body.message||'').trim().slice(0,2000);
+  if(!validEmail(email)||!message)return res.status(400).json({error:'Enter your email and message'});
+  if(pool)await q(`INSERT INTO support_msgs(email,message) VALUES($1,$2)`,[email,message]);
+  else mem.support.push({email,message,created_at:new Date()});
+  res.json({ok:true,message:'Message received. We reply by email.'});
+});
+
+app.get('/api/admin/stats',needAuth,async(req,res)=>{
+  if(req.user.email.toLowerCase()!==ADMIN_EMAIL)
+    return res.status(403).json({error:'Admin only'});
+  const now=new Date(),mStart=new Date(now.getFullYear(),now.getMonth(),1),
+        lStart=new Date(now.getFullYear(),now.getMonth()-1,1);
+  let out;
+  if(pool){
+    const one=async(sql,p=[])=> (await q(sql,p))[0];
+    out={
+      total_users:(await one(`SELECT count(*)::int c FROM users`)).c,
+      signups_this_month:(await one(`SELECT count(*)::int c FROM users WHERE created_at>=$1`,[mStart])).c,
+      signups_last_month:(await one(`SELECT count(*)::int c FROM users WHERE created_at>=$1 AND created_at<$2`,[lStart,mStart])).c,
+      clicks_this_month:await q(`SELECT store,product_id,count(*)::int c FROM clicks
+        WHERE created_at>=$1 GROUP BY store,product_id ORDER BY c DESC`,[mStart]),
+      clicks_last_month:await q(`SELECT store,product_id,count(*)::int c FROM clicks
+        WHERE created_at>=$1 AND created_at<$2 GROUP BY store,product_id ORDER BY c DESC`,[lStart,mStart]),
+      referred_users:(await one(`SELECT count(*)::int c FROM users WHERE referred_by IS NOT NULL`)).c,
+      support_messages:await q(`SELECT email,message,created_at FROM support_msgs ORDER BY id DESC LIMIT 20`),
+    };
+  }else{
+    const inM=(d,a,b)=>new Date(d)>=a&&(!b||new Date(d)<b);
+    const grp=list=>{const m={};list.forEach(c=>{const k=c.store+'|'+c.product_id;
+      m[k]=m[k]||{store:c.store,product_id:c.product_id,c:0};m[k].c++;});
+      return Object.values(m).sort((a,b)=>b.c-a.c);};
+    out={total_users:mem.users.length,
+      signups_this_month:mem.users.filter(u=>inM(u.created_at,mStart)).length,
+      signups_last_month:mem.users.filter(u=>inM(u.created_at,lStart,mStart)).length,
+      clicks_this_month:grp(mem.clicks.filter(c=>inM(c.created_at,mStart))),
+      clicks_last_month:grp(mem.clicks.filter(c=>inM(c.created_at,lStart,mStart))),
+      referred_users:mem.users.filter(u=>u.referred_by).length,
+      support_messages:mem.support.slice(-20).reverse()};
+  }
+  out.commission_note='Sales and commission are reported by Amazon Associates and Cuelinks in their own dashboards. daamkitna tracks clicks here; it does not invent sales numbers.';
+  res.json(out);
+});
+
+app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
+initDb().then(()=>app.listen(PORT,()=>console.log('daamkitna on',PORT)))
+  .catch(e=>{console.error(e);process.exit(1);});

@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.21.2","pg":"^8.13.1"},"description":"daamkitna — Before You Buy. Free price comparison for India.","engines":{"node":">=20"},"main":"server.js","name":"daamkitna","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
