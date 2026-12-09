@@ -26,7 +26,7 @@ const style=document.createElement('style');style.textContent=`
 .dk-sheetwrap{position:fixed;inset:0;background:rgba(9,10,30,.5);z-index:120;display:none}.dk-sheetwrap.open{display:block}
 .dk-sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:22px}
 .dk-sheet h2{margin:0 0 14px}.dk-country{display:flex;gap:14px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #eef0f7;padding:14px 2px;font:inherit;text-align:left;cursor:pointer}
-.dk-country small{display:block;color:#7a7f9c}.dk-flag{font-size:1.7rem}
+.dk-country small{display:block;color:#7a7f9c}.dk-flag{font-size:1.55rem;width:44px;height:44px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#f1f3f9;border:1px solid #e6e8f2;line-height:1}
 .dk-searchpage{position:fixed;inset:0;background:#fff;z-index:110;overflow:auto;display:none;padding:18px 16px 110px}
 .dk-searchpage.open{display:block}.dk-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .dk-pcard{border:1px solid #e6e8f2;border-radius:18px;padding:14px;position:relative}
@@ -155,14 +155,13 @@ const fb=$('.mf-bottom');if(fb)fb.innerHTML='<span>daamkitna by Sahil Khan © 20
 const sheet=document.createElement('div');sheet.className='dk-sheetwrap';
 sheet.innerHTML='<div class="dk-sheet" id="dkSheetBox"></div>';document.body.appendChild(sheet);
 sheet.onclick=e=>{if(e.target===sheet)sheet.classList.remove('open');};
-const countries=[['🇮🇳','India','INR ₹'],['🇺🇸','United States','USD $'],['🇬🇧','United Kingdom','GBP £'],
- ['🇦🇪','UAE','AED'],['🇨🇦','Canada','CAD CA$'],['🇦🇺','Australia','AUD A$'],['🇸🇬','Singapore','SGD S$'],
- ['🇧🇷','Brazil','BRL R$'],['🇶🇦','Qatar','QAR'],['🇵🇭','Philippines','PHP ₱'],['🇲🇽','Mexico','MXN MX$'],['🇫🇷','France','EUR €']];
+const countries=[["🇮🇳", "India", "INR ₹"],["🇦🇪", "UAE", "AED د.إ"],["🇸🇦", "Saudi Arabia", "SAR ر.س"],["🇶🇦", "Qatar", "QAR ر.ق"],["🇰🇼", "Kuwait", "KWD د.ك"],["🇴🇲", "Oman", "OMR ر.ع."],["🇧🇭", "Bahrain", "BHD ب.د"],["🇺🇸", "United States", "USD $"],["🇬🇧", "United Kingdom", "GBP £"],["🇨🇦", "Canada", "CAD CA$"],["🇦🇺", "Australia", "AUD A$"],["🇸🇬", "Singapore", "SGD S$"],["🇲🇾", "Malaysia", "MYR RM"],["🇮🇩", "Indonesia", "IDR Rp"],["🇹🇭", "Thailand", "THB ฿"],["🇵🇭", "Philippines", "PHP ₱"],["🇻🇳", "Vietnam", "VND ₫"],["🇯🇵", "Japan", "JPY ¥"],["🇰🇷", "South Korea", "KRW ₩"],["🇨🇳", "China", "CNY ¥"],["🇭🇰", "Hong Kong", "HKD HK$"],["🇹🇼", "Taiwan", "TWD NT$"],["🇳🇿", "New Zealand", "NZD NZ$"],["🇿🇦", "South Africa", "ZAR R"],["🇳🇬", "Nigeria", "NGN ₦"],["🇰🇪", "Kenya", "KES KSh"],["🇪🇬", "Egypt", "EGP ج.م"],["🇹🇷", "Turkey", "TRY ₺"],["🇧🇷", "Brazil", "BRL R$"],["🇲🇽", "Mexico", "MXN MX$"],["🇦🇷", "Argentina", "ARS $"],["🇨🇱", "Chile", "CLP $"],["🇨🇴", "Colombia", "COP $"],["🇵🇪", "Peru", "PEN S/"],["🇫🇷", "France", "EUR €"],["🇩🇪", "Germany", "EUR €"],["🇮🇹", "Italy", "EUR €"],["🇪🇸", "Spain", "EUR €"],["🇳🇱", "Netherlands", "EUR €"],["🇨🇭", "Switzerland", "CHF"],["🇸🇪", "Sweden", "SEK kr"],["🇳🇴", "Norway", "NOK kr"],["🇩🇰", "Denmark", "DKK kr"],["🇵🇱", "Poland", "PLN zł"],["🇷🇺", "Russia", "RUB ₽"],["🇧🇩", "Bangladesh", "BDT ৳"],["🇵🇰", "Pakistan", "PKR Rs"],["🇳🇵", "Nepal", "NPR Rs"],["🇱🇰", "Sri Lanka", "LKR Rs"]];
+try{const r=localStorage.getItem('dkRegion');const l0=$('#regionLabel');if(r&&l0)l0.textContent=r;}catch(e){}
 function openCountry(){$('#dkSheetBox').innerHTML=`<h2>Country / region</h2>`+countries.map(([f,n,c])=>
  `<button class="dk-country" data-c="${n} (${c})"><span class="dk-flag">${f}</span><span>${n}<small>${c}</small></span></button>`).join('')
  +`<p style="color:#7a7f9c">Prices on daamkitna are shown in ₹ (INR) for Indian stores. Other regions are coming soon.</p>`;
  sheet.classList.add('open');
- $$('#dkSheetBox .dk-country').forEach(b=>b.onclick=()=>{const l=$('#regionLabel');if(l)l.textContent=b.dataset.c;sheet.classList.remove('open');});}
+ $$('#dkSheetBox .dk-country').forEach(b=>b.onclick=()=>{const l=$('#regionLabel');if(l)l.textContent=b.dataset.c;try{localStorage.setItem('dkRegion',b.dataset.c)}catch(e){}sheet.classList.remove('open');});}
 function openLang(){$('#dkSheetBox').innerHTML=`<h2>Language</h2>
  <button class="dk-country"><span class="dk-flag">🌐</span><span>English<small>Current language</small></span></button>
  <p style="color:#7a7f9c">More languages are coming soon.</p>`;sheet.classList.add('open');}
