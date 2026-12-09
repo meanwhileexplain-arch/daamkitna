@@ -161,7 +161,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
 .store-strip span:not(.slogo):not(.slogo-txt){border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.85rem;color:var(--ink2)}
 </style>
 
-<link rel="stylesheet" href="/polish.css?v=20261209i">
+<link rel="stylesheet" href="/polish.css?v=20261209j">
 </head>
 <body>
 
@@ -207,9 +207,7 @@ nav{position:sticky;top:0;z-index:60;background:var(--nav-bg);backdrop-filter:bl
   <div class="wrap">
     <p class="eyebrow" style="text-align:center">Price History &amp; Tracker</p>
     <div class="stage" id="stage" aria-label="Comparison examples">
-      <div class="poster-viewport" id="posterViewport">
-        <div class="poster-track" id="posterTrack"></div>
-      </div>
+      <div class="bh-scene" id="bhScene"></div>
     </div>
     <div class="stage-dots" id="stageDots" aria-hidden="true"></div>
     <p class="price-note">Sample comparison — confirm the final price on the store’s page.</p>
@@ -1121,7 +1119,7 @@ word.split("").forEach(function(ch,i){
   s.style.animationDelay=(0.15+i*0.06)+"s";
   sw.appendChild(s);
 });
-setTimeout(function(){$("splash").classList.add("gone");},1900);
+setTimeout(function(){$("splash").classList.add("gone");},1000);
 
 /* ---------- Store meta + REAL LOGOS (wordmark + brand colour, BuyHatke-style) ---------- */
 var STORES={
@@ -1227,85 +1225,98 @@ var heroPaused=false, heroTimer=null, typeTimer=null;
 SLIDES.forEach(function(_,i){ var d=document.createElement("i"); d.setAttribute("role","button"); d.setAttribute("aria-label","Show slide "+(i+1)); d.addEventListener("click",function(){ goSlide(i); }); dotsBox.appendChild(d); });
 function appIc(n,c){return '<span class="fc-app" style="background:'+c+'" title="'+esc(n)+'">'+esc(n[0])+'<i></i></span>';}
 var POSTER_BG=["linear-gradient(160deg,#efefff,#fbfbff)","linear-gradient(160deg,#fff1e8,#fffaf6)","linear-gradient(160deg,#e8f2ff,#f8fbff)","linear-gradient(160deg,#eef7ee,#fbfffa)","linear-gradient(160deg,#fff8e1,#fffdf4)","linear-gradient(160deg,#ffeef4,#fff9fb)","linear-gradient(160deg,#ece9ff,#fbfbff)","linear-gradient(160deg,#fff3d6,#fffcf2)","linear-gradient(160deg,#e6f7f1,#f8fffc)","linear-gradient(160deg,#fff8e1,#fffdf4)"];
-function slideHTML(sc,idx){
+function sceneHTML(sc,idx){
   var apps=sc.tiles.map(function(t){return appIc(t[0],t[1]);}).join("");
   var thumb=sc.icon==='lens'?'<span class="poster-gift"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8.5 13.5l2-2 1.5 1.5 2.5-3"/></svg></span>'
-    :sc.icon==='bell'?'<span class="poster-gift" style="background:linear-gradient(135deg,#008357,#0a8a5f);color:#fff"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 003.4 0"/></svg></span>'
-    :sc.img?'<img loading="'+(idx<2?'eager':'lazy')+'" decoding="async" src="'+sc.img+'" alt="'+esc(sc.alt)+'">'
+    :sc.img?'<img decoding="async" src="'+sc.img+'" alt="'+esc(sc.alt)+'">'
     :sc.burger?'<span class="poster-gift" style="background:linear-gradient(135deg,#fff3d6,#ffe3ae);color:#b45309"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10a8 5.5 0 0116 0z" fill="#f5b84c"/><path d="M3.5 13.5c2 1.6 4-1.6 6 0s4-1.6 6 0 3.5 1.2 5 0" stroke="#0a8a5f"/><path d="M4 17.5h16a8 3.5 0 01-16 0z" fill="#f5b84c"/></svg></span>'
     :'<span class="poster-gift"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg></span>';
-  var tiles=sc.tiles.map(function(t){
+  var tiles=sc.tiles.map(function(t,i){
     var off=t[4]>t[3]?'<span class="fc-off">'+money(t[4]-t[3])+' off</span>':'';
-    return '<div class="fc-tile'+(t[5]?' best':'')+'">'+(t[5]?'<span class="fc-best-tag">BEST DEAL</span>':'')
+    return '<div class="fc-tile bh-row'+(t[5]?' best':'')+'" style="--d:'+(1.55+i*0.45)+'s">'+(t[5]?'<span class="fc-best-tag">BEST DEAL</span>':'')
       +'<span class="fc-ic" style="background:'+t[1]+'">'+esc(t[0][0])+'</span>'
       +'<span class="fc-tname"><b>'+esc(t[0])+'</b><small>'+esc(t[2])+'</small></span>'
       +'<span class="fc-price"><b>'+money(t[3])+'</b>'+off+'</span></div>';
   }).join("");
-  var graph=sc.graph?'<svg class="fc-graph" viewBox="0 0 300 110" role="img" aria-label="Sample price history graph"><polyline points="10,18 55,34 95,28 135,52 175,62 215,74 255,86 290,94" fill="none" stroke="#5146d8" stroke-width="5" stroke-linecap="round"/><circle cx="290" cy="94" r="8" fill="none" stroke="#0a8a5f" stroke-width="5"/><text x="190" y="108" font-size="15" font-weight="800" fill="#0a8a5f">LOWEST ₹11,999</text></svg>':'';
-  return '<div class="poster" style="background:'+POSTER_BG[idx%POSTER_BG.length]+'" aria-hidden="'+(idx===0?'false':'true')+'">'
-    +'<div class="poster-card">'
+  var graph=sc.graph?'<svg class="fc-graph bh-row" style="--d:1.35s" viewBox="0 0 300 110" role="img" aria-label="Sample price history graph"><polyline points="10,18 55,34 95,28 135,52 175,62 215,74 255,86 290,94" fill="none" stroke="#5146d8" stroke-width="5" stroke-linecap="round"/><circle cx="290" cy="94" r="8" fill="none" stroke="#0a8a5f" stroke-width="5"/><text x="190" y="108" font-size="15" font-weight="800" fill="#0a8a5f">LOWEST ₹11,999</text></svg>':'';
+  var notif=sc.alert?'<div class="fc-notif bh-row" style="--d:2.5s"><div class="fc-notif-in"><span class="fc-notif-logo">d<b></b></span><div><small>DAAMKITNA · now</small><p><b>Price dropped!</b> realme P4 Lite <b>₹12,999 → ₹11,999</b></p></div></div></div>':'';
+  return '<div class="bh-main">'
     +'<div class="fc-head"><b>'+esc(sc.title)+'</b><span class="fc-apps">'+apps+'</span></div>'
     +'<div class="fc-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>'+esc(sc.q)+'</span>'
     +'<span class="mic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span></div>'
     +'<div class="fc-item">'+thumb
     +'<div class="fc-iname"><b>'+(sc.veg?'<span class="fc-veg"><i></i></span>':'')+esc(sc.item)+'</b><small>'+esc(sc.meta)+'</small></div>'
     +'<div class="fc-from"><small>from</small><b>'+money(sc.from)+'</b></div></div>'
-    +'<div class="fc-coupon-head">'+esc(sc.head)+(sc.alert?' <span class="fc-bell-on">● Alert ON</span>':'')+'</div>'+graph+tiles
-    +(sc.alert?'<div class="fc-notif"><div class="fc-notif-in"><span class="fc-notif-logo">d<b></b></span><div><small>DAAMKITNA · now</small><p><b>Price dropped!</b> realme P4 Lite <b>₹12,999 → ₹11,999</b></p></div></div></div>':'')
-    +'<p class="fc-sample">'+esc(sc.note)+'</p>'
+    +'<div class="bh-skel" aria-hidden="true"><i style="width:82%"></i><i style="width:64%"></i><i style="width:73%"></i></div>'
     +'</div>'
-    +'<div class="poster-save">'+sc.save+'</div>'
-    +'</div>';
+    +'<div class="bh-overlay">'
+    +'<div class="fc-coupon-head">'+esc(sc.head)+(sc.alert?' <span class="fc-bell-on">● Alert ON</span>':'')+'</div>'+graph+tiles+notif
+    +'<p class="fc-sample bh-note">'+esc(sc.note)+'</p>'
+    +'</div>'
+    +'<div class="poster-save bh-save">'+sc.save+'</div>';
 }
-var track=$("posterTrack");
-track.innerHTML=SLIDES.map(slideHTML).join("")+slideHTML(SLIDES[0],0); /* clone of first = seamless loop */
-var pos=0, resetting=false;
-function setDots(idx){ Array.prototype.forEach.call(dotsBox.children,function(d,i){ d.className=i===idx?"on":""; }); }
-function moveTrack(animate){
-  track.style.transition=(animate&&!reduced)?"transform .65s cubic-bezier(.22,.61,.36,1)":"none";
-  track.style.transform="translateX("+(-pos*100)+"%)";
+var sceneEl=$("bhScene"), PERIOD=6000, curPre="Compare & Find Best Prices for ", curWord=SLIDES[0].w;
+function setDots(idx){
+  Array.prototype.forEach.call(dotsBox.children,function(d,i){
+    d.className=""; void d.offsetWidth;
+    if(i===idx) d.className="on";
+  });
 }
-function loopReset(){
-  if(pos!==SLIDES.length||resetting) return;
-  resetting=true; pos=0; moveTrack(false);
-  requestAnimationFrame(function(){requestAnimationFrame(function(){ resetting=false; });});
-}
-track.addEventListener("transitionend",function(e){ if(e.propertyName==="transform") loopReset(); });
-function typeWord(word){
+function typeHeadline(idx){
   clearTimeout(typeTimer);
-  if(reduced){ typedEl.textContent=word; return; }
+  var targetPre=SLIDES[idx].pre||"Compare & Find Best Prices for ", targetWord=SLIDES[idx].w;
+  if(reduced){ prefixEl.textContent=targetPre; typedEl.textContent=targetWord; curPre=targetPre; curWord=targetWord; return; }
+  var whole=(targetPre!==curPre);
+  var steps=[];
+  if(whole){
+    for(var i=curWord.length-1;i>=0;i--) steps.push([curPre,curWord.slice(0,i),26]);
+    for(var j=curPre.length-1;j>=0;j--) steps.push([curPre.slice(0,j),"",14]);
+    for(var k=1;k<=targetPre.length;k++) steps.push([targetPre.slice(0,k),"",38]);
+    for(var m=1;m<=targetWord.length;m++) steps.push([targetPre,targetWord.slice(0,m),75]);
+  }else{
+    for(var i2=curWord.length-1;i2>=0;i2--) steps.push([curPre,curWord.slice(0,i2),30]);
+    for(var m2=1;m2<=targetWord.length;m2++) steps.push([targetPre,targetWord.slice(0,m2),75]);
+  }
+  curPre=targetPre; curWord=targetWord;
   var n=0;
   (function tick(){
-    if(heroPaused||document.hidden||window.__heroVisible===false){ typeTimer=setTimeout(tick,300); return; }
-    n++; typedEl.textContent=word.slice(0,n);
-    if(n<word.length) typeTimer=setTimeout(tick,60);
+    if(n>=steps.length) return;
+    if(heroPaused||document.hidden||window.__heroVisible===false){ typeTimer=setTimeout(tick,250); return; }
+    var st=steps[n++]; prefixEl.textContent=st[0]; typedEl.textContent=st[1];
+    typeTimer=setTimeout(tick,st[2]);
   })();
+}
+function fadeSub(idx){
+  subEl.classList.remove("bh-sub-in"); void subEl.offsetWidth;
+  subEl.textContent=SLIDES[idx].sub;
+  subEl.classList.add("bh-sub-in");
 }
 function scheduleNext(){
   clearTimeout(heroTimer);
   heroTimer=setTimeout(function(){
     if(heroPaused||document.hidden||window.__heroVisible===false){ scheduleNext(); return; }
-    nextSlide();
-  },3500);
+    goSlide((wi+1)%SLIDES.length,true);
+  },PERIOD);
 }
-function showLogical(idx){
+function buildSlide(idx){
   wi=idx; setDots(idx);
-  if(prefixEl) prefixEl.textContent=SLIDES[idx].pre||"Compare & Find Best Prices for ";
-  subEl.textContent=SLIDES[idx].sub;
-  typeWord(SLIDES[idx].w);
-  scheduleNext();
+  sceneEl.classList.remove("bh-leaving");
+  sceneEl.innerHTML=sceneHTML(SLIDES[idx],idx);
+  sceneEl.classList.remove("bh-build"); void sceneEl.offsetWidth;
+  if(!reduced) sceneEl.classList.add("bh-build");
+  typeHeadline(idx); fadeSub(idx); scheduleNext();
 }
-function nextSlide(){
-  pos++; moveTrack(true);
-  showLogical(pos%SLIDES.length);
-  if(pos===SLIDES.length) setTimeout(loopReset,720); /* fallback if transitionend missed */
-}
-function goSlide(idx){
-  pos=idx; moveTrack(true);
-  showLogical(idx);
+function goSlide(idx,animate){
+  clearTimeout(heroTimer);
+  if(reduced||!animate||!sceneEl.innerHTML){ buildSlide(idx); return; }
+  sceneEl.classList.add("bh-leaving"); /* overlay+save fade out, main ghosts */
+  setTimeout(function(){ buildSlide(idx); },420);
 }
 var stageEl=$("stage");
-function setPaused(v){ heroPaused=v; dotsBox.classList.toggle("paused",v); }
+function setPaused(v){
+  heroPaused=v; dotsBox.classList.toggle("paused",v);
+  sceneEl.classList.toggle("bh-paused",v);
+}
 stageEl.addEventListener("mouseenter",function(){setPaused(true);});
 stageEl.addEventListener("mouseleave",function(){setPaused(false);});
 stageEl.addEventListener("touchstart",function(){setPaused(true);},{passive:true});
@@ -1315,9 +1326,11 @@ stageEl.addEventListener("pointerdown",function(e){ swipeX=e.clientX; });
 stageEl.addEventListener("pointerup",function(e){
   if(swipeX===null) return;
   var dx=e.clientX-swipeX; swipeX=null;
-  if(Math.abs(dx)>42) goSlide((wi+(dx<0?1:SLIDES.length-1))%SLIDES.length);
+  if(Math.abs(dx)>42) goSlide((wi+(dx<0?1:SLIDES.length-1))%SLIDES.length,true);
 });
-moveTrack(false); setDots(0); subEl.textContent=SLIDES[0].sub; typeWord(SLIDES[0].w); scheduleNext();
+prefixEl.textContent=curPre; typedEl.textContent="";
+setDots(0); subEl.textContent=SLIDES[0].sub;
+setTimeout(function(){ buildSlide(0); },1080); /* start build as splash fades */
 
 
 /* ---------- Compare Everything tabs ---------- */
@@ -1558,7 +1571,7 @@ $("appModal").addEventListener("click",function(e){ if(e.target===this) closeMod
 
 /* Service worker — enables real home-screen install where the browser supports it */
 if("serviceWorker" in navigator){
-  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209i").catch(function(){}); };
+  var registerSW=function(){ navigator.serviceWorker.register("sw.js?v=20261209j").catch(function(){}); };
   if(document.readyState==="complete"){ registerSW(); }
   else{ window.addEventListener("load",registerSW); }
 }
@@ -1694,60 +1707,91 @@ document.querySelectorAll(".gcard").forEach(function(card){
         document.getElementsByTagName('body')[0].appendChild(s);
       }());
 </script>
-<script src="/app-wiring.js?v=20261209i" defer></script>
-<script src="/sections.js?v=20261209i" defer></script>
+<script src="/app-wiring.js?v=20261209j" defer></script>
+<script src="/sections.js?v=20261209j" defer></script>
 
 <style id="hero-poster-carousel">
-/* BuyHatke ad-style poster slides — compact so headline+buttons fit 390x844 */
-.hero{padding-top:8px!important;padding-bottom:16px!important}
+/* BuyHatke live-checked hero: crossfade/rebuild in place, NOT a slide track.
+   Sequence: overlay+save fade out, main ghosts, new shell+image+price+skeleton,
+   overlay pops lower-right, rows stagger (BEST DEAL first), save pill last.
+   Build ~4s, hold, period 6s. */
+.hero{padding-top:8px!important;padding-bottom:16px!important;background:linear-gradient(180deg,#efefff 0%,#f7f7ff 45%,#fff 85%)!important}
 .hero .eyebrow{margin:0 0 6px!important}
-.hero .stage{width:100%;height:auto;min-height:0;margin:4px auto 0;touch-action:pan-y}
-.poster-viewport{overflow:hidden;border-radius:20px}
-.poster-track{display:flex;will-change:transform}
-.poster{flex:0 0 100%;min-width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 0;height:400px;min-height:400px}
-.poster-card{flex:none;width:min(78%,320px);box-sizing:border-box;background:#fff;border:1px solid #e9e7fb;border-radius:18px;box-shadow:0 18px 40px rgba(46,38,130,.16);padding:12px;text-align:left}
-.poster .fc-head{display:flex;align-items:center;gap:8px}
-.poster .fc-head b{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.poster .fc-apps{gap:5px;margin-left:auto;flex:none}
-.poster .fc-app{width:24px;height:24px;font-size:11px}
-.poster .fc-app i{width:7px;height:7px;border-width:1.5px}
-.poster .fc-search{margin-top:8px;height:36px;box-sizing:border-box;padding:0 12px;font-size:12.5px;gap:7px;display:flex;align-items:center}
-.poster .fc-search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.poster .fc-search .mic{margin-left:auto;flex:none;display:grid;place-items:center}
-.poster .fc-item{margin-top:7px;padding:6px 8px;gap:10px;border-radius:13px;display:flex;align-items:center}
-.poster .fc-item img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
+.hero .stage{width:100%;max-width:560px;height:472px;min-height:472px;margin:4px auto 0;touch-action:pan-y;position:relative}
+.bh-scene{position:absolute;inset:0}
+.bh-main{position:absolute;left:2%;top:6px;width:72%;box-sizing:border-box;background:#fff;border:1px solid #e9e7fb;border-radius:18px;box-shadow:0 18px 40px rgba(46,38,130,.15);padding:13px;text-align:left;z-index:1}
+.bh-overlay{position:absolute;right:0;top:192px;width:64%;box-sizing:border-box;background:#fff;border:1px solid #e9e7fb;border-radius:16px;box-shadow:0 22px 44px rgba(46,38,130,.20);padding:11px 12px;text-align:left;z-index:2}
+.bh-save{position:absolute;right:2%;bottom:2px;z-index:3;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:4px;background:#008357;color:#fff;font-size:13px;font-weight:700;padding:0 18px;border-radius:999px;box-shadow:0 10px 22px rgba(0,131,87,.32);white-space:nowrap}
+.bh-save b{font-size:14px}
+.bh-skel{margin-top:11px;display:flex;flex-direction:column;gap:8px}
+.bh-skel i{display:block;height:11px;border-radius:6px;background:linear-gradient(90deg,#e8eaf4 25%,#f4f5fb 50%,#e8eaf4 75%);background-size:200% 100%;animation:bhShimmer 1.15s linear infinite}
+@keyframes bhShimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+/* build sequence */
+.bh-build .bh-main{animation:bhMainIn .55s ease both}
+.bh-build .bh-skel{animation:bhSkelOut .45s ease 1.7s both}
+.bh-build .bh-overlay{animation:bhOverlayIn .55s cubic-bezier(.2,.9,.3,1.25) .95s both}
+.bh-build .bh-row{animation:bhRowIn .45s ease var(--d,1.55s) both}
+.bh-build .bh-note{animation:bhRowIn .45s ease 3.15s both}
+.bh-build .bh-save{animation:bhSaveIn .5s cubic-bezier(.2,.9,.3,1.4) 3.45s both}
+@keyframes bhMainIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bhSkelOut{to{opacity:0}}
+@keyframes bhOverlayIn{from{opacity:0;transform:translateY(16px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes bhRowIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes bhSaveIn{from{opacity:0;transform:translateY(12px) scale(.85)}to{opacity:1;transform:none}}
+/* leaving: overlay+save fade out, main ghosts invisible */
+.bh-leaving .bh-overlay,.bh-leaving .bh-save{transition:opacity .38s ease,transform .38s ease;opacity:0;transform:translateY(8px)}
+.bh-leaving .bh-main{transition:opacity .42s ease;opacity:.06}
+.bh-paused .bh-main,.bh-paused .bh-overlay,.bh-paused .bh-row,.bh-paused .bh-note,.bh-paused .bh-save,.bh-paused .bh-skel,.bh-paused .bh-skel i{animation-play-state:paused!important}
+/* card internals (compact) */
+.bh-scene .fc-head{display:flex;align-items:center;gap:8px}
+.bh-scene .fc-head b{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh-scene .fc-apps{gap:5px;margin-left:auto;flex:none;display:flex}
+.bh-scene .fc-app{width:24px;height:24px;font-size:11px}
+.bh-scene .fc-app i{width:7px;height:7px;border-width:1.5px}
+.bh-scene .fc-search{margin-top:8px;height:36px;box-sizing:border-box;padding:0 12px;font-size:12.5px;gap:7px;display:flex;align-items:center}
+.bh-scene .fc-search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh-scene .fc-search .mic{margin-left:auto;flex:none;display:grid;place-items:center}
+.bh-scene .fc-item{margin-top:7px;padding:6px 8px;gap:10px;border-radius:13px;display:flex;align-items:center}
+.bh-scene .fc-item img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
 .poster-gift{width:56px;height:56px;border-radius:10px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#5146d8,#7b6ff0);color:#ffd23e}
-.poster .fc-iname{min-width:0;flex:1}
-.poster .fc-item .fc-iname b{font-size:15px;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.poster .fc-item small{font-size:11px;line-height:1.35;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.poster .fc-from{flex:none;text-align:right}
-.poster .fc-from small{display:block;font-size:10px}
-.poster .fc-from b{font-size:17px;white-space:nowrap}
-.poster .fc-coupon-head{font-size:13px;font-weight:800;margin:7px 0 0;line-height:1.3}
-.poster .fc-tile.best{margin-top:10px}
-.poster .fc-tile{display:flex;align-items:center;padding:4px 9px;margin-top:5px;gap:8px;border-radius:12px;min-height:44px;box-sizing:border-box;position:relative}
-.poster .fc-tile .fc-ic{width:26px;height:26px;font-size:12px;flex:none}
-.poster .fc-tname{min-width:0}
-.poster .fc-tile b{font-size:13px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.poster .fc-tile small{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.poster .fc-tile .fc-price{display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin-left:auto;flex:none}
-.poster .fc-tile .fc-price b{font-size:14px;white-space:nowrap}
-.poster .fc-off{font-size:10px;padding:1px 6px;margin-top:0;white-space:nowrap}
-.poster .fc-sample{font-size:10px;margin:6px 0 0;line-height:1.35;color:#6a7392;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.poster .fc-graph{max-height:34px;width:100%;margin-top:2px}
-.poster .fc-notif{margin-top:6px}
-.poster .fc-notif-in{padding:7px 10px!important}
-.poster .fc-notif p{font-size:11px!important;margin:1px 0 0!important;line-height:1.35}
-.poster-save{flex:none;position:relative;z-index:2;margin-top:-16px;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:4px;background:#008357;color:#fff;font-size:13px;font-weight:700;padding:0 18px;border-radius:999px;box-shadow:0 10px 22px rgba(0,131,87,.32);white-space:nowrap}
-.poster-save b{font-size:14px}
-.stage-dots{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:8px;height:10px}
+.bh-scene .fc-iname{min-width:0;flex:1}
+.bh-scene .fc-item .fc-iname b{font-size:14.5px;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bh-scene .fc-item small{font-size:11px;line-height:1.35;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh-scene .fc-from{flex:none;text-align:right}
+.bh-scene .fc-from small{display:block;font-size:10px}
+.bh-scene .fc-from b{font-size:16px;white-space:nowrap}
+.bh-scene .fc-coupon-head{font-size:13px;font-weight:800;margin:0;line-height:1.3}
+.bh-scene .fc-tile.best{margin-top:11px;padding-top:13px}
+.bh-scene .fc-tile{display:flex;align-items:center;padding:4px 9px;margin-top:6px;gap:8px;border-radius:12px;min-height:44px;box-sizing:border-box;position:relative}
+.bh-scene .fc-tile .fc-ic{width:26px;height:26px;font-size:12px;flex:none}
+.bh-scene .fc-tname{min-width:0}
+.bh-scene .fc-tile b{font-size:13px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh-scene .fc-tile small{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh-scene .fc-tile .fc-price{display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin-left:auto;flex:none}
+.bh-scene .fc-tile .fc-price b{font-size:14px;white-space:nowrap}
+.bh-scene .fc-off{font-size:10px;padding:1px 6px;margin-top:0;white-space:nowrap}
+.bh-scene .fc-sample{font-size:10px;margin:7px 0 0;line-height:1.35;color:#6a7392;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bh-scene .fc-graph{max-height:40px;width:100%;margin-top:4px}
+.bh-scene .fc-notif{margin-top:7px}
+.bh-scene .fc-notif-in{padding:7px 10px!important}
+.bh-scene .fc-notif p{font-size:11px!important;margin:1px 0 0!important;line-height:1.35}
+/* dots: 10, inactive 8px pale, active 20x8 purple fill sweeps over 6s */
+.stage-dots{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:10px;height:10px}
 .stage-dots i{display:block;flex:0 0 auto;width:8px!important;height:8px!important;min-height:8px!important;max-height:8px!important;border-radius:99px;background:#d8dcf2;position:relative;overflow:hidden;cursor:pointer}
-.stage-dots i.on{width:22px!important;height:8px!important;background:#d8dcf2}
-.stage-dots i.on::after{content:"";position:absolute;inset:0;background:#5146d8;transform-origin:left;animation:dotprog 3.5s linear forwards}
+.stage-dots i.on{width:20px!important;height:8px!important;background:#d8dcf2}
+.stage-dots i.on::after{content:"";position:absolute;inset:0;background:#5146d8;transform-origin:left;animation:dotprog 6s linear forwards}
+.stage-dots.paused i.on::after{animation-play-state:paused}
+@keyframes dotprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* headline + subline */
 .hero .price-note{margin-top:6px;font-size:11px}
-.hero h1{margin-top:10px!important}
-@media(max-width:560px){.poster{height:400px;min-height:400px;padding:12px 0}.poster-card{width:78%}}
-@media(prefers-reduced-motion:reduce){.poster-track{transition:none!important}}
+.hero h1{margin-top:10px!important;color:#0a0f24}
+.hero h1 .typed{color:#5146d8;font-weight:700}
+.hero h1 .caret{background:#f59e0b!important;width:3px;animation:blink 1s steps(1) infinite}
+.hero .lead{opacity:1}
+.hero .lead.bh-sub-in{animation:bhSubIn .5s ease both}
+@keyframes bhSubIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(min-width:768px){.hero .stage{height:486px;min-height:486px}.bh-main{width:64%}.bh-overlay{width:56%;top:202px}}
+@media(prefers-reduced-motion:reduce){.bh-scene *{animation:none!important;transition:none!important}.bh-skel{display:none}}
 </style>
 </body>
 </html>

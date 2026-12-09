@@ -29,25 +29,31 @@ never copy BuyHatke logo, ratings, user counts, or exact text. Honest numbers on
 ## 4. PRICE HISTORY & TRACKER
 - Small grey letter-spaced uppercase label, left aligned, ~12px, margin-top 18px.
 
-## 5. Hero floating cards (CRITICAL — was broken huge)
-- Stage: centred, max-width 520px, height 420px mobile / 430px desktop.
-- Back card: width min(292px,84%), left 0, top 0 — title + round store icons
-  (30px, green dot), inner search pill, highlighted item row (thumb 54x48,
-  name, meta, "from" price).
-- Front card: width min(292px,86%), right 0, top ~152px, overlapping back card —
-  coupon/compare head, store tiles (icon 32px, name+meta, price+strike+off chip,
-  BEST DEAL green tag on lowest), small sample label 11px.
-- Green "You save ₹X" pill bottom-right of stage, ~14px text.
-- White space around cards; cards never full-width, never stacked tall.
-- 9 slides auto-advance ~3.5s, smooth fade/slide, swipe + pause on touch.
+## 5. Hero animation (LIVE-CHECKED sequence, rebuilt 9 Dec 2026 night)
+- NOT a horizontal slide track. Crossfade/rebuild in the SAME position.
+- Sequence per slide: old overlay card + green save pill fade out, main card
+  ghosts to near-invisible; new main shell + image + price + grey skeleton
+  bars appear (shimmer); overlay card pops in lower-right overlapping main;
+  price rows fade/pop top-to-bottom (BEST DEAL row first); green save pill
+  pops LAST, hanging below overlay, right-aligned. Full build ~4s, hold,
+  slide period ~6s.
+- Layout mobile 390px: pale lavender-white bg (#efefff -> #fff); main card
+  ~72% width left/centre; overlay ~64% width overlapping lower-right;
+  save pill below overlay right-aligned; dots below stage.
+- 10 topics in order: Products, Flights, Hotels, Groceries, Food,
+  Smart Deal Scanner, Gift Cards & Coupons, Spend Lens, Price History
+  Graph, Price Alerts. Honest sample/checked label small on every slide.
 
 ## 6. Dots
-- Row centred under stage, 9 dots, each 8x8px, gap 6px, light lavender-grey;
-  active = 26x8px pill with purple progress fill. Never giant bars.
+- 10 dots: inactive 8px pale, active 20x8 pill, purple fill sweeps
+  left->right over the 6s period. Clickable. Never giant bars.
 
-## 7. Typing headline + subline
-- "Compare & Find Best Prices for X" ~34px mobile, X in purple, yellow caret,
-  types per slide. Subline grey ~17px, 2 lines max.
+## 7. Typing headline + subline (below card)
+- Slides 1-5: "Compare & Find Best Prices for" black, purple bold word
+  deletes/retypes char by char. Slides 6-10: WHOLE headline retypes
+  (benefit phrase black + purple feature name, own wording).
+- Orange/yellow blinking caret; typing 60-90ms/char, delete faster.
+- Subline does NOT type: fades in full early each slide.
 
 ## 8. Watch Demo / Download App
 - Side by side, equal width, radius 14px, padding 16px: outline purple
@@ -124,7 +130,7 @@ never copy BuyHatke logo, ratings, user counts, or exact text. Honest numbers on
 
 ## Cache rule
 - JS/CSS must cache-bust on every visual change (version query + SW cache bump),
-  else Jeri's phone shows the old design. Current: v=20261209b, SW daamkitna-v2.
+  else Jeri's phone shows the old design. Current: v=20261209j, SW daamkitna-v2-20261209j.
 
 ## Measured 9 Dec 2026 (BuyHatke HTML/CSS + daamkitna 390px screenshots)
 - BH font Metropolis; headline mobile 28px/36 w400, highlighted word 700 #5855e5,
