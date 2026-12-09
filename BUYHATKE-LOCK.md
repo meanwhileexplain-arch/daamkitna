@@ -125,3 +125,16 @@ never copy BuyHatke logo, ratings, user counts, or exact text. Honest numbers on
 ## Cache rule
 - JS/CSS must cache-bust on every visual change (version query + SW cache bump),
   else Jeri's phone shows the old design. Current: v=20261209b, SW daamkitna-v2.
+
+## Measured 9 Dec 2026 (BuyHatke HTML/CSS + daamkitna 390px screenshots)
+- BH font Metropolis; headline mobile 28px/36 w400, highlighted word 700 #5855e5,
+  yellow caret #facc15 3px. Label 10px ls.12em #CAD5E2 left. Buttons h48 r12 16px.
+  Dots 8px, active 20px, fill #5855e5. Ink #020618, muted #45556C/#62748E,
+  lavender #EFEFFF, green #008357, chip mobile h32 r8 12px.
+- daamkitna BEFORE: Manrope/Bricolage, headline 36.8/39 w800 centred, strip h61
+  2 lines, Watch btn h74 wrapped, label bold centred, section h2 28/800.
+- daamkitna AFTER (polish.css, cache v=20261209c): Plus Jakarta Sans everywhere,
+  headline 30/38 w500 left (typed word 700 purple), strip 10.5px one line h34,
+  label 10px #b3bcd4 left, buttons h48 nowrap 15/600, section h2 24/31 w700,
+  body 15/22.5, card text 13-14px, save pill 13px, dots 8/active20.
+  Font/text cleaner than BH Metropolis, sizes matched not oversized.

@@ -1,0 +1,97 @@
+/* daamkitna typography + frame polish — measured vs BuyHatke 9 Dec 2026.
+   BH mobile: Metropolis, headline 28/36 w400 (hl 700 #5855e5), label 10px
+   ls.12em #CAD5E2, buttons h48 r12 16px, dots 8/active20, ink #020618,
+   muted #45556C/#62748E, lavender #EFEFFF, green #008357.
+   Ours: Plus Jakarta Sans (cleaner), headline 30/38 w500 — better, not bigger. */
+:root{--ink:#0a0f24;--ink2:#3c4664;--muted:#6a7392;--brand:#5146d8;--brand-dark:#4036b8;
+--brand-soft:#efefff;--save:#008357;--gold:#f5c518;--line:#e6e8f4;--line2:#ccd2e8}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif!important;
+font-size:15px;line-height:1.5;color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp,.brand .wm{font-family:"Plus Jakarta Sans",system-ui,sans-serif!important;letter-spacing:-.02em}
+.wrap{padding:0 16px}
+section{padding:40px 0}
+/* top strip: one line like BH */
+.strip{font-size:11.5px!important;font-weight:500!important;padding:9px 10px!important;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.strip b{font-weight:700}
+/* header */
+.nav-dl,.download-btn{font-size:14px!important;font-weight:600!important;padding:10px 16px!important;
+min-height:42px!important;border-radius:10px!important;white-space:nowrap;box-shadow:none!important}
+.menu-btn{width:42px!important;height:42px!important;border-radius:10px!important}
+.brand .mark,svg.mark{width:40px;height:40px}
+/* search */
+.hero-search,.searchbar,.dk-sr-search{border-radius:12px!important}
+input{font-size:14.5px!important;font-weight:500!important}
+input::placeholder{color:#8b93ad;font-weight:400}
+/* PRICE HISTORY label: left, light, small */
+.hero .eyebrow{text-align:left!important;font-size:10px!important;font-weight:600!important;
+letter-spacing:.14em!important;color:#b3bcd4!important;margin:0 0 10px!important}
+.eyebrow{font-size:10.5px!important;font-weight:700!important;letter-spacing:.16em!important;color:#98a2c0!important;margin-bottom:8px!important}
+/* hero */
+.hero{padding:14px 0 22px!important;background:linear-gradient(180deg,#efefff 0%,#f6f6ff 30%,#fff 75%)!important}
+.hero-center{text-align:left!important}
+.hero h1{font-size:30px!important;line-height:1.27!important;font-weight:500!important;
+letter-spacing:-.02em;margin:14px 0 8px!important;text-align:left}
+.hero h1 .typed{font-weight:700;color:var(--brand)}
+.hero .lead{font-size:15.5px!important;line-height:1.5;color:var(--ink2);margin:0 0 18px!important;text-align:left}
+.hero-btns{display:flex;gap:12px}
+.hero-btns .btn{flex:1;height:48px;min-height:48px!important;padding:0 12px!important;
+font-size:15px!important;font-weight:600!important;border-radius:12px!important;white-space:nowrap;box-shadow:none!important}
+.btn{font-weight:600!important;box-shadow:none!important}
+.btn-ghost{color:var(--brand)!important;border:1.5px solid var(--brand)!important}
+/* hero cards: smaller text, tighter rows */
+.hero-stage,.stage{font-size:13px}
+.compare-card,.bc-card{border-radius:14px!important;box-shadow:0 18px 44px rgba(32,28,110,.16)!important}
+.cc-head b,.compare-card .cc-head b{font-size:14px!important;font-weight:700!important}
+.store-row{padding:9px 11px!important;border-radius:11px!important}
+.store-row .sp b{font-size:14px!important;font-weight:700!important}
+.store-row .sp small{font-size:11.5px!important;color:var(--muted)}
+.store-ic{width:30px!important;height:30px!important;border-radius:50%!important;font-size:13px!important}
+.bc-price b{font-size:17px!important}
+.save-pill{font-size:13px!important;font-weight:700!important;padding:10px 18px!important;
+box-shadow:0 12px 26px rgba(0,131,87,.32)!important}
+.sample-note,.dk-sr-note{font-size:11px!important;line-height:1.45;color:var(--muted)}
+/* dots */
+.dot{width:8px!important;height:8px!important;min-height:8px!important}
+.dot.active,.dot.on{width:20px!important}
+/* section headings */
+.sec-head{margin-bottom:20px}
+.sec-head h2,h2{font-size:24px!important;line-height:1.3!important;font-weight:700!important;letter-spacing:-.02em}
+.sec-head p{font-size:14.5px!important;line-height:1.55;color:var(--ink2)}
+.dk-hl{background:#fdf0bd;border-radius:8px;padding:1px 8px}
+/* deals + product cards */
+.dk-pcard{border-radius:14px!important}
+.dk-pcard .nm,.pcard .nm{font-size:13.5px!important;font-weight:600!important;line-height:1.4}
+.dk-pcard .pr,.pcard .pr{font-size:16px!important;font-weight:800!important}
+.chip{font-size:12.5px!important;font-weight:600!important;min-height:34px!important;padding:7px 13px!important}
+.dk-buy,.dk-sr-buy{font-size:13.5px!important;font-weight:700!important;border-radius:10px!important;min-height:40px!important}
+/* stats: one clean row */
+.dk-stats{font-size:13px}
+.dk-shield{width:26px!important;height:26px!important}
+/* features / faq / reviews */
+.dk-acc .t,.dk-faq .q{font-size:15.5px!important;font-weight:600!important}
+.dk-acc .b,.dk-faq .a{font-size:14px!important;line-height:1.6;color:var(--ink2)}
+.dk-rev{font-size:14px;line-height:1.6}
+/* footer */
+footer{font-size:13.5px;line-height:1.65}
+footer h4,footer .fh{font-size:13px!important;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase}
+/* drawer */
+.drawer{font-size:15px}
+.drawer a,.drawer button{font-weight:600}
+/* search page */
+.dk-sr-name{font-size:13.5px!important;font-weight:600!important;line-height:1.4}
+.dk-sr-price{font-size:16px!important;font-weight:800!important}
+.dk-sortbar{font-size:14.5px!important;font-weight:700!important}
+@media(min-width:768px){
+ .hero h1{font-size:44px!important;line-height:1.18!important}
+ .sec-head h2,h2{font-size:32px!important}
+ section{padding:56px 0}
+}
+.strip{font-size:10.5px!important}
+input{font-size:13.5px!important}
+.dk-shield{background:var(--brand)!important;width:24px!important;height:27px!important;font-size:13px!important}
+.dk-stats .st b{color:var(--ink)!important;font-size:20px!important;font-weight:800}
+.dk-stats .st span{color:var(--muted)!important;font-size:12.5px!important}
+.dk-tab{font-size:12.5px!important;font-weight:700!important;padding:7px 14px!important}
+.dk-sec .banner,.banner-line{font-size:12.5px!important}
+.note,.fineprint,.sample-note{text-align:left!important}
