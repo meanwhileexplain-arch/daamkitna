@@ -1,0 +1,139 @@
+// daamkitna backend wiring — homepage look stays exactly the old static site.
+// Adds: OTP login sheet, product detail, dashboard, Refer & Win Coins, support.
+(function(){
+const css=document.createElement('style');css.textContent=`
+.dk-wrap{position:fixed;inset:0;background:#0009;display:none;z-index:9999;align-items:flex-end;justify-content:center}
+.dk-wrap.open{display:flex}
+.dk-sheet{background:#fff;width:min(520px,100vw);max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:26px 22px 34px;position:relative;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#171238}
+.dk-x{position:absolute;top:14px;right:14px;background:#f3f3f6;border:0;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer}
+.dk-avatar{width:74px;height:74px;border-radius:50%;background:#efeaff;display:grid;place-items:center;margin:0 auto 14px;font-size:34px}
+.dk-btn{background:#5146d8;color:#fff;border:0;padding:15px 18px;border-radius:999px;font-weight:700;font-size:16px;cursor:pointer;width:100%}
+.dk-ghost{background:#fff;color:#5146d8;border:2px solid #5146d8}
+.dk-gbtn{width:100%;background:#fff;border:1.5px solid #ddd;border-radius:999px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+.dk-in{width:100%;padding:14px;border:1px solid #ccc;border-radius:999px;margin:8px 0;font-size:16px;text-align:center;box-sizing:border-box}
+.dk-note{color:#666;font-size:14px;margin:10px 0}
+.dk-store{display:flex;align-items:center;gap:10px;border:1px solid #eee;border-radius:14px;padding:12px;margin:10px 0;text-align:left}
+.dk-best{background:#e7f7ef;border-color:#0a8a5f}
+.dk-stat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.dk-stat div{background:#f7f6ff;border-radius:14px;padding:16px}.dk-stat b{font-size:26px;display:block}
+.dk-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0}
+.dk-step{background:#f7f6ff;border-radius:16px;padding:16px}
+.dk-num{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 8px;border-radius:50%;background:#5146d8;color:#fff;font-weight:800}
+.dk-coin{width:80px;height:80px;margin:0 auto 10px;border-radius:50%;background:#ffd23e;border:6px solid #f0b429;display:grid;place-items:center;font-size:36px;font-weight:900;color:#7a5200}
+.dk-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#171238;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:10000;font-family:system-ui;max-width:92vw;text-align:center}`;
+document.head.appendChild(css);
+const wrap=document.createElement('div');wrap.className='dk-wrap';wrap.id='dkWrap';
+wrap.innerHTML='<div class="dk-sheet" id="dkSheet"></div>';document.body.appendChild(wrap);
+const toastEl=document.createElement('div');toastEl.className='dk-toast';document.body.appendChild(toastEl);
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+function toast(m){toastEl.textContent=m;toastEl.style.display='block';setTimeout(()=>toastEl.style.display='none',3500);}
+function open(html){$('dkSheet').innerHTML='<button class="dk-x" onclick="dkClose()">✕</button>'+html;wrap.classList.add('open');}
+window.dkClose=()=>wrap.classList.remove('open');
+wrap.addEventListener('click',e=>{if(e.target===wrap)dkClose();});
+async function api(u,o={}){const r=await fetch(u,{headers:{'Content-Type':'application/json'},...o});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong');return d;}
+
+window.dkLogin=function(){open(`<div class="dk-avatar">👤</div><h2>Login to Continue</h2>
+<p class="dk-note">Sync your rewards, price alerts, Onelist and history across devices.</p>
+<button class="dk-gbtn" onclick="dkGoogle()"><span style="color:#4285F4;font-weight:900">G</span> Continue with Google</button>
+<p class="dk-note">— Or —</p><p style="font-weight:700">Continue via OTP Verification</p>
+<input class="dk-in" id="dkEmail" type="email" placeholder="Enter Email">
+<button class="dk-btn" onclick="dkOtp()">Send OTP</button>
+<div id="dkOtpBox" style="display:none"><input class="dk-in" id="dkCode" inputmode="numeric" placeholder="6-digit code">
+<button class="dk-btn" onclick="dkVerify()">Verify &amp; Login</button></div>`);};
+window.dkGoogle=async()=>{const r=await fetch('/api/auth/google');
+ if(r.status===501){toast((await r.json()).error);}else location.href='/api/auth/google';};
+window.dkOtp=async()=>{try{const d=await api('/api/auth/request-otp',{method:'POST',
+ body:JSON.stringify({email:$('dkEmail').value})});$('dkOtpBox').style.display='block';toast(d.message);}
+ catch(e){toast(e.message);}};
+window.dkVerify=async()=>{try{const ref=new URLSearchParams(location.search).get('ref');
+ await api('/api/auth/verify-otp',{method:'POST',body:JSON.stringify(
+ {email:$('dkEmail').value,code:$('dkCode').value,ref})});
+ toast('Welcome to daamkitna!');dkDashboard();}catch(e){toast(e.message);}};
+
+window.dkRefer=async()=>{let body='';
+ const hero=`<div class="dk-coin">d</div><h2>Refer &amp; Win daamkitna Coins</h2>
+ <p class="dk-note">Invite your friends. When they join and shop smart, you both earn Coins.</p>
+ <div class="dk-steps">
+ <div class="dk-step"><span class="dk-num">1</span><b>Share your link</b><p class="dk-note">Send it on WhatsApp or copy it anywhere.</p></div>
+ <div class="dk-step"><span class="dk-num">2</span><b>Friend joins with OTP</b><p class="dk-note">Free signup. You get <b>100 Coins</b>.</p></div>
+ <div class="dk-step"><span class="dk-num">3</span><b>Both earn more</b><p class="dk-note">Bonus Coins on your friend's first purchase confirmed by store commission.</p></div></div>`;
+ try{const r=await api('/api/refer');const link=location.origin+r.join_path;
+  const msg=encodeURIComponent('Join daamkitna free — compare prices and buy at the lowest: '+link);
+  body=`<div class="dk-stat"><div><b>${r.friends_joined}</b>Friends joined</div>
+  <div><b>${r.coins_confirmed}</b>Coins confirmed</div>
+  <div><b>${r.pending_friends}</b>Pending first purchase</div>
+  <div><b>${r.coins_pending}</b>Coins pending</div></div>
+  <p><b>Your invite code: ${r.code}</b></p><input class="dk-in" readonly value="${link}">
+  <button class="dk-btn" onclick="navigator.clipboard.writeText('${link}');dkToast('Invite link copied')">Copy Link</button>
+  <p style="margin-top:10px"><a class="dk-btn" style="display:block;background:#25d366;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${msg}">Share on WhatsApp</a></p>
+  ${r.rules.map(x=>'<p class="dk-note">• '+x+'</p>').join('')}
+  <p class="dk-note">Example only: 10 friends join = 1,000 Coins. Example, not a guaranteed earning.</p>`;
+ }catch(e){body=`<button class="dk-btn" onclick="dkLogin()">Login to get your invite link</button>
+  <p class="dk-note">100 Coins when your friend joins. Bonus Coins on their first confirmed purchase. Coins redeem for gift vouchers once the programme launches and earnings allow — no cash value today.</p>`;}
+ open(hero+body);};
+window.dkToast=toast;
+
+window.dkDashboard=async()=>{let me;try{me=await api('/api/me');}catch(e){dkLogin();return;}
+ const link=location.origin+'/join/'+me.ref_code;
+ open(`<h2>My Dashboard</h2><p class="dk-note">${me.email}</p>
+ <div class="dk-stat"><div><b>${me.referred_count}</b>Friends joined</div>
+ <div><b>${me.coins_confirmed}</b>daamkitna Coins</div>
+ <div><b>${me.wishlist.length}</b>Onelist ♥</div><div><b>${me.alerts.length}</b>Price Alerts 🔔</div></div>
+ <button class="dk-btn" onclick="dkRefer()">Refer &amp; Win</button>
+ <p style="margin-top:10px"><button class="dk-btn dk-ghost" onclick="dkSupport()">Support</button></p>
+ ${me.is_admin?'<p style="margin-top:10px"><button class="dk-btn dk-ghost" onclick="dkAdmin()">Owner Dashboard</button></p>':''}
+ <p style="margin-top:10px"><button class="dk-btn dk-ghost" onclick="dkLogout()">Logout</button></p>`);};
+window.dkLogout=async()=>{await api('/api/auth/logout',{method:'POST',body:'{}'});dkClose();toast('Logged out');};
+window.dkAdmin=async()=>{try{const d=await api('/api/admin/stats');
+ open(`<h2>Owner Dashboard</h2><div class="dk-stat">
+ <div><b>${d.total_users}</b>Total users</div><div><b>${d.referred_users}</b>Referred users</div>
+ <div><b>${d.signups_this_month}</b>Signups this month</div>
+ <div><b>${d.signups_last_month}</b>Signups last month</div></div>
+ <p class="dk-note">${d.commission_note}</p>`);}catch(e){toast(e.message);}};
+window.dkSupport=()=>{open(`<h2>Support</h2><p class="dk-note">Ask anything — we reply by email.</p>
+<input class="dk-in" id="dkSupEmail" type="email" placeholder="Your email">
+<textarea class="dk-in" id="dkSupMsg" rows="4" placeholder="Your message" style="border-radius:16px"></textarea>
+<button class="dk-btn" onclick="dkSendSupport()">Send message</button>`);};
+window.dkSendSupport=async()=>{try{const d=await api('/api/support',{method:'POST',
+ body:JSON.stringify({email:$('dkSupEmail').value,message:$('dkSupMsg').value})});
+ toast(d.message);dkClose();}catch(e){toast(e.message);}};
+
+let catalogue=[];
+fetch('/api/products').then(r=>r.json()).then(d=>catalogue=d.products).catch(()=>{});
+window.dkProduct=async(id)=>{const p=await api('/api/products/'+id);
+ open(`<img src="${p.img}" alt="${p.name}" style="width:100%;max-height:300px;object-fit:contain">
+ <h2>${p.name}</h2><p class="dk-note">Prices checked on 9 Dec 2026 · lowest price first</p>
+ ${p.stores.map((s,i)=>`<div class="dk-store ${i===0?'dk-best':''}"><b>${s.store}</b>
+  <b style="font-size:20px">${money(s.price)}</b>${i===0?'<span style="color:#0a8a5f;font-weight:700">BEST DEAL</span>':''}
+  <span style="flex:1"></span><a class="dk-btn" style="width:auto;text-decoration:none" rel="nofollow sponsored noopener" href="${s.go}">Buy Now</a></div>`).join('')}
+ <h3>Rating &amp; Reviews</h3><p class="dk-note">${p.reviews_note}</p>
+ <h3>Price History</h3><p>Now: <b>${money(p.price_now)}</b> · Last month: <b>${p.price_last_month?money(p.price_last_month):'tracking started 9 Dec 2026'}</b></p>
+ <p><button class="dk-btn" onclick="dkAlert('${p.id}')">🔔 Price Drop Alert</button></p>
+ <p style="margin-top:10px"><button class="dk-btn dk-ghost" onclick="dkWish('${p.id}')">♥ Add to Onelist</button></p>`);};
+window.dkAlert=async id=>{try{await api('/api/me');const d=await api('/api/alerts/'+id,{method:'POST',body:'{}'});toast(d.message);}
+ catch(e){dkLogin();}};
+window.dkWish=async id=>{try{await api('/api/me');await api('/api/wishlist/'+id,{method:'POST',body:'{}'});toast('Added to your Onelist ♥');}
+ catch(e){dkLogin();}};
+
+// Wire old homepage controls into backend, without changing its look.
+document.addEventListener('click',e=>{
+ const t=e.target.closest('a,button');if(!t)return;
+ const txt=(t.textContent||'').trim();
+ if(t.id==='loginBtn'||txt==='Login'){e.preventDefault();e.stopPropagation();dkLogin();return;}
+ if(/refer/i.test(txt)){e.preventDefault();e.stopPropagation();dkRefer();return;}
+ if(/support|contact us/i.test(txt)){e.preventDefault();e.stopPropagation();dkSupport();return;}
+ if(/^(alerts|onelist|price drop alerts)/i.test(txt)){e.preventDefault();e.stopPropagation();dkDashboard();return;}
+ const card=e.target.closest('[class*="card"],[class*="deal"],article,li');
+ if(card&&catalogue.length){const ct=card.textContent||'';
+  const hit=catalogue.find(p=>ct.includes(p.name.split(' (')[0]));
+  if(hit&&!e.target.closest('a[href^="http"]')){e.preventDefault();dkProduct(hit.id);}}
+},true);
+
+const qs=new URLSearchParams(location.search);
+if(qs.get('join')==='1'){toast('Welcome! Login with OTP — your friend earns Coins when you join');
+ setTimeout(dkLogin,600);}
+if(qs.get('login')==='google')toast('Welcome to daamkitna!');
+if(qs.get('login')==='failed')toast('Google login failed — use email OTP');
+})();
