@@ -35,7 +35,8 @@ const style=document.createElement('style');style.textContent=`
 .dk-storebadge{position:absolute;top:150px;left:22px;background:#fff;border:1px solid #eee;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .dk-buy{display:block;text-align:center;background:#eceafd;color:#5146d8;font-weight:800;border-radius:12px;padding:13px;margin-top:10px;text-decoration:none}
 .dk-sortbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e6e8f2;display:flex;z-index:5}
-.dk-sortbar button{flex:1;background:none;border:0;padding:18px;font:inherit;font-weight:800;cursor:pointer}
+.dk-sortbar button{flex:1;background:none;border:0;padding:16px 8px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer;white-space:nowrap}
+#dkHairGrid svg{width:112px;height:84px}
 .dk-hair{background:linear-gradient(120deg,#fff7d6,#e9f7ee);border-radius:28px;padding:34px 18px 22px;position:relative;margin-top:26px}
 .dk-tab{position:absolute;top:0;left:22px;background:#0a8a5f;color:#fff;font-weight:800;padding:9px 18px;border-radius:0 0 14px 14px}
 
@@ -81,10 +82,16 @@ if(gc){const d=document.createElement('section');d.innerHTML=wrap(`<div class="d
  <div class="dk-grid" id="dkHairGrid"></div>
  <p style="text-align:center;color:#7a7f9c;font-size:.85rem">Prices checked on 9 Dec 2026 · Confirm the final price on the store's page.</p></div>`);
  gc.after(d);
- const cats=[['Shampoos','🧴'],['Conditioners','🧴'],['Lipsticks','💄'],['Foundation','✨']];
- $('#dkHairGrid').innerHTML=cats.map(([n,e])=>`<div class="dk-pcard" style="background:#fff">
-  <div style="font-size:74px;text-align:center;padding:26px 0;background:#fafaff;border-radius:12px">${e}</div>
-  <h4>${n}</h4><a class="dk-buy" href="https://www.myntra.com/${n.toLowerCase()}" rel="nofollow sponsored noopener">View Deals</a></div>`).join('');}
+ const illus={
+  Shampoos:'<svg viewBox="0 0 120 90"><rect x="46" y="18" width="28" height="58" rx="9" fill="#5146d8"/><rect x="52" y="8" width="16" height="12" rx="3" fill="#171238"/><rect x="52" y="36" width="16" height="24" rx="4" fill="#fff"/><circle cx="34" cy="30" r="7" fill="#c9e7ff"/><circle cx="86" cy="42" r="9" fill="#c9e7ff"/><circle cx="78" cy="20" r="5" fill="#e4e0ff"/></svg>',
+  Conditioners:'<svg viewBox="0 0 120 90"><rect x="44" y="24" width="32" height="52" rx="10" fill="#0a8a5f"/><rect x="52" y="12" width="16" height="14" rx="4" fill="#ffd23e"/><rect x="51" y="40" width="18" height="22" rx="4" fill="#fff"/><path d="M28 66c10-14 24-18 32-18" stroke="#8fd8b6" stroke-width="6" fill="none" stroke-linecap="round"/></svg>',
+  Lipsticks:'<svg viewBox="0 0 120 90"><rect x="50" y="42" width="20" height="34" rx="4" fill="#171238"/><rect x="50" y="42" width="20" height="8" fill="#ffd23e"/><path d="M52 42V24c0-6 16-10 16-2v20z" fill="#e23744"/><circle cx="34" cy="62" r="10" fill="#ffd6dd"/><circle cx="88" cy="30" r="7" fill="#ffd6dd"/></svg>',
+  Foundation:'<svg viewBox="0 0 120 90"><rect x="42" y="34" width="36" height="42" rx="10" fill="#f2c49b"/><rect x="50" y="20" width="20" height="16" rx="4" fill="#171238"/><rect x="50" y="48" width="20" height="16" rx="4" fill="#fff"/><path d="M84 24l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd23e"/></svg>'};
+ const cats=['Shampoos','Conditioners','Lipsticks','Foundation'];
+ $('#dkHairGrid').innerHTML=cats.map(n=>`<a class="dk-pcard" href="/search?q=${encodeURIComponent(n)}" style="background:#fff;text-decoration:none;display:block;height:180px;box-sizing:border-box;padding:12px">
+  <div style="height:96px;display:grid;place-items:center;background:#fafaff;border-radius:12px;position:relative">${illus[n]}
+  <span style="position:absolute;left:8px;top:8px;background:#0a8a5f;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px">Best Prices</span></div>
+  <h4 style="font-size:14px;margin:10px 0 2px">${n}</h4><small style="color:#5146d8;font-weight:800">View Deals →</small></a>`).join('');}
 
 // ---- Save Everytime + feature accordion + cards + reviews + FAQ before footer ----
 const foot=$('footer');
@@ -101,7 +108,7 @@ if(foot){const d=document.createElement('div');d.innerHTML=`
   <p style="text-align:center">▦ Install via QR Code on the homepage footer</p></div>
  <div class="dk-card" style="background:#eceafd"><h3>Smart shopping insights on every product page</h3>
   <p>Price history graphs, price comparison across stores and store offers — right where you shop, before you buy.</p>
-  <button class="dk-outlinebtn" type="button" onclick="document.querySelector('#compare').scrollIntoView({behavior:'smooth'})">Try Price Comparison</button>
+  <button class="dk-outlinebtn" type="button" onclick="location.href='/search?q=Tshirt'">Try Price Comparison</button>
   <p>🌐 Works in your browser — no extra app needed.</p></div>
 `)}
 </section>
@@ -275,7 +282,7 @@ function renderSearch(q){
  <form class="dk-sr-search" id="dkSrForm">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a7f9c" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
   <input id="dkSrInput" value="${esc(q)}" aria-label="Search products">
-  <span class="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span>
+  <button type="button" class="mic" id="dkSrMic" aria-label="Voice search" style="background:none;border:0;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
  </form>
  <div class="dk-sr-body">
  <h2>Search Results for "${esc(q)}"</h2>
@@ -295,7 +302,8 @@ function renderSearch(q){
   <button id="dkSort">⇅ Sort: ${sortMode==='low'?'Price Low → High':'Price High → Low'}</button>
   <button id="dkFilter">⛃ Filter: ${storeFilter}</button></div>`;
  sp.classList.add('open');sp.scrollTop=0;
- $('#dkBack').onclick=()=>sp.classList.remove('open');
+ $('#dkBack').onclick=()=>{if(location.pathname==='/search')history.back();else sp.classList.remove('open');};
+ $('#dkSrMic').onclick=()=>window.dkVoice&&window.dkVoice('dkSrInput');
  $('#dkSrDl').onclick=()=>{const b=document.querySelector('.hero .download-btn, .download-btn');if(b)b.click();};
  $('#dkSrMenu').onclick=()=>{sp.classList.remove('open');const m=document.getElementById('menuBtn');if(m)m.click();};
  $('#dkSrForm').onsubmit=e=>{e.preventDefault();doSearch($('#dkSrInput').value.trim());};
@@ -303,9 +311,77 @@ function renderSearch(q){
  $('#dkFilter').onclick=()=>{const stores=['All','Amazon','Flipkart','Myntra'];
   storeFilter=stores[(stores.indexOf(storeFilter)+1)%stores.length];renderSearch(q);};}
 async function doSearch(q){if(!q)return;
+ if(location.pathname!=='/search'||new URLSearchParams(location.search).get('q')!==q)
+  history.pushState({},'', '/search?q='+encodeURIComponent(q));
  const r=await fetch('/api/products?q='+encodeURIComponent(q));const j=await r.json();
  results=j.products||j;renderSearch(q);}
 ['topSearch','drawerSearch'].forEach(id=>{const f=document.getElementById(id);
  if(f)f.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();
-  const inp=f.querySelector('input');doSearch(inp.value.trim());},true);});
+  const inp=f.querySelector('input');const q=inp.value.trim();
+  if(q)location.href='/search?q='+encodeURIComponent(q);},true);});
+if(location.pathname==='/search'){const sp0=document.getElementById('splash');if(sp0)sp0.style.display='none';const q=new URLSearchParams(location.search).get('q')||'';
+ if(q)doSearch(q);else{results=[];renderSearch('');}}
+window.addEventListener('popstate',()=>{if(location.pathname!=='/search')sp.classList.remove('open');});
+
+// ---- Voice search bottom sheet (BuyHatke-style) ----
+const vs=document.createElement('div');vs.className='dk-sheetwrap';vs.id='dkVoiceWrap';
+vs.innerHTML=`<div class="dk-sheet" style="text-align:center;padding:30px 22px 36px">
+ <button id="dkVoiceX" aria-label="Close voice search" style="position:absolute;right:16px;top:14px;background:#f3f3f6;border:0;border-radius:50%;width:36px;height:36px;cursor:pointer">✕</button>
+ <div id="dkVoicePulse" style="width:92px;height:92px;margin:8px auto 16px;border-radius:50%;background:#5146d8;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(81,70,216,.45)">
+  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+ <h2 id="dkVoiceTitle" style="margin:0 0 6px">Listening… Speak now</h2>
+ <p id="dkVoiceMsg" style="color:#5b5f7d;margin:0 0 18px">Say a product name, like “Tshirt”</p>
+ <div>${['Tshirt','iPhone','Paneer burger'].map(c=>`<button type="button" class="dk-voice-chip" data-q="${c}" style="border:1.5px solid #dfe3f2;background:#fff;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;margin:4px">${c}</button>`).join('')}</div>
+</div>`;
+document.body.appendChild(vs);
+const pulseStyle=document.createElement('style');
+pulseStyle.textContent='@keyframes dkPulse{0%{box-shadow:0 0 0 0 rgba(81,70,216,.45)}70%{box-shadow:0 0 0 26px rgba(81,70,216,0)}100%{box-shadow:0 0 0 0 rgba(81,70,216,0)}}#dkVoicePulse.listening{animation:dkPulse 1.4s ease-out infinite}';
+document.head.appendChild(pulseStyle);
+let voiceRec=null,voiceTarget='topInput';
+function voiceClose(){vs.classList.remove('open');try{voiceRec&&voiceRec.stop();}catch(e){}
+ const p=$('#dkVoicePulse');if(p)p.classList.remove('listening');}
+vs.onclick=e=>{if(e.target===vs)voiceClose();};
+$('#dkVoiceX').onclick=voiceClose;
+$$('.dk-voice-chip').forEach(b=>b.onclick=()=>{voiceClose();location.href='/search?q='+encodeURIComponent(b.dataset.q);});
+window.dkVoice=function(targetId){
+ voiceTarget=targetId||'topInput';
+ vs.classList.add('open');
+ const title=$('#dkVoiceTitle'),msg=$('#dkVoiceMsg'),pulse=$('#dkVoicePulse');
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){title.textContent='Voice search not available';
+  msg.textContent='This browser does not support voice search. Type your product name instead, or tap an example below.';
+  pulse.classList.remove('listening');return;}
+ title.textContent='Listening… Speak now';
+ msg.textContent='Say a product name, like “Tshirt”';
+ pulse.classList.add('listening');
+ const start=lang=>{try{
+   voiceRec=new SR();voiceRec.lang=lang;voiceRec.interimResults=true;
+   voiceRec.onresult=ev=>{const t=[...ev.results].map(r=>r[0].transcript).join(' ').trim();
+     if(t)msg.textContent='“'+t+'”';
+     if(ev.results[ev.results.length-1].isFinal&&t){
+       const inp=document.getElementById(voiceTarget);if(inp)inp.value=t;
+       voiceClose();location.href='/search?q='+encodeURIComponent(t);}};
+   voiceRec.onerror=ev=>{
+     if(lang==='en-IN'&&ev.error!=='not-allowed'&&ev.error!=='service-not-allowed'){start('hi-IN');return;}
+     pulse.classList.remove('listening');
+     title.textContent=ev.error==='not-allowed'?'Microphone permission denied':'Could not hear that';
+     msg.textContent=ev.error==='not-allowed'
+       ?'Allow microphone access in your browser settings, or type your product name instead.'
+       :'Please try again, type your product name, or tap an example below.';};
+   voiceRec.onend=()=>pulse.classList.remove('listening');
+   voiceRec.start();
+ }catch(e){pulse.classList.remove('listening');
+   title.textContent='Voice search not available';
+   msg.textContent='Type your product name instead, or tap an example below.';}};
+ start('en-IN');
+};
+
+// ---- Download App delegation (covers dynamically added buttons) ----
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.download-btn');if(!b)return;
+ if(b.closest('.hero,nav,.drawer'))return; // inline handler already wired
+ e.preventDefault();
+ const heroBtn=document.querySelector('.hero .download-btn,nav .download-btn');
+ if(heroBtn)heroBtn.click();
+});
 })();

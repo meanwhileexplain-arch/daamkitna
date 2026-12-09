@@ -95,3 +95,7 @@ input{font-size:13.5px!important}
 .dk-tab{font-size:12.5px!important;font-weight:700!important;padding:7px 14px!important}
 .dk-sec .banner,.banner-line{font-size:12.5px!important}
 .note,.fineprint,.sample-note{text-align:left!important}
+/* deals View All normal button (flex-basis was making it 340px tall) */
+.deal-actions{flex-direction:row!important;justify-content:center}
+.deal-actions .btn{flex:0 1 300px!important;height:48px;min-height:48px!important;max-height:48px}
+.cb-all .btn,#gcAll{height:48px;min-height:48px!important;max-height:48px;padding:0 34px}
